@@ -3,22 +3,6 @@ import { ImageResponse } from 'next/og'
 export const size = { width: 180, height: 180 }
 export const contentType = 'image/png'
 
-// SVG eingebettet als data-URL — ImageResponse kann keine lokalen Files fetchen
-const logoSvg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 180 180">
-  <rect width="180" height="180" fill="#E8000F"/>
-  <text
-    x="90" y="125"
-    font-family="system-ui, sans-serif"
-    font-size="96"
-    font-weight="900"
-    fill="white"
-    text-anchor="middle"
-    letter-spacing="-2"
-  >F</text>
-</svg>`
-
-const logoDataUrl = `data:image/svg+xml;base64,${Buffer.from(logoSvg).toString('base64')}`
-
 export default function AppleIcon() {
   return new ImageResponse(
     (
@@ -29,11 +13,54 @@ export default function AppleIcon() {
           display: 'flex',
           alignItems: 'center',
           justifyContent: 'center',
-          background: '#E8000F',
+          background: '#0a0a0a',
+          position: 'relative',
         }}
       >
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src={logoDataUrl} width={180} height={180} alt="Favorite BJJ" />
+        {/* Crimson accent bar (tape) top-left */}
+        <div
+          style={{
+            position: 'absolute',
+            top: 22,
+            left: 22,
+            width: 40,
+            height: 4,
+            background: '#dc2626',
+          }}
+        />
+        {/* Monogram */}
+        <div
+          style={{
+            fontFamily: 'sans-serif',
+            fontSize: 120,
+            fontWeight: 900,
+            color: '#f5f5f0',
+            letterSpacing: -6,
+            lineHeight: 1,
+            display: 'flex',
+          }}
+        >
+          F
+          <span style={{ color: '#dc2626' }}>.</span>
+        </div>
+        {/* Mono tag bottom */}
+        <div
+          style={{
+            position: 'absolute',
+            bottom: 20,
+            left: 0,
+            right: 0,
+            textAlign: 'center',
+            fontFamily: 'monospace',
+            fontSize: 12,
+            fontWeight: 700,
+            letterSpacing: 3,
+            color: '#6b6b68',
+            textTransform: 'uppercase',
+          }}
+        >
+          BJJ · WIEN
+        </div>
       </div>
     ),
     { ...size }
