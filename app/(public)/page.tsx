@@ -61,7 +61,7 @@ export default async function HomePage() {
   return (
     <>
       <Hero slides={slides} lang={lang} />
-      <StatsBar lang={lang} />
+      <StatsBar />
       <ScheduleWidget schedule={schedule} lang={lang} />
       <ProgramsGrid lang={lang} />
       <CoachSection lang={lang} />
