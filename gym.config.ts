@@ -1,29 +1,30 @@
 import type { GymConfig } from '@/lib/gym-config'
 
 const config: GymConfig = {
-  mode: 'full',
+  mode: 'public-only',
 
-  name: 'AXIS Jiu-Jitsu Vienna',
+  name: 'Favorite Brazilian Jiu Jitsu',
   sport: 'bjj',
-  tagline: 'Brazilian Jiu-Jitsu in Wien.',
-  logo: '/images/logo-full.png',
+  tagline: 'BJJ · Grappling · Wrestling · Kindertraining in Wien.',
+  logo: '/logo.jpg',
+  affiliation: 'Gremlin Jiu Jitsu',
   colors: {
-    primary: '#1a1a2e',
-    secondary: '#e63946',
+    primary: '#E8000F',
+    secondary: '#000000',
   },
   defaultLanguage: 'de',
 
-  address: 'Strindberggasse 1, 1110 Wien',
-  emailFrom: 'info@axisjj.at',
+  address: 'Johannagasse 29-35/15/R02, 1040 Wien',
+  emailFrom: 'info@favorite-jiujitsu.at',
 
   social: {
-    instagram: 'https://www.instagram.com/axis.jj.vienna/',
+    instagram: 'https://www.instagram.com/favorite.jiujitsu.academy/',
     facebook: null,
     whatsapp: null,
   },
 
   features: {
-    blog: true,
+    blog: false,
     pricing: true,
     tournaments: true,
     publicCoaches: true,
