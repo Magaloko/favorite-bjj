@@ -6,7 +6,7 @@ import {
   LayoutDashboard, CheckSquare, CalendarDays, Users, Award,
   ClipboardList, Settings, LogOut, Building2, ScrollText,
   BookOpen, MonitorPlay, FileText, GraduationCap, MoreHorizontal, X, Trophy,
-  UsersRound, FileUp, Megaphone, Code2, Palette,
+  UsersRound, FileUp, Megaphone, Code2, Palette, BarChart3,
 } from 'lucide-react'
 import { useState, useEffect } from 'react'
 import { cn } from '@/lib/utils/cn'
@@ -74,8 +74,9 @@ function getSystemItems(lang: Lang): NavItem[] {
 
 function getDeveloperItems(): NavItem[] {
   return [
-    { href: '/admin/developer',       label: 'Developer Panel', Icon: Code2 },
-    { href: '/admin/developer/theme', label: 'Website-Theme',   Icon: Palette },
+    { href: '/admin/developer',         label: 'Developer Panel',       Icon: Code2 },
+    { href: '/admin/developer/theme',   label: 'Website-Theme',         Icon: Palette },
+    { href: '/membership-dashboard.html', label: 'Mitglieder-Dashboard', Icon: BarChart3 },
   ]
 }
 
@@ -104,6 +105,7 @@ function getOwnerMoreItems(lang: Lang): NavItem[] {
   return [
     { href: '/admin/turniere', label: n.turniere, Icon: Trophy },
     ...getMitgliederItems(lang).filter(i => i.href !== '/admin/mitglieder'),
+    ...getBusinessItems(lang),
     ...getContentItems(lang),
     ...getSystemItems(lang),
   ]
