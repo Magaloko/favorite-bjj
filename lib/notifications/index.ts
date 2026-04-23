@@ -3,7 +3,7 @@ import { formatEvent } from './events'
 import { sendEmail } from './email'
 import { sendTelegram } from './telegram'
 import { sendTelegramToMember } from '@/lib/bot/member-notify'
-import { getNotificationSettings } from '@/lib/notification-settings'
+import { getNotificationSettings } from '@/lib/notification-settings.server'
 
 export type { NotificationEvent } from './events'
 
