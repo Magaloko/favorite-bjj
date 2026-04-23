@@ -2,11 +2,12 @@ import type { Metadata } from 'next'
 import { cookies } from 'next/headers'
 import { resolveLang } from '@/lib/i18n/resolve-lang'
 import { createClient } from '@/lib/supabase/server'
+import { getContractUrl } from '@/lib/contract-settings'
 import MembershipForm from './MembershipForm'
 
 export const metadata: Metadata = {
-  title: 'Mitglied werden | AXIS Jiu-Jitsu Vienna',
-  description: 'Jetzt Mitglied werden bei AXIS Jiu-Jitsu Vienna. Online anmelden oder Vertrag als PDF herunterladen.',
+  title: 'Mitglied werden | Favorite BJJ Vienna',
+  description: 'Jetzt Mitglied werden bei Favorite Brazilian Jiu-Jitsu Academy. Online anmelden oder Vertrag als PDF herunterladen.',
 }
 
 export default async function AnmeldenPage() {
@@ -19,5 +20,6 @@ export default async function AnmeldenPage() {
   }
   const rawLang = (await cookies()).get('lang')?.value
   const lang = resolveLang(rawLang, dbLang)
-  return <MembershipForm lang={lang} />
+  const contractUrl = await getContractUrl()
+  return <MembershipForm lang={lang} contractUrl={contractUrl} />
 }
