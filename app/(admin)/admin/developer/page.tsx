@@ -5,10 +5,12 @@ import { isDeveloper, isOwnerLevel } from '@/lib/auth/roles'
 import { getAllModules } from '@/lib/dashboard-modules'
 import { getAllLandingSections } from '@/lib/landing-sections'
 import { getAllNavPages } from '@/lib/nav-pages'
+import { getContractUrl } from '@/lib/contract-settings'
+import { ContractUrlCard } from '@/components/admin/developer/ContractUrlCard'
 import { ModuleToggleCard } from '@/components/admin/developer/ModuleToggleCard'
 import { LandingSectionToggleCard } from '@/components/admin/developer/LandingSectionToggleCard'
 import { NavPageToggleCard } from '@/components/admin/developer/NavPageToggleCard'
-import { Code2, Globe, Layers, Users, Shield, Navigation } from 'lucide-react'
+import { Code2, Globe, Layers, Users, Shield, Navigation, FileText } from 'lucide-react'
 import type { Metadata } from 'next'
 
 export const metadata: Metadata = { title: 'Developer Panel — AXIS' }
@@ -26,10 +28,11 @@ export default async function DeveloperPage() {
 
   if (!isOwnerLevel(profile?.role)) redirect('/admin/dashboard')
 
-  const [modules, landingSections, navPages] = await Promise.all([
+  const [modules, landingSections, navPages, contractUrl] = await Promise.all([
     getAllModules(),
     getAllLandingSections(),
     getAllNavPages(),
+    getContractUrl(),
   ])
 
   // Stats for the dev info card
@@ -89,6 +92,18 @@ export default async function DeveloperPage() {
           </div>
           <p className="font-mono text-3xl font-black text-foreground">{enabledCount}</p>
         </div>
+      </div>
+
+      {/* ── Mitgliedsvertrag ── */}
+      <div className="mb-3 flex items-center gap-2">
+        <FileText size={16} className="text-orange-500" />
+        <h2 className="text-lg font-black text-foreground">Mitgliedsvertrag</h2>
+        <span className="ml-auto text-xs text-muted-foreground">
+          PDF-Link für das Anmeldeformular
+        </span>
+      </div>
+      <div className="mb-8">
+        <ContractUrlCard contractUrl={contractUrl} />
       </div>
 
       {/* ── Nav-Seiten ── */}
