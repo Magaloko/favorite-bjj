@@ -3,43 +3,81 @@
 
 import Link from 'next/link'
 import { usePathname, useRouter } from 'next/navigation'
-import { LayoutDashboard, CalendarPlus, Award, BookOpen, Settings, LogOut, GraduationCap, Scale, Trophy } from 'lucide-react'
+import {
+  LayoutDashboard, CalendarPlus, Award, BookOpen, Settings,
+  LogOut, GraduationCap, Scale, Trophy, SlidersHorizontal,
+} from 'lucide-react'
 import { cn } from '@/lib/utils/cn'
 import { translations, type Lang } from '@/lib/i18n'
 import { createClient } from '@/lib/supabase/client'
 import { LanguageSwitcher } from '@/components/LanguageSwitcher'
 import { PushBellButton } from '@/components/PushBellButton'
+import { applyPrefsToItems, type NavPrefs } from '@/lib/nav/types'
 
-interface NavItem {
+interface NavItemDef {
+  key: string
   href: string
   label: string
   Icon: React.ElementType
+  isCta?: boolean
 }
 
-function navItems(lang: Lang): NavItem[] {
+interface NavCategory {
+  key: string
+  label: string
+  items: NavItemDef[]
+}
+
+function buildCategories(lang: Lang): NavCategory[] {
   const t = translations[lang].nav
   return [
-    { href: '/dashboard',          label: t.dashboard,              Icon: LayoutDashboard },
-    { href: '/buchen',             label: 'Zum Training anmelden',  Icon: CalendarPlus },
-    { href: '/mein-training',      label: 'Training',               Icon: GraduationCap },
-    { href: '/dashboard/turniere', label: 'Turniere',               Icon: Trophy },
-    { href: '/bjj-rules',          label: 'BJJ Regeln',             Icon: Scale },
-    { href: '/leaderboard',        label: 'Leaderboard',            Icon: Trophy },
-    { href: '/gurtel',             label: t.gurtel,                 Icon: Award },
-    { href: '/skills',             label: t.skills,                 Icon: BookOpen },
-    { href: '/konto',              label: t.konto,                  Icon: Settings },
+    {
+      key: 'training',
+      label: 'Training',
+      items: [
+        { key: 'buchen',        href: '/buchen',             label: 'Zum Training anmelden', Icon: CalendarPlus, isCta: true },
+        { key: 'mein-training', href: '/mein-training',      label: 'Training',               Icon: GraduationCap },
+        { key: 'gurtel',        href: '/gurtel',              label: t.gurtel,                 Icon: Award },
+        { key: 'skills',        href: '/skills',              label: t.skills,                 Icon: BookOpen },
+      ],
+    },
+    {
+      key: 'community',
+      label: 'Community',
+      items: [
+        { key: 'turniere',    href: '/dashboard/turniere', label: 'Turniere',    Icon: Trophy },
+        { key: 'bjj-rules',   href: '/bjj-rules',          label: 'BJJ Regeln',  Icon: Scale },
+        { key: 'leaderboard', href: '/leaderboard',         label: 'Leaderboard', Icon: Trophy },
+      ],
+    },
+    {
+      key: 'profil',
+      label: 'Profil',
+      items: [
+        { key: 'dashboard', href: '/dashboard', label: t.dashboard, Icon: LayoutDashboard },
+        { key: 'konto',     href: '/konto',     label: t.konto,     Icon: Settings },
+      ],
+    },
   ]
 }
+
+// Fixed mobile tabs — not affected by prefs
+const MOBILE_TAB_KEYS = ['dashboard', 'buchen', 'mein-training', 'konto']
 
 interface Props {
   userName: string
   lang?: Lang
+  navPrefs?: NavPrefs
 }
 
-export function MemberNav({ userName, lang = 'de' }: Props) {
+export function MemberNav({ userName, lang = 'de', navPrefs = [] }: Props) {
   const pathname = usePathname()
   const router = useRouter()
-  const items = navItems(lang)
+  const categories = buildCategories(lang)
+
+  // Flat map for mobile tab lookup
+  const allItems = categories.flatMap(c => c.items)
+  const mobileItems = MOBILE_TAB_KEYS.map(k => allItems.find(i => i.key === k)!).filter(Boolean)
 
   const isActive = (href: string) =>
     pathname === href || (href !== '/dashboard' && pathname.startsWith(href))
@@ -62,33 +100,65 @@ export function MemberNav({ userName, lang = 'de' }: Props) {
           <p className="mt-1 truncate text-sm font-semibold text-foreground">{userName}</p>
         </div>
 
-        <nav className="flex-1 space-y-1 p-4">
-          {items.map(({ href, label, Icon }) => {
-            const active = isActive(href)
-            const isCta = href === '/buchen'
+        <nav className="flex-1 overflow-y-auto p-4">
+          {categories.map((cat, catIdx) => {
+            const visibleItems = applyPrefsToItems(cat.items, navPrefs)
+            if (!visibleItems.length) return null
             return (
-              <Link
-                key={href}
-                href={href}
-                className={cn(
-                  'flex items-center gap-3 px-3 py-2.5 text-sm font-medium transition-colors',
-                  isCta
-                    ? cn(
-                        'mt-1 mb-2 rounded-none font-black tracking-wide',
-                        active
-                          ? 'bg-primary text-primary-foreground'
-                          : 'bg-primary/90 text-primary-foreground hover:bg-primary',
-                      )
-                    : active
-                      ? 'bg-primary/10 text-primary'
-                      : 'text-muted-foreground hover:bg-muted hover:text-foreground',
-                )}
-              >
-                <Icon size={16} />
-                {label}
-              </Link>
+              <div key={cat.key}>
+                <p className={cn(
+                  'mb-1 px-3 text-[10px] font-bold uppercase tracking-widest text-muted-foreground',
+                  catIdx === 0 ? 'mt-2' : 'mt-5',
+                )}>
+                  {cat.label}
+                </p>
+                {visibleItems.map(({ key, href, label, Icon, isCta }) => {
+                  const active = isActive(href)
+                  return (
+                    <Link
+                      key={key}
+                      href={href}
+                      className={cn(
+                        'flex items-center gap-3 px-3 py-2.5 text-sm font-medium transition-colors',
+                        isCta
+                          ? cn(
+                              'my-1 font-black tracking-wide',
+                              active
+                                ? 'bg-primary text-primary-foreground'
+                                : 'bg-primary/90 text-primary-foreground hover:bg-primary',
+                            )
+                          : active
+                            ? 'bg-primary/10 text-primary'
+                            : 'text-muted-foreground hover:bg-muted hover:text-foreground',
+                      )}
+                    >
+                      <Icon size={16} />
+                      {label}
+                    </Link>
+                  )
+                })}
+              </div>
             )
           })}
+
+          {/* Always-visible customization link */}
+          <div className="mt-5">
+            <p className="mb-1 px-3 text-[10px] font-bold uppercase tracking-widest text-muted-foreground">
+              Einstellungen
+            </p>
+            <Link
+              href="/konto/menu"
+              className={cn(
+                'flex items-center gap-3 px-3 py-2.5 text-sm font-medium transition-colors',
+                pathname === '/konto/menu'
+                  ? 'bg-primary/10 text-primary'
+                  : 'text-muted-foreground hover:bg-muted hover:text-foreground',
+              )}
+            >
+              <SlidersHorizontal size={16} />
+              Menu anpassen
+            </Link>
+          </div>
         </nav>
 
         <div className="border-t border-border p-4 space-y-2">
@@ -104,35 +174,28 @@ export function MemberNav({ userName, lang = 'de' }: Props) {
         </div>
       </aside>
 
-      {/* Mobile bottom tab bar */}
+      {/* Mobile bottom tab bar — fixed 4 tabs */}
       <nav
         className="fixed bottom-0 left-0 right-0 z-50 flex border-t border-border bg-card lg:hidden"
         aria-label="Mobile Navigation"
       >
-        {/* Always show: Dashboard, Buchen (CTA), Training, Konto */}
-        {[items[0], items[1], items[2], items[8]].map(({ href, label, Icon }) => {
+        {mobileItems.map(({ key, href, label, Icon, isCta }) => {
           const active = isActive(href)
-          const isCta = href === '/buchen'
           return (
             <Link
-              key={href}
+              key={key}
               href={href}
               className={cn(
                 'flex flex-1 flex-col items-center gap-1 py-3 text-[10px] font-bold uppercase tracking-wide transition-colors',
                 isCta
-                  ? cn(
-                      'bg-primary text-primary-foreground',
-                      active && 'opacity-90',
-                    )
+                  ? cn('bg-primary text-primary-foreground', active && 'opacity-90')
                   : active
                     ? 'text-primary'
                     : 'text-muted-foreground',
               )}
             >
               <Icon size={18} />
-              <span className="leading-none">
-                {isCta ? 'Anmelden' : label}
-              </span>
+              <span className="leading-none">{isCta ? 'Anmelden' : label}</span>
             </Link>
           )
         })}

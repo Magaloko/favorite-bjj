@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/no-explicit-any */
 import { NextResponse } from 'next/server'
 import { createClient } from '@/lib/supabase/server'
 
@@ -19,7 +20,7 @@ export async function POST(req: Request) {
 
   const role = profile?.role ?? 'member'
 
-  const { error } = await supabase.from('push_subscriptions').upsert(
+  const { error } = await (supabase as any).from('push_subscriptions').upsert(
     {
       profile_id: user.id,
       endpoint: subscription.endpoint,
@@ -41,7 +42,7 @@ export async function DELETE(req: Request) {
 
   const { endpoint } = await req.json() as { endpoint: string }
 
-  await supabase
+  await (supabase as any)
     .from('push_subscriptions')
     .delete()
     .eq('profile_id', user.id)
