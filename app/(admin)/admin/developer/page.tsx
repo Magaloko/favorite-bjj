@@ -3,8 +3,10 @@ import { redirect } from 'next/navigation'
 import { createClient } from '@/lib/supabase/server'
 import { isDeveloper, isOwnerLevel } from '@/lib/auth/roles'
 import { getAllModules } from '@/lib/dashboard-modules'
+import { getAllLandingSections } from '@/lib/landing-sections'
 import { ModuleToggleCard } from '@/components/admin/developer/ModuleToggleCard'
-import { Code2, Layers, Users, Shield } from 'lucide-react'
+import { LandingSectionToggleCard } from '@/components/admin/developer/LandingSectionToggleCard'
+import { Code2, Globe, Layers, Users, Shield } from 'lucide-react'
 import type { Metadata } from 'next'
 
 export const metadata: Metadata = { title: 'Developer Panel — AXIS' }
@@ -22,7 +24,10 @@ export default async function DeveloperPage() {
 
   if (!isOwnerLevel(profile?.role)) redirect('/admin/dashboard')
 
-  const modules = await getAllModules()
+  const [modules, landingSections] = await Promise.all([
+    getAllModules(),
+    getAllLandingSections(),
+  ])
 
   // Stats for the dev info card
   const { count: memberCount } = await supabase
@@ -84,6 +89,20 @@ export default async function DeveloperPage() {
             <span className="text-lg text-muted-foreground">/{modules.length}</span>
           </p>
         </div>
+      </div>
+
+      {/* ── Landing Page Sections ── */}
+      <div className="mb-3 flex items-center gap-2">
+        <Globe size={16} className="text-primary" />
+        <h2 className="text-lg font-black text-foreground">Landing Page Sektionen</h2>
+        <span className="ml-auto text-xs text-muted-foreground">
+          Sichtbar auf der öffentlichen Website
+        </span>
+      </div>
+      <div className="mb-8 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+        {landingSections.map(sec => (
+          <LandingSectionToggleCard key={sec.key} section={sec} />
+        ))}
       </div>
 
       {/* ── Dashboard Modules ── */}
