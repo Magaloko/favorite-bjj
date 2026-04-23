@@ -13,9 +13,7 @@ export const membershipFormSchema = z.object({
   iban:         z.string().min(15, 'Ungültige IBAN').max(34),
   bic:          z.string().optional(),
   nachricht:    z.string().max(500).optional(),
-  agb_accepted: z.literal(true, {
-    errorMap: () => ({ message: 'Du musst die AGB akzeptieren' }),
-  }),
+  agb_accepted: z.literal(true, { error: 'Du musst die AGB akzeptieren' }),
 })
 
 export type MembershipFormData = z.infer<typeof membershipFormSchema>
