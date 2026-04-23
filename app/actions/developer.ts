@@ -6,7 +6,8 @@ import { setModuleEnabled, type ModuleKey } from '@/lib/dashboard-modules'
 import { setLandingSectionEnabled, type LandingSectionKey } from '@/lib/landing-sections'
 import { setNavPageEnabled, type NavPageKey } from '@/lib/nav-pages'
 import { setContractUrl } from '@/lib/contract-settings'
-import { setNotificationChannel, type NotificationEventKey } from '@/lib/notification-settings'
+import { setNotificationChannel } from '@/lib/notification-settings.server'
+import type { NotificationEventKey } from '@/lib/notification-settings'
 import { revalidatePath } from 'next/cache'
 
 async function assertOwnerOrDev() {
