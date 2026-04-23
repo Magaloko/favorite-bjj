@@ -59,14 +59,13 @@ export default async function HomePage() {
 
   return (
     <>
-      <TrialCTA lang={lang} />
-      <StatsBar lang={lang} />
-      <CoachSection lang={lang} />
-      <TournamentSection lang={lang} />
-      <ProgramsGrid lang={lang} />
-      <LandingPricing plans={pricingPlans} lang={lang} />
-      <ScheduleWidget schedule={schedule} lang={lang} />
       <Hero slides={slides} lang={lang} />
+      <StatsBar lang={lang} />
+      <ScheduleWidget schedule={schedule} lang={lang} />
+      <ProgramsGrid lang={lang} />
+      <CoachSection lang={lang} />
+      <LandingPricing plans={pricingPlans} lang={lang} />
+      <TournamentSection lang={lang} />
       <DirectionsSection
         address={fullAddress}
         postalCode={gs?.postal_code ?? undefined}
@@ -75,6 +74,7 @@ export default async function HomePage() {
         parking={gs?.parking_info ?? undefined}
         mapEmbedUrl={gs?.map_embed_url ?? undefined}
       />
+      <TrialCTA lang={lang} />
     </>
   )
 }
