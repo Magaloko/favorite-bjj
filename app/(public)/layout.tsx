@@ -3,14 +3,16 @@ import { NavBar } from '@/components/public/NavBar'
 import { Footer } from '@/components/public/Footer'
 import { CookieBanner } from '@/components/public/CookieBanner'
 import { resolveLang } from '@/lib/i18n/resolve-lang'
+import { getEnabledNavPages } from '@/lib/nav-pages'
 
 export default async function PublicLayout({ children }: { children: React.ReactNode }) {
   const rawLang = (await cookies()).get('lang')?.value
   const lang = resolveLang(rawLang)
+  const enabledPages = await getEnabledNavPages()
 
   return (
     <>
-      <NavBar currentLang={lang} />
+      <NavBar currentLang={lang} enabledPages={enabledPages} />
       <main className="pt-20">{children}</main>
       <Footer lang={lang} />
       <CookieBanner lang={lang} />
