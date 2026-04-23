@@ -53,7 +53,7 @@ export function NavBar({ currentLang }: NavBarProps) {
 
   return (
     <>
-      <nav className="fixed top-0 z-50 w-full border-b border-border bg-card/95 backdrop-blur-md">
+      <nav className="fixed top-0 z-50 w-full border-b border-white/10 bg-black backdrop-blur-md">
         <div className="mx-auto flex max-w-7xl items-center justify-between gap-4 px-4 py-3 sm:px-6">
           <Link href="/" aria-label={t.ariaHome} className="shrink-0">
             <Image
@@ -76,8 +76,8 @@ export function NavBar({ currentLang }: NavBarProps) {
                   className={cn(
                     'relative text-sm transition-colors',
                     active
-                      ? 'font-semibold text-foreground'
-                      : 'text-muted-foreground hover:text-foreground'
+                      ? 'font-semibold text-white'
+                      : 'text-white/70 hover:text-white'
                   )}
                 >
                   {link.label}
@@ -97,7 +97,7 @@ export function NavBar({ currentLang }: NavBarProps) {
             {!isPublicOnly && (
               <Link
                 href="/login"
-                className="flex items-center gap-1.5 border border-border px-4 py-2 text-sm font-bold tracking-wide text-foreground transition-colors hover:bg-muted"
+                className="flex items-center gap-1.5 border border-white/30 px-4 py-2 text-sm font-bold tracking-wide text-white transition-colors hover:bg-white/10"
               >
                 <LogIn size={15} />
                 {t.login}
@@ -112,7 +112,7 @@ export function NavBar({ currentLang }: NavBarProps) {
           </div>
 
           <button
-            className="text-foreground md:hidden"
+            className="text-white md:hidden"
             onClick={() => setOpen(v => !v)}
             aria-label={open ? t.ariaCloseMenu : t.ariaOpenMenu}
             aria-expanded={open}
@@ -133,13 +133,13 @@ export function NavBar({ currentLang }: NavBarProps) {
       />
       <aside
         className={cn(
-          'fixed right-0 top-0 z-50 h-full w-[82%] max-w-sm bg-card shadow-2xl transition-transform duration-300 md:hidden',
+          'fixed right-0 top-0 z-50 h-full w-[82%] max-w-sm bg-black shadow-2xl transition-transform duration-300 md:hidden',
           open ? 'translate-x-0' : 'translate-x-full'
         )}
         aria-hidden={!open}
         aria-label={t.ariaMainMenu}
       >
-        <div className="flex items-center justify-between border-b border-border px-5 py-4">
+        <div className="flex items-center justify-between border-b border-white/10 px-5 py-4">
           <Image
             src={gymConfig.logo}
             alt={gymConfig.name}
@@ -150,7 +150,7 @@ export function NavBar({ currentLang }: NavBarProps) {
           <button
             onClick={() => setOpen(false)}
             aria-label={t.ariaCloseMenu}
-            className="text-foreground"
+            className="text-white"
           >
             <X size={26} />
           </button>
@@ -165,10 +165,10 @@ export function NavBar({ currentLang }: NavBarProps) {
                 href={link.href}
                 onClick={() => setOpen(false)}
                 className={cn(
-                  'border-b border-border py-4 text-base transition-colors',
+                  'border-b border-white/10 py-4 text-base transition-colors',
                   active
                     ? 'font-bold text-primary'
-                    : 'text-foreground hover:text-primary'
+                    : 'text-white hover:text-primary'
                 )}
               >
                 {link.label}
@@ -180,7 +180,7 @@ export function NavBar({ currentLang }: NavBarProps) {
             <Link
               href="/login"
               onClick={() => setOpen(false)}
-              className="mt-4 flex items-center justify-center gap-2 border border-border py-3 text-sm font-bold text-foreground transition-colors hover:bg-muted"
+              className="mt-4 flex items-center justify-center gap-2 border border-white/30 py-3 text-sm font-bold text-white transition-colors hover:bg-white/10"
             >
               <LogIn size={16} />
               {t.login}
@@ -195,7 +195,7 @@ export function NavBar({ currentLang }: NavBarProps) {
             {t.trialCta}
           </Link>
 
-          <div className="mt-6 border-t border-border pt-4">
+          <div className="mt-6 border-t border-white/10 pt-4">
             <LanguageSwitcher currentLang={currentLang} variant="full" />
           </div>
         </div>
