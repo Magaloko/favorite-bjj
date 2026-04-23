@@ -18,9 +18,10 @@ const errorClass = 'mt-1 text-xs text-destructive'
 
 interface MembershipFormProps {
   lang: Lang
+  contractUrl?: string | null
 }
 
-export default function MembershipForm({ lang }: MembershipFormProps) {
+export default function MembershipForm({ lang, contractUrl }: MembershipFormProps) {
   const t = translations[lang].public.membershipForm
   const [submitted, setSubmitted] = useState(false)
   const [serverError, setServerError] = useState('')
@@ -73,8 +74,8 @@ export default function MembershipForm({ lang }: MembershipFormProps) {
             {t.successText}
           </p>
           <a
-            href="/vertrag.pdf"
-            download="AXIS_Mitgliedsvertrag.pdf"
+            href={contractUrl ?? '/vertrag.pdf'}
+            download="Favorite_BJJ_Mitgliedsvertrag.pdf"
             className="inline-block border border-primary px-8 py-3 text-sm font-bold uppercase tracking-wider text-primary transition-colors hover:bg-primary hover:text-primary-foreground"
           >
             {t.successDownload}
@@ -112,8 +113,8 @@ export default function MembershipForm({ lang }: MembershipFormProps) {
           <p className="text-xs text-muted-foreground">{t.printText}</p>
         </div>
         <a
-          href="/vertrag.pdf"
-          download="AXIS_Mitgliedsvertrag.pdf"
+          href={contractUrl ?? '/vertrag.pdf'}
+          download="Favorite_BJJ_Mitgliedsvertrag.pdf"
           className="shrink-0 border border-primary px-5 py-2 text-xs font-bold uppercase tracking-wider text-primary transition-colors hover:bg-primary hover:text-primary-foreground"
         >
           {t.printButton}
@@ -272,6 +273,37 @@ export default function MembershipForm({ lang }: MembershipFormProps) {
             </div>
           )}
           {discountError && <p className="mt-1 text-xs text-destructive">{discountError}</p>}
+        </div>
+
+        {/* AGB Checkbox */}
+        <div className="flex items-start gap-3 border border-border bg-card p-4">
+          <input
+            id="agb_accepted"
+            type="checkbox"
+            {...register('agb_accepted')}
+            className="mt-0.5 h-4 w-4 accent-primary"
+          />
+          <div className="flex-1">
+            <label htmlFor="agb_accepted" className="cursor-pointer text-sm text-foreground">
+              Ich habe die{' '}
+              {contractUrl ? (
+                <a
+                  href={contractUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="font-bold text-primary underline hover:text-primary/80"
+                >
+                  Vertragsvereinbarungen und AGB
+                </a>
+              ) : (
+                <span className="font-bold">Vertragsvereinbarungen und AGB</span>
+              )}{' '}
+              gelesen und akzeptiere diese ausdrücklich.
+            </label>
+            {errors.agb_accepted && (
+              <p className={errorClass}>{errors.agb_accepted.message as string}</p>
+            )}
+          </div>
         </div>
 
         {/* Terms */}
