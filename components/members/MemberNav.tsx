@@ -8,6 +8,7 @@ import { cn } from '@/lib/utils/cn'
 import { translations, type Lang } from '@/lib/i18n'
 import { createClient } from '@/lib/supabase/client'
 import { LanguageSwitcher } from '@/components/LanguageSwitcher'
+import { PushBellButton } from '@/components/PushBellButton'
 
 interface NavItem {
   href: string
@@ -91,6 +92,7 @@ export function MemberNav({ userName, lang = 'de' }: Props) {
         </nav>
 
         <div className="border-t border-border p-4 space-y-2">
+          <PushBellButton />
           <LanguageSwitcher currentLang={lang} variant="full" />
           <button
             onClick={handleLogout}
