@@ -9,18 +9,27 @@ import { cn } from '@/lib/utils/cn'
 import { LanguageSwitcher } from '@/components/LanguageSwitcher'
 import { translations, type Lang } from '@/lib/i18n'
 import gymConfig from '@/gym.config'
+import type { NavPageKey } from '@/lib/nav-pages'
 
-function getNavLinks(lang: Lang) {
+function getNavLinks(lang: Lang, enabledPages?: Set<NavPageKey>) {
   const t = translations[lang].public.navbar
   const links = [
-    { href: '/trainingsplan', label: t.trainingsplan },
-    { href: '/team',          label: t.team },
-    { href: '/programme',     label: t.programme },
-    { href: '/preise',        label: t.preise },
-    { href: '/kontakt',       label: t.kontakt },
+    { href: '/trainingsplan', label: t.trainingsplan, key: 'trainingsplan' as NavPageKey },
+    { href: '/team',          label: t.team,          key: 'team'          as NavPageKey },
+    { href: '/programme',     label: t.programme,     key: 'programme'     as NavPageKey },
+    { href: '/preise',        label: t.preise,        key: 'preise'        as NavPageKey },
+    { href: '/kontakt',       label: t.kontakt,       key: 'kontakt'       as NavPageKey },
   ]
-  if (gymConfig.features.blog) {
-    links.splice(4, 0, { href: '/blog', label: t.blog })
+
+  // Insert blog if both gymConfig and enabledPages allow it
+  const blogEnabled = enabledPages ? enabledPages.has('blog') : gymConfig.features.blog
+  if (blogEnabled) {
+    links.splice(4, 0, { href: '/blog', label: t.blog, key: 'blog' as NavPageKey })
+  }
+
+  // Filter by enabled pages (if provided from DB)
+  if (enabledPages) {
+    return links.filter(link => enabledPages.has(link.key))
   }
   return links
 }
@@ -32,13 +41,15 @@ function isActive(pathname: string, href: string) {
 
 interface NavBarProps {
   currentLang: Lang
+  /** Set of enabled page keys from the nav_pages DB table. If undefined, falls back to gymConfig. */
+  enabledPages?: Set<NavPageKey>
 }
 
-export function NavBar({ currentLang }: NavBarProps) {
+export function NavBar({ currentLang, enabledPages }: NavBarProps) {
   const pathname = usePathname() ?? '/'
   const [open, setOpen] = useState(false)
   const t = translations[currentLang].public.navbar
-  const navLinks = getNavLinks(currentLang)
+  const navLinks = getNavLinks(currentLang, enabledPages)
   const isPublicOnly = gymConfig.mode === 'public-only'
 
   useEffect(() => {
