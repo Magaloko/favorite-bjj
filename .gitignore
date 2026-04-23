@@ -46,3 +46,6 @@ next-env.d.ts
 
 # extracted book text (source PDFs are external; extracted text is copyrighted)
 .tmp/
+
+# Claude worktrees — never stage these
+.claude/worktrees/
