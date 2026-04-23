@@ -1,5 +1,6 @@
 import type { Metadata } from 'next'
 import { Inter_Tight, JetBrains_Mono, Instrument_Serif } from 'next/font/google'
+import Script from 'next/script'
 import './globals.css'
 import gymConfig from '@/gym.config'
 import { themeToCssVars, isDarkTheme } from '@/lib/site-theme'
@@ -63,6 +64,19 @@ export default async function RootLayout({ children }: { children: React.ReactNo
   const dark = isDarkTheme(theme)
   return (
     <html lang={gymConfig.defaultLanguage} style={{ colorScheme: dark ? 'dark' : 'light' }}>
+      {/* Google Analytics */}
+      <Script
+        src="https://www.googletagmanager.com/gtag/js?id=G-2629W64F4R"
+        strategy="afterInteractive"
+      />
+      <Script id="google-analytics" strategy="afterInteractive">
+        {`
+          window.dataLayer = window.dataLayer || [];
+          function gtag(){dataLayer.push(arguments);}
+          gtag('js', new Date());
+          gtag('config', 'G-2629W64F4R');
+        `}
+      </Script>
       <body
         className={`${interTight.variable} ${jetbrainsMono.variable} ${instrumentSerif.variable}`}
         data-theme={dark ? 'dark' : 'light'}
