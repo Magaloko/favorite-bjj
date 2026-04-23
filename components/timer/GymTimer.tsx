@@ -17,31 +17,40 @@ interface RunState {
   paused: boolean
 }
 
-function playBeep(freq: number, duration: number) {
+// Boxing bell: multiple harmonics for realistic bell tone, long decay
+function ringBells(count: number, gapMs = 420) {
   try {
     const ctx = new AudioContext()
-    const osc = ctx.createOscillator()
-    const gain = ctx.createGain()
-    osc.connect(gain)
-    gain.connect(ctx.destination)
-    osc.frequency.value = freq
-    gain.gain.setValueAtTime(0.4, ctx.currentTime)
-    gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + duration)
-    osc.start(ctx.currentTime)
-    osc.stop(ctx.currentTime + duration)
-    osc.onended = () => ctx.close()
+    const bellDuration = 1.5
+    const totalDuration = bellDuration + (count - 1) * (gapMs / 1000) + 0.3
+
+    for (let i = 0; i < count; i++) {
+      const t0 = ctx.currentTime + i * (gapMs / 1000)
+      // Bell harmonics: fundamental + overtones
+      ;([[800, 0.85], [1600, 0.45], [2240, 0.25], [3200, 0.12]] as [number, number][]).forEach(([freq, amp]) => {
+        const osc = ctx.createOscillator()
+        const gain = ctx.createGain()
+        osc.connect(gain)
+        gain.connect(ctx.destination)
+        osc.type = 'sine'
+        osc.frequency.value = freq
+        gain.gain.setValueAtTime(amp, t0)
+        gain.gain.exponentialRampToValueAtTime(0.001, t0 + bellDuration)
+        osc.start(t0)
+        osc.stop(t0 + bellDuration)
+      })
+    }
+
+    setTimeout(() => ctx.close(), totalDuration * 1000)
   } catch {
     // AudioContext not available (SSR guard)
   }
 }
 
-function playRoundEnd() { playBeep(880, 0.4) }
-function playRestEnd() { playBeep(440, 0.3); setTimeout(() => playBeep(660, 0.3), 150) }
-function playFinish() {
-  playBeep(880, 0.3)
-  setTimeout(() => playBeep(880, 0.3), 200)
-  setTimeout(() => playBeep(1100, 0.5), 400)
-}
+function playRoundStart() { ringBells(3, 420) }   // ding ding ding — start
+function playRoundEnd()   { ringBells(1) }          // ding — round over
+function playRestEnd()    { ringBells(3, 420) }     // ding ding ding — next round
+function playFinish()     { ringBells(5, 350) }     // ding×5 — all rounds done
 
 export function GymTimer() {
   const [phase, setPhase] = useState<Phase>('config')
@@ -168,6 +177,7 @@ export function GymTimer() {
       paused: false,
     })
     setPhase('running')
+    playRoundStart()
   }
 
   function handleTogglePause() {

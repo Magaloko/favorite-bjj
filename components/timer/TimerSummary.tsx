@@ -1,8 +1,8 @@
 'use client'
 
-import { useState, useTransition } from 'react'
-import { Star, RotateCcw } from 'lucide-react'
-import { saveTimerFeedback } from '@/app/actions/timer'
+import { useState, useTransition, useRef } from 'react'
+import { Star, RotateCcw, Camera } from 'lucide-react'
+import { saveTimerFeedback, uploadSessionPhoto } from '@/app/actions/timer'
 import type { TimerConfig } from './TimerConfig'
 
 interface Props {
@@ -27,11 +27,34 @@ export function TimerSummary({ config, completedRounds, durationS, sessionId, on
   const [submitted, setSubmitted] = useState(false)
   const [isPending, startTransition] = useTransition()
   const [hovered, setHovered] = useState(0)
+  const [photoPreview, setPhotoPreview] = useState<string | null>(null)
+  const [photoUrl, setPhotoUrl] = useState<string | null>(null)
+  const [photoUploading, setPhotoUploading] = useState(false)
+  const [photoError, setPhotoError] = useState<string | null>(null)
+  const photoInputRef = useRef<HTMLInputElement>(null)
 
   const completed = completedRounds >= config.rounds
   const workDoneS = completedRounds * config.roundDurationS
   const restDoneS = Math.max(0, completedRounds - 1) * config.restDurationS
   const completionPct = Math.round((completedRounds / config.rounds) * 100)
+
+  async function handlePhotoChange(e: React.ChangeEvent<HTMLInputElement>) {
+    const file = e.target.files?.[0]
+    if (!file || !sessionId) return
+    setPhotoError(null)
+    setPhotoPreview(URL.createObjectURL(file))
+    setPhotoUploading(true)
+    const fd = new FormData()
+    fd.append('file', file)
+    fd.append('sessionId', sessionId)
+    const result = await uploadSessionPhoto(fd)
+    setPhotoUploading(false)
+    if (result.error) {
+      setPhotoError(result.error)
+    } else if (result.url) {
+      setPhotoUrl(result.url)
+    }
+  }
 
   function handleSubmitFeedback() {
     if (!sessionId || rating === 0) return
@@ -74,9 +97,7 @@ export function TimerSummary({ config, completedRounds, durationS, sessionId, on
         </div>
 
         {/* Stats strip */}
-        <div style={{
-          display: 'grid',
-          gridTemplateColumns: 'repeat(5, 1fr)',
+        <div className="grid grid-cols-2 sm:grid-cols-5" style={{
           gap: 1,
           background: 'rgba(245,245,240,0.06)',
           marginBottom: 40,
@@ -229,6 +250,74 @@ export function TimerSummary({ config, completedRounds, durationS, sessionId, on
         {submitted && (
           <div style={{ textAlign: 'center', marginBottom: 32, fontFamily: 'var(--f-mono)', fontSize: 11, color: '#dc2626', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.12em' }}>
             Feedback gespeichert ✓
+          </div>
+        )}
+
+        {/* Photo — Sparring Protocol */}
+        {sessionId && (
+          <div style={{ border: '1px solid rgba(245,245,240,0.08)', padding: '24px', marginBottom: 32 }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 16 }}>
+              <span style={{ width: 18, height: 2, background: '#dc2626' }} />
+              <span style={{ fontFamily: 'var(--f-mono)', fontSize: 10, letterSpacing: '0.18em', textTransform: 'uppercase', color: '#9a9a96', fontWeight: 600 }}>
+                Sparring Protokoll — Foto
+              </span>
+            </div>
+
+            {photoPreview ? (
+              <div>
+                <div style={{ position: 'relative' }}>
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img
+                    src={photoPreview}
+                    alt="Sparring Foto"
+                    style={{ width: '100%', maxHeight: 320, objectFit: 'cover', display: 'block' }}
+                  />
+                  {photoUploading && (
+                    <div style={{
+                      position: 'absolute', inset: 0, background: 'rgba(10,10,10,0.7)',
+                      display: 'flex', alignItems: 'center', justifyContent: 'center',
+                      fontFamily: 'var(--f-mono)', fontSize: 11, color: '#f5f5f0',
+                      textTransform: 'uppercase', letterSpacing: '0.14em',
+                    }}>
+                      Hochladen…
+                    </div>
+                  )}
+                </div>
+                {photoUrl && (
+                  <div style={{ fontFamily: 'var(--f-mono)', fontSize: 9, color: '#dc2626', marginTop: 8, textTransform: 'uppercase', letterSpacing: '0.1em', fontWeight: 700 }}>
+                    Foto gespeichert ✓
+                  </div>
+                )}
+                {photoError && (
+                  <div style={{ fontFamily: 'var(--f-mono)', fontSize: 9, color: '#dc2626', marginTop: 8 }}>{photoError}</div>
+                )}
+                <button
+                  onClick={() => { setPhotoPreview(null); setPhotoUrl(null); setPhotoError(null); if (photoInputRef.current) photoInputRef.current.value = '' }}
+                  style={{ marginTop: 10, background: 'transparent', border: '1px solid rgba(245,245,240,0.15)', color: '#9a9a96', padding: '8px 16px', fontFamily: 'var(--f-mono)', fontSize: 9, textTransform: 'uppercase', letterSpacing: '0.12em', cursor: 'pointer', fontWeight: 700 }}
+                >
+                  Anderes Foto
+                </button>
+              </div>
+            ) : (
+              <label style={{ display: 'block', cursor: 'pointer' }}>
+                <input ref={photoInputRef} type="file" accept="image/*" capture="environment" onChange={handlePhotoChange} style={{ display: 'none' }} />
+                <div style={{
+                  border: '1px dashed rgba(245,245,240,0.2)',
+                  padding: '32px 24px',
+                  textAlign: 'center',
+                  cursor: 'pointer',
+                  display: 'flex',
+                  flexDirection: 'column',
+                  alignItems: 'center',
+                  gap: 10,
+                }}>
+                  <Camera size={20} style={{ color: '#6b6b68' }} />
+                  <span style={{ fontFamily: 'var(--f-mono)', fontSize: 10, color: '#6b6b68', textTransform: 'uppercase', letterSpacing: '0.14em' }}>
+                    Foto hinzufügen
+                  </span>
+                </div>
+              </label>
+            )}
           </div>
         )}
 
