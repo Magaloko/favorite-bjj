@@ -40,6 +40,40 @@ export async function saveTimerSession(
   return { id: data.id }
 }
 
+export async function uploadSessionPhoto(
+  formData: FormData,
+): Promise<{ url?: string; error?: string }> {
+  const supabase = await createClient()
+  const file = formData.get('file') as File | null
+  const sessionId = formData.get('sessionId') as string | null
+
+  if (!file || !sessionId) return { error: 'Fehlende Daten' }
+
+  const ext = file.name.split('.').pop()?.toLowerCase() || 'jpg'
+  const path = `sessions/${sessionId}.${ext}`
+
+  const arrayBuffer = await file.arrayBuffer()
+
+  const { data, error } = await supabase.storage
+    .from('timer-photos')
+    .upload(path, new Uint8Array(arrayBuffer), { contentType: file.type, upsert: true })
+
+  if (error) return { error: error.message }
+
+  const { data: { publicUrl } } = supabase.storage
+    .from('timer-photos')
+    .getPublicUrl(data.path)
+
+  // Best-effort: persist photo_url on session row
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  await (supabase as any)
+    .from('timer_sessions')
+    .update({ photo_url: publicUrl })
+    .eq('id', sessionId)
+
+  return { url: publicUrl }
+}
+
 export async function saveTimerFeedback(
   sessionId: string,
   rating: number,
