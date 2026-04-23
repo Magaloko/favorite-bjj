@@ -18,9 +18,9 @@ import gymConfig from '@/gym.config'
 import type { Metadata } from 'next'
 
 export const metadata: Metadata = {
-  title: 'AXIS Jiu-Jitsu Vienna — BJJ Gym in Wien',
+  title: 'Favorite Brazilian Jiu-Jitsu Academy — BJJ Gym in Wien',
   description:
-    'Trainiere Brazilian Jiu-Jitsu in Wien. Gi, No-Gi, Kids, Fundamentals. Österreichs erster tschetschenischer Schwarzgurt als Head Coach. 1 Woche kostenlos testen.',
+    'Trainiere Brazilian Jiu-Jitsu in Wien. Gi All level, No-Gi Beginner, Kids Jiu Jitsu, Advanced, Wrestle Jitsu. 1 Woche kostenlos testen.',
 }
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
