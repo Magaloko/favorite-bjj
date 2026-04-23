@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { cn } from "@/lib/utils/cn";
 import { MoveRight, Star } from "lucide-react";
 
@@ -57,7 +58,7 @@ export function BlogPostsGrid({
           const isPrimary = index === 0;
 
           return (
-            <a
+            <Link
               key={id || index}
               href={href}
               style={{ backgroundImage: `url(${imageUrl})` }}
@@ -102,7 +103,7 @@ export function BlogPostsGrid({
                   strokeWidth={1.25}
                 />
               </article>
-            </a>
+            </Link>
           );
         })}
       </div>
