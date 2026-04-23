@@ -6,7 +6,7 @@ import {
   LayoutDashboard, CheckSquare, CalendarDays, Users, Award,
   ClipboardList, Settings, LogOut, Building2, ScrollText,
   BookOpen, MonitorPlay, FileText, GraduationCap, MoreHorizontal, X, Trophy,
-  UsersRound, FileUp, Megaphone, Code2, Palette, BarChart3,
+  UsersRound, FileUp, Megaphone, Code2, Palette, BarChart3, Timer,
 } from 'lucide-react'
 import { useState, useEffect } from 'react'
 import { cn } from '@/lib/utils/cn'
@@ -32,6 +32,7 @@ function getOpsItems(lang: Lang): NavItem[] {
     { href: '/admin/checkin',   label: n.checkin,   Icon: CheckSquare },
     { href: '/admin/klassen',   label: n.klassen,   Icon: CalendarDays },
     { href: '/admin/turniere',  label: n.turniere,  Icon: Trophy },
+    { href: '/timer',           label: 'Timer',     Icon: Timer },
   ]
 }
 

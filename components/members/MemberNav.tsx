@@ -3,7 +3,7 @@
 
 import Link from 'next/link'
 import { usePathname, useRouter } from 'next/navigation'
-import { LayoutDashboard, CalendarPlus, Award, BookOpen, Settings, LogOut, GraduationCap, Scale, Trophy } from 'lucide-react'
+import { LayoutDashboard, CalendarPlus, Award, BookOpen, Settings, LogOut, GraduationCap, Scale, Trophy, Timer } from 'lucide-react'
 import { cn } from '@/lib/utils/cn'
 import { translations, type Lang } from '@/lib/i18n'
 import { createClient } from '@/lib/supabase/client'
@@ -21,6 +21,7 @@ function navItems(lang: Lang): NavItem[] {
     { href: '/dashboard',          label: t.dashboard,              Icon: LayoutDashboard },
     { href: '/buchen',             label: 'Zum Training anmelden',  Icon: CalendarPlus },
     { href: '/mein-training',      label: 'Training',               Icon: GraduationCap },
+    { href: '/timer',             label: 'Timer',                  Icon: Timer },
     { href: '/dashboard/turniere', label: 'Turniere',               Icon: Trophy },
     { href: '/bjj-rules',          label: 'BJJ Regeln',             Icon: Scale },
     { href: '/leaderboard',        label: 'Leaderboard',            Icon: Trophy },
