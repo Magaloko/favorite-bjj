@@ -1,4 +1,5 @@
-import { createClient } from '@/lib/supabase/server'
+// Pure constants and types — safe to import from Client Components.
+// DB access functions are in notification-settings.server.ts
 
 // All known notification event types
 export const ALL_NOTIFICATION_EVENTS = [
@@ -89,8 +90,8 @@ export const EVENT_GROUPS: { label: string; keys: NotificationEventKey[] }[] = [
   },
 ]
 
-// Default settings (all email+telegram on, except low-noise events)
-const DEFAULTS: NotificationSettingsMap = {
+// Default settings (used as fallback when DB is unavailable)
+export const NOTIFICATION_DEFAULTS: NotificationSettingsMap = {
   'lead.created':         { email: true,  telegram: true  },
   'lead.status_changed':  { email: true,  telegram: true  },
   'user.registered':      { email: true,  telegram: true  },
@@ -115,50 +116,4 @@ const DEFAULTS: NotificationSettingsMap = {
   'trial.confirmation':   { email: true,  telegram: true  },
   'monthly.report':       { email: true,  telegram: false },
   'birthday.wish':        { email: true,  telegram: false },
-}
-
-/**
- * Load notification settings from DB.
- * Falls back to DEFAULTS if the table doesn't exist yet or row is missing.
- */
-export async function getNotificationSettings(): Promise<NotificationSettingsMap> {
-  try {
-    const supabase = await createClient()
-    const { data } = await (supabase as any)
-      .from('notification_settings')
-      .select('settings')
-      .eq('id', 1)
-      .single()
-    if (!data?.settings) return DEFAULTS
-    // Merge with defaults so new event types always have a value
-    const merged = { ...DEFAULTS }
-    for (const key of ALL_NOTIFICATION_EVENTS) {
-      if (data.settings[key]) {
-        merged[key] = {
-          email:    data.settings[key].email    ?? DEFAULTS[key].email,
-          telegram: data.settings[key].telegram ?? DEFAULTS[key].telegram,
-        }
-      }
-    }
-    return merged
-  } catch {
-    return DEFAULTS
-  }
-}
-
-/**
- * Update a single channel flag for one event type.
- */
-export async function setNotificationChannel(
-  eventKey: NotificationEventKey,
-  channel: 'email' | 'telegram',
-  enabled: boolean,
-): Promise<void> {
-  const supabase = await createClient()
-  // Use JSONB path update to only touch the specific key
-  await (supabase as any).rpc('update_notification_channel', {
-    p_event_key: eventKey,
-    p_channel: channel,
-    p_enabled: enabled,
-  })
 }
