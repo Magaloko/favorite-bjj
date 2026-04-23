@@ -7,10 +7,12 @@ import { getAllLandingSections } from '@/lib/landing-sections'
 import { getAllNavPages } from '@/lib/nav-pages'
 import { getContractUrl } from '@/lib/contract-settings'
 import { ContractUrlCard } from '@/components/admin/developer/ContractUrlCard'
+import { NotificationSettingsCard } from '@/components/admin/developer/NotificationSettingsCard'
+import { getNotificationSettings } from '@/lib/notification-settings'
 import { ModuleToggleCard } from '@/components/admin/developer/ModuleToggleCard'
 import { LandingSectionToggleCard } from '@/components/admin/developer/LandingSectionToggleCard'
 import { NavPageToggleCard } from '@/components/admin/developer/NavPageToggleCard'
-import { Code2, Globe, Layers, Users, Shield, Navigation, FileText } from 'lucide-react'
+import { Code2, Globe, Layers, Users, Shield, Navigation, FileText, Bell } from 'lucide-react'
 import type { Metadata } from 'next'
 
 export const metadata: Metadata = { title: 'Developer Panel — AXIS' }
@@ -28,11 +30,12 @@ export default async function DeveloperPage() {
 
   if (!isOwnerLevel(profile?.role)) redirect('/admin/dashboard')
 
-  const [modules, landingSections, navPages, contractUrl] = await Promise.all([
+  const [modules, landingSections, navPages, contractUrl, notificationSettings] = await Promise.all([
     getAllModules(),
     getAllLandingSections(),
     getAllNavPages(),
     getContractUrl(),
+    getNotificationSettings(),
   ])
 
   // Stats for the dev info card
@@ -92,6 +95,18 @@ export default async function DeveloperPage() {
           </div>
           <p className="font-mono text-3xl font-black text-foreground">{enabledCount}</p>
         </div>
+      </div>
+
+      {/* ── Benachrichtigungen ── */}
+      <div className="mb-3 flex items-center gap-2">
+        <Bell size={16} className="text-yellow-500" />
+        <h2 className="text-lg font-black text-foreground">Benachrichtigungen</h2>
+        <span className="ml-auto text-xs text-muted-foreground">
+          Steuere Email &amp; Telegram pro Ereignistyp
+        </span>
+      </div>
+      <div className="mb-8">
+        <NotificationSettingsCard settings={notificationSettings} />
       </div>
 
       {/* ── Mitgliedsvertrag ── */}
