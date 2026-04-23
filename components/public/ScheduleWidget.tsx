@@ -1,8 +1,10 @@
 'use client'
 
-import { useState } from 'react'
+import { useState, useTransition } from 'react'
+import { ChevronLeft, ChevronRight, CalendarDays } from 'lucide-react'
 import { cn } from '@/lib/utils/cn'
 import { translations, type Lang } from '@/lib/i18n'
+import { getWeekScheduleAction } from '@/app/actions/schedule'
 
 export interface PublicSession {
   id: string
@@ -71,8 +73,25 @@ function ClassCard({ cls, levelLabels }: { cls: PublicSession; levelLabels: Reco
   )
 }
 
-export function ScheduleWidget({ schedule, lang }: Props) {
+function shiftWeek(isoDate: string, weeks: number): string {
+  const d = new Date(`${isoDate}T12:00:00Z`)
+  d.setUTCDate(d.getUTCDate() + weeks * 7)
+  return d.toISOString().slice(0, 10)
+}
+
+function fmtWeekRange(start?: string, end?: string): string {
+  if (!start || !end) return ''
+  const s = new Date(`${start}T12:00:00Z`)
+  const e = new Date(`${end}T12:00:00Z`)
+  const sStr = `${String(s.getUTCDate()).padStart(2, '0')}.${String(s.getUTCMonth() + 1).padStart(2, '0')}`
+  const eStr = `${String(e.getUTCDate()).padStart(2, '0')}.${String(e.getUTCMonth() + 1).padStart(2, '0')}.${e.getUTCFullYear()}`
+  return `${sStr} – ${eStr}`
+}
+
+export function ScheduleWidget({ schedule: initialSchedule, lang }: Props) {
+  const [schedule, setSchedule] = useState(initialSchedule)
   const [activeDay, setActiveDay] = useState(0)
+  const [isPending, startTransition] = useTransition()
   const ts = translations[lang].public.schedule
 
   const LEVEL_LABELS: Record<PublicSession['level'], string> = {
@@ -82,16 +101,85 @@ export function ScheduleWidget({ schedule, lang }: Props) {
     kids:     ts.levelKids,
   }
 
+  const weekStart = schedule[0]?.isoDate
+  const weekEnd = schedule[schedule.length - 1]?.isoDate
+  const initialStart = initialSchedule[0]?.isoDate
+  const isCurrentWeek = weekStart === initialStart
+
+  function loadWeek(direction: -1 | 1) {
+    if (!weekStart) return
+    const next = shiftWeek(weekStart, direction)
+    startTransition(async () => {
+      const data = await getWeekScheduleAction(next)
+      setSchedule(data)
+      setActiveDay(0)
+    })
+  }
+
+  function goToCurrentWeek() {
+    startTransition(async () => {
+      const today = new Date().toISOString().slice(0, 10)
+      const data = await getWeekScheduleAction(today)
+      setSchedule(data)
+      setActiveDay(0)
+    })
+  }
+
   return (
     <section id="trainingsplan" className="bg-background py-16 sm:py-24">
       <div className="mx-auto max-w-7xl px-4 sm:px-6">
-        <div className="mb-10">
-          <p className="mb-1 text-xs font-bold uppercase tracking-[0.3em] text-primary">
-            {ts.eyebrow}
-          </p>
-          <h2 className="text-3xl font-black text-foreground sm:text-4xl">
-            {ts.heading}
-          </h2>
+        <div className="mb-8 flex flex-wrap items-end justify-between gap-4">
+          <div>
+            <p className="mb-1 text-xs font-bold uppercase tracking-[0.3em] text-primary">
+              {ts.eyebrow}
+            </p>
+            <h2 className="text-3xl font-black text-foreground sm:text-4xl">
+              {ts.heading}
+            </h2>
+          </div>
+
+          {/* Week navigation */}
+          <div className="flex items-center gap-2">
+            <button
+              type="button"
+              onClick={() => loadWeek(-1)}
+              disabled={isPending}
+              aria-label="Vorherige Woche"
+              className="flex h-9 w-9 items-center justify-center border border-border bg-card text-muted-foreground transition-colors hover:border-primary hover:text-primary disabled:opacity-40"
+            >
+              <ChevronLeft size={16} />
+            </button>
+            <div className="min-w-[180px] border border-border bg-card px-4 py-2 text-center">
+              <div className="font-mono text-[9px] uppercase tracking-widest text-muted-foreground">
+                {isCurrentWeek ? 'Diese Woche' : 'KW-Übersicht'}
+              </div>
+              <div className="font-mono text-xs font-bold text-foreground">
+                {fmtWeekRange(weekStart, weekEnd)}
+              </div>
+            </div>
+            <button
+              type="button"
+              onClick={() => loadWeek(1)}
+              disabled={isPending}
+              aria-label="Nächste Woche"
+              className="flex h-9 w-9 items-center justify-center border border-border bg-card text-muted-foreground transition-colors hover:border-primary hover:text-primary disabled:opacity-40"
+            >
+              <ChevronRight size={16} />
+            </button>
+            {!isCurrentWeek && (
+              <button
+                type="button"
+                onClick={goToCurrentWeek}
+                disabled={isPending}
+                aria-label="Zur aktuellen Woche"
+                title="Zur aktuellen Woche"
+                className="flex h-9 items-center gap-1.5 border border-primary bg-transparent px-3 font-mono text-[10px] font-bold uppercase tracking-widest text-primary transition-colors hover:bg-primary hover:text-primary-foreground disabled:opacity-40"
+              >
+                <CalendarDays size={12} />
+                Heute
+              </button>
+            )}
+          </div>
         </div>
 
         {/* Desktop: full 7-column week grid */}

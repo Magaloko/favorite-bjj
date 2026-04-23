@@ -26,7 +26,6 @@ import { getLeaderboard } from '@/app/actions/leaderboard'
 import { getTrainingPartners } from '@/app/actions/training-partners'
 import { getMyCompetitions } from '@/app/actions/competitions'
 import { getEnabledModules } from '@/lib/dashboard-modules'
-import { Card, CardContent } from '@/components/ui/card'
 import { Flame } from 'lucide-react'
 import type { Metadata } from 'next'
 
@@ -148,9 +147,19 @@ export default async function DashboardPage() {
   return (
     <div className="p-4 sm:p-6 lg:p-8">
       {/* ── Page header ── */}
-      <div className="mb-6 flex items-center justify-between">
-        <h1 className="text-2xl font-black text-foreground">{t.dashboard.title}</h1>
-        <TrainingLogButton />
+      <div className="mb-8">
+        <div className="mb-3 flex items-center gap-2">
+          <span className="h-0.5 w-4 bg-primary" />
+          <span className="font-mono text-[10px] font-semibold uppercase tracking-[0.18em] text-muted-foreground">
+            Member · Dashboard
+          </span>
+        </div>
+        <div className="flex items-center justify-between gap-4">
+          <h1 className="text-3xl font-black uppercase tracking-tight text-foreground sm:text-4xl">
+            {t.dashboard.title}
+          </h1>
+          <TrainingLogButton />
+        </div>
       </div>
 
       {showBanner && <TrainingLogBanner sessionId={latestAtt.session_id} />}
@@ -162,42 +171,34 @@ export default async function DashboardPage() {
       )}
 
       {m.has('training_stats') && (
-        <div className="mb-6 grid grid-cols-2 gap-3 sm:grid-cols-4">
-          <Card>
-            <CardContent className="p-4">
-              <p className="text-xs font-bold uppercase tracking-widest text-muted-foreground">{t.dashboard.trainingsTotal}</p>
-              <p className="mt-1 font-mono text-3xl font-black text-foreground">{attendanceCount ?? 0}</p>
-            </CardContent>
-          </Card>
-          <Card>
-            <CardContent className="p-4">
-              <p className="text-xs font-bold uppercase tracking-widest text-muted-foreground">Streak</p>
-              <p className="mt-1 flex items-center gap-2 font-mono text-3xl font-black text-foreground">
-                {trainingStats.currentStreak > 0 ? (
-                  <>
-                    <Flame size={24} className="text-primary" strokeWidth={2.5} />
-                    {trainingStats.currentStreak}
-                  </>
-                ) : '—'}
-              </p>
-            </CardContent>
-          </Card>
-          <Card>
-            <CardContent className="p-4">
-              <p className="text-xs font-bold uppercase tracking-widest text-muted-foreground">Ø Stimmung</p>
-              <p className="mt-1 font-mono text-3xl font-black text-foreground">
-                {trainingStats.avgMoodLift !== null
-                  ? `${trainingStats.avgMoodLift > 0 ? '+' : ''}${trainingStats.avgMoodLift}`
-                  : '—'}
-              </p>
-            </CardContent>
-          </Card>
-          <Card>
-            <CardContent className="p-4">
-              <p className="text-xs font-bold uppercase tracking-widest text-muted-foreground">{t.dashboard.activeBookings}</p>
-              <p className="mt-1 font-mono text-3xl font-black text-foreground">{bookingCount ?? 0}</p>
-            </CardContent>
-          </Card>
+        <div className="mb-6 grid grid-cols-2 gap-px bg-border sm:grid-cols-4">
+          <div className="bg-card p-5">
+            <p className="font-mono text-[10px] font-bold uppercase tracking-widest text-muted-foreground">{t.dashboard.trainingsTotal}</p>
+            <p className="mt-2 font-mono text-3xl font-black tracking-tight text-foreground">{attendanceCount ?? 0}</p>
+          </div>
+          <div className="bg-card p-5">
+            <p className="font-mono text-[10px] font-bold uppercase tracking-widest text-muted-foreground">Streak</p>
+            <p className="mt-2 flex items-center gap-2 font-mono text-3xl font-black tracking-tight text-foreground">
+              {trainingStats.currentStreak > 0 ? (
+                <>
+                  <Flame size={22} className="text-primary" strokeWidth={2.5} />
+                  {trainingStats.currentStreak}
+                </>
+              ) : '—'}
+            </p>
+          </div>
+          <div className="bg-card p-5">
+            <p className="font-mono text-[10px] font-bold uppercase tracking-widest text-muted-foreground">Ø Stimmung</p>
+            <p className="mt-2 font-mono text-3xl font-black tracking-tight text-foreground">
+              {trainingStats.avgMoodLift !== null
+                ? `${trainingStats.avgMoodLift > 0 ? '+' : ''}${trainingStats.avgMoodLift}`
+                : '—'}
+            </p>
+          </div>
+          <div className="bg-card p-5">
+            <p className="font-mono text-[10px] font-bold uppercase tracking-widest text-muted-foreground">{t.dashboard.activeBookings}</p>
+            <p className="mt-2 font-mono text-3xl font-black tracking-tight text-primary">{bookingCount ?? 0}</p>
+          </div>
         </div>
       )}
 

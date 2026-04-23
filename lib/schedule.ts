@@ -39,18 +39,23 @@ const WEEKDAY_INDEX: Record<string, number> = {
 const DAY_LABELS = ['Montag', 'Dienstag', 'Mittwoch', 'Donnerstag', 'Freitag', 'Samstag', 'Sonntag']
 const DAY_SHORT  = ['MO', 'DI', 'MI', 'DO', 'FR', 'SA', 'SO']
 
-export async function getWeekSchedule(): Promise<PublicDaySchedule[]> {
+/**
+ * Fetch the 7-day schedule for the week containing `weekOf`. If omitted,
+ * returns the current week in Vienna time.
+ *
+ * @param weekOf Any ISO date string (YYYY-MM-DD). The week that contains
+ *   this date (Monday..Sunday, Vienna time) will be returned.
+ */
+export async function getWeekSchedule(weekOf?: string): Promise<PublicDaySchedule[]> {
   const supabase = await createClient()
 
   // Compute week range in Vienna timezone, then convert to UTC for DB query
-  const now = new Date()
-  const nowParts = partsInTZ(now, TZ)
+  const base = weekOf ? new Date(`${weekOf}T12:00:00Z`) : new Date()
+  const nowParts = partsInTZ(base, TZ)
   const nowWeekdayIdx = WEEKDAY_INDEX[nowParts.weekday] ?? 0
 
-  // Construct "Monday 00:00 Vienna" for the current week
-  // Use Date.UTC and then offset — safer: iterate via day-of-month
+  // Construct "Monday 00:00 Vienna" for the target week
   const nowLocal = new Date(Date.UTC(nowParts.year, nowParts.month - 1, nowParts.day, 0, 0, 0))
-  // Shift back to Monday
   const weekStartLocal = new Date(nowLocal)
   weekStartLocal.setUTCDate(weekStartLocal.getUTCDate() - nowWeekdayIdx)
   const weekEndLocal = new Date(weekStartLocal)
