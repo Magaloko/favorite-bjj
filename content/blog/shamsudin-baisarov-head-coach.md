@@ -37,4 +37,4 @@ Probetraining buchen. Kostenlos. Unverbindlich.
 
 Dann siehst du selbst, was es bedeutet, von jemandem zu lernen, der es wirklich kann.
 
-**[Jetzt buchen → axisjj.at/probetraining](https://axisjj.at/probetraining/)**
+**[Jetzt buchen → favorite-jiujitsu.at/trial](/trial)**

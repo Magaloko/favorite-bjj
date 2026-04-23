@@ -25,7 +25,7 @@ function textToHtml(text: string, subject: string): string {
       </div>
       <div style="padding:0 28px">${paragraphs}</div>
       <div style="margin-top:24px;padding:14px 28px;background:#f5f5f5;font-size:11px;color:#999;text-align:center">
-        Du erhältst diese E-Mail als Mitglied von Axis Jiu-Jitsu Vienna.
+        Du erhältst diese E-Mail als Mitglied von Favorite Brazilian Jiu-Jitsu Academy.
       </div>
     </div>
   `.trim()

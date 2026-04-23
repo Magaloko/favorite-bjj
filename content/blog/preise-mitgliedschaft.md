@@ -59,7 +59,7 @@ Mitgliedsvertrag als PDF auf der Website herunterladen, ausfüllen, unterschrieb
 
 Probetraining ist kostenlos und unverbindlich. Buche zuerst — entscheide danach.
 
-**[Probetraining buchen → axisjj.at/probetraining](https://axisjj.at/probetraining/)**
+**[Probetraining buchen → favorite-jiujitsu.at/trial](/trial)**
 
-📍 Strindberggasse 1 / R01, 1110 Wien · U3 Zippererstraße
-📞 +43 677 62185708 · office@axisjj.at
+📍 Johannagasse 29-35/15/R02, 1040 Wien · U1 Taubstummengasse
+📞 +43 677 62185708 · info@favorite-jiujitsu.at

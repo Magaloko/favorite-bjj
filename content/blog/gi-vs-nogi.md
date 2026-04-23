@@ -56,4 +56,4 @@ Kein Entweder-oder. Wer beides trainiert, wird besser als wer nur eines macht.
 
 Bei Favorite BJJ hast du die Wahl — jeden Tag.
 
-**[Probetraining buchen → axisjj.at/probetraining](https://axisjj.at/probetraining/)**
+**[Probetraining buchen → favorite-jiujitsu.at/trial](/trial)**

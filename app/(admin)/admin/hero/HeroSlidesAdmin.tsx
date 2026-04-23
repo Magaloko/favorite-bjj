@@ -114,7 +114,7 @@ const EMPTY_TEXT: Omit<HeroSlide, 'id'> = {
   headline: ['DISCIPLINE.', 'TECHNIQUE.', 'PROGRESS.'],
   subtext: '',
   subtext2: '',
-  address: 'Strindberggasse 1 / R01 · 1110 Wien',
+  address: 'Johannagasse 29-35/15/R02, 1040 Wien',
   cta_primary_label: '1 WOCHE GRATIS →',
   cta_primary_href: '/trial',
   cta_secondary_label: 'STUNDENPLAN',

@@ -43,7 +43,7 @@ export function SessionForm({ initialData, classTypes, coaches, onSuccess, onCan
     startTime:     initialData?.starts_at ? initialData.starts_at.substring(11, 16) : '18:00',
     endTime:       initialData?.ends_at   ? initialData.ends_at.substring(11, 16)   : '19:30',
     capacity:      initialData?.capacity ?? 16,
-    location:      initialData?.location ?? 'Strindberggasse 1, 1110 Wien',
+    location:      initialData?.location ?? 'Johannagasse 29-35/15/R02, 1040 Wien',
   })
   const [recurrence, setRecurrence] = useState<'once' | 'weekly'>('once')
   const [weekdays, setWeekdays] = useState<number[]>([])

@@ -55,7 +55,7 @@ Geschwisterrabatt: 40 €/Monat (bei 12-Monats-Mitgliedschaft).
 
 Einfach Termin buchen, vorbeikommen, reinschnuppern.
 
-**[Probetraining buchen → axisjj.at/probetraining](https://axisjj.at/probetraining/)**
+**[Probetraining buchen → favorite-jiujitsu.at/trial](/trial)**
 
-📍 Strindberggasse 1 / R01, 1110 Wien · U3 Zippererstraße
-📞 +43 677 62185708 · office@axisjj.at
+📍 Johannagasse 29-35/15/R02, 1040 Wien · U1 Taubstummengasse
+📞 +43 677 62185708 · info@favorite-jiujitsu.at

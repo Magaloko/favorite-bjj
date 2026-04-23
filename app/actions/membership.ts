@@ -66,12 +66,12 @@ export async function submitMembership(
 
         <div style="margin-top:32px;padding:16px;background:#f9f9f9;border-left:3px solid #e63946;font-size:13px;color:#555">
           Bitte Mitgliedsvertrag ausdrucken, unterschreiben und beim ersten Training mitbringen<br>
-          oder unterschrieben einscannen und an <strong>office@axisjj.at</strong> senden.
+          oder unterschrieben einscannen und an <strong>info@favorite-jiujitsu.at</strong> senden.
         </div>
       </div>
 
       <div style="margin-top:32px;padding:16px 32px;background:#f5f5f5;font-size:11px;color:#999;text-align:center">
-        Axis Jiu-Jitsu Vienna · Strindberggasse 1/R01, 1110 Wien · office@axisjj.at
+        Favorite Brazilian Jiu-Jitsu Academy · Johannagasse 29-35/15/R02, 1040 Wien · info@favorite-jiujitsu.at
       </div>
     </div>
   `

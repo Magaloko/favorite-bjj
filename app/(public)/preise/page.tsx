@@ -56,7 +56,7 @@ export default async function PreisePage() {
         <div className="border border-border bg-card p-8">
           <p className="mb-2 text-lg font-black text-foreground">Vertrag herunterladen</p>
           <p className="mb-6 text-sm text-muted-foreground">
-            Vertrag ausdrucken, ausfüllen und beim Training mitbringen oder an office@axisjj.at senden.
+            Vertrag ausdrucken, ausfüllen und beim Training mitbringen oder an info@favorite-jiujitsu.at senden.
           </p>
           <a
             href="/vertrag.pdf"

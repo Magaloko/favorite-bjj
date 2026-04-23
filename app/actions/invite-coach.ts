@@ -63,7 +63,7 @@ async function sendCredentialsEmail(name: string, email: string, password: strin
         </p>
       </div>
       <div style="padding:16px 32px;background:#f5f5f5;font-size:11px;color:#999;text-align:center">
-        Axis Jiu-Jitsu Vienna · Strindberggasse 1/R01, 1110 Wien
+        Favorite Brazilian Jiu-Jitsu Academy · Johannagasse 29-35/15/R02, 1040 Wien
       </div>
     </div>`
 
@@ -79,7 +79,7 @@ async function sendCredentialsEmail(name: string, email: string, password: strin
     '',
     'Bitte ändere das Passwort nach dem ersten Login.',
     '',
-    'Axis Jiu-Jitsu Vienna',
+    'Favorite Brazilian Jiu-Jitsu Academy',
   ].join('\n')
 
   try {

@@ -477,12 +477,12 @@ export function formatEvent(event: NotificationEvent, now?: Date): FormattedNoti
             '3. Komm einfach in Trainingskleidung — Matten-Equipment kannst du bei uns leihen',
             '',
             'Trainingszeiten: axisjj.vercel.app/#trainingsplan',
-            'Ort: Strindberggasse 1/R01, 1110 Wien',
-            'Kontakt: office@axisjj.at',
+            'Ort: Johannagasse 29-35/15/R02, 1040 Wien',
+            'Kontakt: info@favorite-jiujitsu.at',
             '',
             'Bis bald auf der Matte!',
             '',
-            'Axis Jiu-Jitsu Vienna',
+            'Favorite Brazilian Jiu-Jitsu Academy',
           ],
           timeLine
         ),
@@ -503,8 +503,8 @@ export function formatEvent(event: NotificationEvent, now?: Date): FormattedNoti
             </ol>
 
             <div style="background:#f5f5f5;border-left:3px solid #e63946;padding:16px 20px;margin:20px 0;font-size:14px">
-              <p style="margin:0 0 8px"><strong>Ort:</strong> Strindberggasse 1/R01, 1110 Wien</p>
-              <p style="margin:0 0 8px"><strong>Kontakt:</strong> office@axisjj.at</p>
+              <p style="margin:0 0 8px"><strong>Ort:</strong> Johannagasse 29-35/15/R02, 1040 Wien</p>
+              <p style="margin:0 0 8px"><strong>Kontakt:</strong> info@favorite-jiujitsu.at</p>
               <p style="margin:0"><strong>Trainingszeiten:</strong> <a href="https://axisjj.vercel.app/#trainingsplan" style="color:#e63946">axisjj.vercel.app</a></p>
             </div>
 

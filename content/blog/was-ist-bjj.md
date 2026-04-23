@@ -42,6 +42,6 @@ Anfänger ohne Erfahrung sind bei uns genauso willkommen wie Wettkämpfer mit Ja
 
 Probetraining buchen — kostenlos, unverbindlich, einfach vorbeikommen.
 
-**[Jetzt Probetraining buchen → axisjj.at/probetraining](https://axisjj.at/probetraining/)**
+**[Jetzt Probetraining buchen → favorite-jiujitsu.at/trial](/trial)**
 
-📍 Strindberggasse 1 / R01, 1110 Wien — 250 m von U3 Zippererstraße
+📍 Johannagasse 29-35/15/R02, 1040 Wien — 250 m von U1 Taubstummengasse

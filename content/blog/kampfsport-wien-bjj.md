@@ -39,12 +39,12 @@ Es gibt keine typische BJJ-Athletenphysik. Groß, klein, schwer, leicht, jung, �
 
 ## Favorite BJJ — Kampfsport in Wien
 
-**Strindberggasse 1 / R01, 1110 Wien**
-250 m von U3 Zippererstraße
+**Johannagasse 29-35/15/R02, 1040 Wien**
+250 m von U1 Taubstummengasse
 
 Trainingszeiten: Mo–Fr, 16:00–21:00 Uhr
 Head Coach: Shamsudin Baisarov, Black Belt
 
-📞 +43 677 62185708 · office@axisjj.at
+📞 +43 677 62185708 · info@favorite-jiujitsu.at
 
-**[Kostenloses Probetraining buchen → axisjj.at/probetraining](https://axisjj.at/probetraining/)**
+**[Kostenloses Probetraining buchen → favorite-jiujitsu.at/trial](/trial)**

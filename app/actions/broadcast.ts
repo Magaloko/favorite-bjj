@@ -149,7 +149,7 @@ function buildEmailHtml(
       ${expiresAt ? `<p style="color:#666;font-size:11px;margin:0">Gültig bis ${new Date(expiresAt).toLocaleDateString('de-AT', { day:'2-digit', month:'long', year:'numeric' })}</p>` : ''}
     </div>
     <div style="text-align:center;margin:20px 0">
-      <a href="https://axisjj.at/anmelden" style="display:inline-block;background:#dc2626;color:#fff;font-weight:900;font-size:13px;letter-spacing:2px;text-transform:uppercase;padding:14px 32px;text-decoration:none">
+      <a href="/anmelden" style="display:inline-block;background:#dc2626;color:#fff;font-weight:900;font-size:13px;letter-spacing:2px;text-transform:uppercase;padding:14px 32px;text-decoration:none">
         Jetzt Mitglied werden →
       </a>
     </div>
@@ -344,7 +344,7 @@ export async function sendBroadcast(
       if (input.offer_expires_days) {
         telegramText += `\nAngebot gültig für ${input.offer_expires_days} Tage.`
       }
-      telegramText += '\n\n👉 axisjj.at/anmelden'
+      telegramText += '\n\n👉 favorite-jiujitsu.at/anmelden'
     }
     const tgResult = await sendTelegram(recipients, telegramText)
     telegramSent = tgResult.sent

@@ -41,7 +41,7 @@ export function TrialCTA({ lang }: TrialCTAProps) {
         </Link>
 
         <p className="mt-8 text-xs text-primary-foreground/40">
-          Strindberggasse 1 / R01, 1110 Wien · @axisjj_at
+          Johannagasse 29-35/15/R02, 1040 Wien · @favorite.jiujitsu.academy
         </p>
       </div>
     </section>

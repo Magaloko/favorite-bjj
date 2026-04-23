@@ -44,6 +44,6 @@ Du wirst erschöpft sein. Vielleicht ein bisschen sore. Aber du wirst wissen: Da
 
 Und du wirst wiederkommen wollen.
 
-**[Probetraining buchen → axisjj.at/probetraining](https://axisjj.at/probetraining/)**
+**[Probetraining buchen → favorite-jiujitsu.at/trial](/trial)**
 
-📍 U3 Zippererstraße, 250 m · Mo–Fr 16–21 Uhr
+📍 U1 Taubstummengasse, 250 m · Mo–Fr 16–21 Uhr
