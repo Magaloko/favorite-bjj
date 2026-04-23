@@ -63,7 +63,9 @@ const rows = files.map((file) => {
   const { data, content } = matter(raw)
 
   const title       = String(data.titel ?? slug)
-  const publishedAt = data.datum ? `${data.datum}T10:00:00Z` : new Date().toISOString()
+  const publishedAt = data.datum
+    ? `${new Date(data.datum).toISOString().split('T')[0]}T10:00:00Z`
+    : new Date().toISOString()
   const typ         = String(data.typ ?? 'informationsartikel')
   const category    = TYPE_TO_CATEGORY[typ] ?? 'Wissen'
   const excerpt     = firstParagraph(content)

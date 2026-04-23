@@ -46,7 +46,7 @@ Die BJJ-Szene in Wien wächst, und mit ihr die Zahl der Frauen auf der Matte. In
 ## Fazit
 
 BJJ ist kein Sport "für Männer mit Ausnahmen" – es ist ein Sport, der von Anfang an so entwickelt wurde, dass er für dich funktioniert. Bei Favorite Jiu-Jitsu Wien findest du ein respektvolles Trainingsumfeld, saubere Technikvermittlung und Partnerinnen wie Partner auf jedem Level. Wenn du schon länger überlegst: Komm einfach zum Probetraining. Du musst nichts können, du musst nichts beweisen. Du brauchst nur den ersten Schritt auf die Matte.
-', 'Wissen', ARRAY['wissen','alle']::text[], '/images/hero-action.jpg', 3, false, true, 'Tue Apr 21 2026 02:00:00 GMT+0200 (Mitteleuropäische Sommerzeit)T10:00:00Z'),
+', 'Wissen', ARRAY['wissen','alle']::text[], '/images/hero-action.jpg', 3, false, true, '2026-04-21T10:00:00Z'),
 ('dein-erstes-training', 'Dein erstes Training bei Favorite BJJ — was dich erwartet', 'Du hast das Probetraining gebucht. Gut. Jetzt fragst du dich: Was passiert dort eigentlich?', '
 # Dein erstes Training bei Favorite BJJ
 
@@ -89,7 +89,7 @@ Und du wirst wiederkommen wollen.
 **[Probetraining buchen → favorite-jiujitsu.at/trial](/trial)**
 
 📍 U1 Taubstummengasse, 250 m · Mo–Fr 16–21 Uhr
-', 'Erfahrungen', ARRAY['erfahrungen','einsteiger']::text[], '/images/hero-action.jpg', 2, false, true, 'Tue Mar 17 2026 01:00:00 GMT+0100 (Mitteleuropäische Normalzeit)T10:00:00Z'),
+', 'Erfahrungen', ARRAY['erfahrungen','einsteiger']::text[], '/images/hero-action.jpg', 2, false, true, '2026-03-17T10:00:00Z'),
 ('gi-vs-nogi', 'BJJ mit Gi vs. No-Gi — was ist der Unterschied?', 'Du willst mit BJJ anfangen und fragst dich: Was soll ich trainieren? Gi oder No-Gi?', '
 # Gi oder No-Gi? — Die Frage, die jeder BJJ-Anfänger stellt
 
@@ -142,7 +142,7 @@ Kein Entweder-oder. Wer beides trainiert, wird besser als wer nur eines macht.
 Bei Favorite BJJ hast du die Wahl — jeden Tag.
 
 **[Probetraining buchen → favorite-jiujitsu.at/trial](/trial)**
-', 'Grundlagen', ARRAY['grundlagen','einsteiger','fortgeschrittene']::text[], '/images/nogi-training.jpg', 2, false, true, 'Tue Mar 17 2026 01:00:00 GMT+0100 (Mitteleuropäische Normalzeit)T10:00:00Z'),
+', 'Grundlagen', ARRAY['grundlagen','einsteiger','fortgeschrittene']::text[], '/images/nogi-training.jpg', 2, false, true, '2026-03-17T10:00:00Z'),
 ('haeufige-fehler-erstes-bjj-jahr', 'Die 5 häufigsten Fehler im ersten BJJ-Jahr', 'Dein erstes Jahr im Brazilian Jiu-Jitsu ist intensiv: Du lernst eine neue Sprache auf der Matte, dein Körper bekommt Positionen beigebracht, die er noch nie eingenommen hat, und dein Ego wird regelmäßig auf eine Probe gestellt. Fast jeder W', '
 # Die 5 häufigsten Fehler im ersten BJJ-Jahr
 
@@ -181,7 +181,7 @@ Tut es nicht. Frag deinen Trainer, frag höhere Gürtel nach dem Rolling, frag n
 ## Fazit
 
 Fehler im ersten Jahr sind nicht schlimm, sie gehören dazu. Wichtig ist, dass du sie erkennst, bevor sie zu festen Gewohnheiten werden. Bei Favorite Jiu-Jitsu Wien legen wir genau darauf Wert: Du lernst sauberes BJJ von Anfang an, mit geduldigen Partnern und einem Trainerteam, das auch Weißgurten echtes Feedback gibt. Komm einfach zum Probetraining vorbei und finde heraus, wie sich dein erstes Jahr bei uns anfühlen kann.
-', 'Wissen', ARRAY['wissen','einsteiger']::text[], '/images/nogiBild2.jpg', 3, false, true, 'Tue Apr 21 2026 02:00:00 GMT+0200 (Mitteleuropäische Sommerzeit)T10:00:00Z'),
+', 'Wissen', ARRAY['wissen','einsteiger']::text[], '/images/nogiBild2.jpg', 3, false, true, '2026-04-21T10:00:00Z'),
 ('kampfsport-wien-bjj', 'Kampfsport in Wien lernen — 5 Gründe warum BJJ die richtige Wahl ist', 'Wien hat viele Kampfsportangebote. Boxen, Kickboxen, Karate, MMA. Warum also BJJ?', '
 # Kampfsport in Wien lernen — warum BJJ?
 
@@ -224,7 +224,7 @@ Head Coach: Shamsudin Baisarov, Black Belt
 📞 +43 677 62185708 · info@favorite-jiujitsu.at
 
 **[Kostenloses Probetraining buchen → favorite-jiujitsu.at/trial](/trial)**
-', 'Wissen', ARRAY['wissen','einsteiger','wien-suche']::text[], '/images/coach-banner.jpg', 2, false, true, 'Tue Mar 17 2026 01:00:00 GMT+0100 (Mitteleuropäische Normalzeit)T10:00:00Z'),
+', 'Wissen', ARRAY['wissen','einsteiger','wien-suche']::text[], '/images/coach-banner.jpg', 2, false, true, '2026-03-17T10:00:00Z'),
 ('kinder-bjj-wien', 'Kinder BJJ Wien — Disziplin, Respekt und Selbstvertrauen auf der Matte', 'Kampfsport für Kinder klingt für manche Eltern erstmal komisch. Was soll mein Kind mit Würgegriffen?', '
 # Kinder BJJ in Wien — mehr als nur Sport
 
@@ -279,7 +279,7 @@ Einfach Termin buchen, vorbeikommen, reinschnuppern.
 
 📍 Johannagasse 29-35/15/R02, 1040 Wien · U1 Taubstummengasse
 📞 +43 677 62185708 · info@favorite-jiujitsu.at
-', 'Wissen', ARRAY['wissen','eltern']::text[], '/images/kids-bjj.jpg', 2, false, true, 'Tue Mar 17 2026 01:00:00 GMT+0100 (Mitteleuropäische Normalzeit)T10:00:00Z'),
+', 'Wissen', ARRAY['wissen','eltern']::text[], '/images/kids-bjj.jpg', 2, false, true, '2026-03-17T10:00:00Z'),
 ('open-mat-rolling-bjj', 'Open Mat — was bringt freies Rollen?', 'Wenn du ein paar Wochen BJJ trainierst, hörst du unweigerlich den Begriff "Open Mat". Für Anfänger klingt das oft einschüchternd: einfach rollen, keine Technik-Instruktion, jeder mit jedem. Aber Open Mats sind eines der wertvollsten Formate', '
 # Open Mat – was bringt freies Rollen?
 
@@ -325,7 +325,7 @@ Nach der Open Mat lohnt sich eine kurze Notiz: Was lief, was nicht, gegen wen. D
 ## Fazit
 
 Open Mats sind der Ort, an dem aus "Techniken, die man gelernt hat" langsam "das eigene BJJ" wird. Bei Favorite Jiu-Jitsu Wien veranstalten wir regelmäßig Open Mats für alle Levels, oft mit Gästen aus anderen Wiener Gyms. Egal ob Weißgurt nach drei Monaten oder Blaugurt mit Wettkampfzielen – komm vorbei, roll mit, und du wirst merken, wie viel schneller du dich entwickelst, wenn die Matte dir selbst gehört.
-', 'Wissen', ARRAY['wissen','alle']::text[], '/images/nogiBild2.jpg', 3, false, true, 'Tue Apr 21 2026 02:00:00 GMT+0200 (Mitteleuropäische Sommerzeit)T10:00:00Z'),
+', 'Wissen', ARRAY['wissen','alle']::text[], '/images/nogiBild2.jpg', 3, false, true, '2026-04-21T10:00:00Z'),
 ('preise-mitgliedschaft', 'Preise & Mitgliedschaft bei Favorite BJJ Wien — alles auf einen Blick', 'Kein Kleingedrucktes. Hier sind alle Preise direkt und transparent.', '
 # Preise & Mitgliedschaft — Favorite BJJ Wien
 
@@ -383,7 +383,7 @@ Probetraining ist kostenlos und unverbindlich. Buche zuerst — entscheide danac
 
 📍 Johannagasse 29-35/15/R02, 1040 Wien · U1 Taubstummengasse
 📞 +43 677 62185708 · info@favorite-jiujitsu.at
-', 'Wissen', ARRAY['wissen','interessenten']::text[], '/images/hero-action.jpg', 2, false, true, 'Tue Mar 17 2026 01:00:00 GMT+0100 (Mitteleuropäische Normalzeit)T10:00:00Z'),
+', 'Wissen', ARRAY['wissen','interessenten']::text[], '/images/hero-action.jpg', 2, false, true, '2026-03-17T10:00:00Z'),
 ('shamsudin-baisarov-head-coach', 'Shamsudin Baisarov — Head Coach & Black Belt bei Favorite BJJ', 'Wenn du bei Favorite BJJ trainierst, lernst du von jemandem, der BJJ nicht aus Büchern kennt.', '
 # Shamsudin Baisarov — Der Mann hinter Favorite BJJ
 
@@ -417,7 +417,7 @@ Probetraining buchen. Kostenlos. Unverbindlich.
 Dann siehst du selbst, was es bedeutet, von jemandem zu lernen, der es wirklich kann.
 
 **[Jetzt buchen → favorite-jiujitsu.at/trial](/trial)**
-', 'Team', ARRAY['team','alle']::text[], '/images/coach-portrait.jpg', 2, true, true, 'Tue Mar 17 2026 01:00:00 GMT+0100 (Mitteleuropäische Normalzeit)T10:00:00Z'),
+', 'Team', ARRAY['team','alle']::text[], '/images/coach-portrait.jpg', 2, true, true, '2026-03-17T10:00:00Z'),
 ('was-ist-bjj', 'Was ist Brazilian Jiu-Jitsu? — Für Anfänger erklärt', 'Brazilian Jiu-Jitsu — kurz BJJ — ist ein Kampfsport, der auf Bodenkampf und Hebeltechniken spezialisiert ist. Das Ziel: den Gegner durch Technik zu kontrollieren, nicht durch rohe Kraft.', '
 # Was ist Brazilian Jiu-Jitsu?
 
@@ -458,7 +458,7 @@ Probetraining buchen — kostenlos, unverbindlich, einfach vorbeikommen.
 **[Jetzt Probetraining buchen → favorite-jiujitsu.at/trial](/trial)**
 
 📍 Johannagasse 29-35/15/R02, 1040 Wien — 250 m von U1 Taubstummengasse
-', 'Grundlagen', ARRAY['grundlagen','einsteiger']::text[], '/images/hero-action.jpg', 2, false, true, 'Tue Mar 17 2026 01:00:00 GMT+0100 (Mitteleuropäische Normalzeit)T10:00:00Z'),
+', 'Grundlagen', ARRAY['grundlagen','einsteiger']::text[], '/images/hero-action.jpg', 2, false, true, '2026-03-17T10:00:00Z'),
 ('weissgurt-zu-blaugurt', 'Vom Weißgurt zum Blaugurt — was erwartet dich?', 'Der erste Gurtwechsel im Brazilian Jiu-Jitsu ist kein Formalakt. Der Blaugurt ist im BJJ das, was in anderen Sportarten eine wirklich harte Prüfung wäre – nur dauert sie ein bis drei Jahre und findet jeden Tag auf der Matte statt. Wenn du g', '
 # Vom Weißgurt zum Blaugurt – was erwartet dich?
 
@@ -505,7 +505,7 @@ Kleiner Ausblick: Der Blaugurt ist kein Ziel, er ist ein Startpunkt. Viele Blaug
 ## Fazit
 
 Der Weg vom Weißgurt zum Blaugurt verlangt Geduld, Konstanz und ein gewisses Durchhaltevermögen – aber er ist einer der lohnendsten Wege im Brazilian Jiu-Jitsu. Bei Favorite Jiu-Jitsu Wien sehen wir diesen Weg jede Woche bei unseren Mitgliedern: vom ersten, etwas unsicheren Probetraining bis zu dem Tag, an dem der blaue Gurt um die Hüfte geht. Wenn du anfangen willst oder gerade mittendrin bist – komm auf die Matte, wir gehen den Weg gemeinsam.
-', 'Wissen', ARRAY['wissen','einsteiger']::text[], '/images/coach-banner.jpg', 3, false, true, 'Tue Apr 21 2026 02:00:00 GMT+0200 (Mitteleuropäische Sommerzeit)T10:00:00Z'),
+', 'Wissen', ARRAY['wissen','einsteiger']::text[], '/images/coach-banner.jpg', 3, false, true, '2026-04-21T10:00:00Z'),
 ('wie-oft-bjj-trainieren', 'Wie oft solltest du BJJ trainieren?', 'Einmal pro Woche? Dreimal? Jeden Tag? Die Frage nach der richtigen Trainingsfrequenz bekommen wir bei Favorite BJJ fast jeden Monat zu hören – und die ehrliche Antwort lautet: Es hängt davon ab, was du erreichen willst und wie dein Leben au', '
 # Wie oft solltest du BJJ trainieren?
 
@@ -546,7 +546,7 @@ Pausen sind kein Rückschritt. Krankheit, Urlaub, eine stressige Projektphase �
 ## Fazit
 
 Zweimal pro Woche für Hobby-Niveau, drei- bis viermal für echten Fortschritt, mehr nur mit guter Regeneration – das ist die einfache Faustregel. Wichtiger als die genaue Zahl ist, dass du konstant bleibst. Bei Favorite Jiu-Jitsu in Wien haben wir einen Stundenplan, der sowohl Dreimal-die-Woche-Trainierende als auch ambitionierte Kompetitoren abdeckt. Schau dir den Plan an oder komm zum Probetraining – wir helfen dir, eine Frequenz zu finden, die zu deinem Leben passt.
-', 'Wissen', ARRAY['wissen','alle']::text[], '/images/nogi-training.jpg', 3, false, true, 'Tue Apr 21 2026 02:00:00 GMT+0200 (Mitteleuropäische Sommerzeit)T10:00:00Z')
+', 'Wissen', ARRAY['wissen','alle']::text[], '/images/nogi-training.jpg', 3, false, true, '2026-04-21T10:00:00Z')
 ON CONFLICT (slug) DO UPDATE SET
   title = EXCLUDED.title,
   excerpt = EXCLUDED.excerpt,
