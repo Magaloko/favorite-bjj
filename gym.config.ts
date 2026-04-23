@@ -1,7 +1,7 @@
 import type { GymConfig } from '@/lib/gym-config'
 
 const config: GymConfig = {
-  mode: 'public-only',
+  mode: 'full',
 
   name: 'Favorite Brazilian Jiu Jitsu',
   sport: 'bjj',
@@ -24,7 +24,7 @@ const config: GymConfig = {
   },
 
   features: {
-    blog: false,
+    blog: true,
     pricing: true,
     tournaments: true,
     publicCoaches: true,
