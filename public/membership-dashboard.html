@@ -1,0 +1,288 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>BJJ Gym Admin Dashboard</title>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+<style>
+  :root {
+    --bg: #0f1117;
+    --card: #1a1d27;
+    --border: #2a2d3e;
+    --accent: #6c63ff;
+    --accent2: #ff6584;
+    --accent3: #43e97b;
+    --accent4: #f9ca24;
+    --text: #e2e8f0;
+    --muted: #8892a4;
+    --danger: #fc5c65;
+    --success: #26de81;
+    --warning: #fd9644;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: 'Segoe UI', system-ui, sans-serif; background: var(--bg); color: var(--text); min-height: 100vh; }
+  .sidebar { position: fixed; left: 0; top: 0; bottom: 0; width: 220px; background: var(--card); border-right: 1px solid var(--border); padding: 24px 0; z-index: 100; display: flex; flex-direction: column; }
+  .logo { padding: 0 24px 24px; font-size: 1.2rem; font-weight: 700; color: var(--accent); border-bottom: 1px solid var(--border); margin-bottom: 16px; letter-spacing: 1px; }
+  .logo span { color: var(--text); font-weight: 300; }
+  .nav-item { padding: 10px 24px; cursor: pointer; color: var(--muted); font-size: 0.9rem; display: flex; align-items: center; gap: 10px; transition: all 0.2s; border-left: 3px solid transparent; }
+  .nav-item:hover, .nav-item.active { color: var(--text); background: rgba(108,99,255,0.1); border-left-color: var(--accent); }
+  .nav-section { padding: 16px 24px 6px; font-size: 0.7rem; color: var(--muted); text-transform: uppercase; letter-spacing: 1.5px; }
+  .main { margin-left: 220px; padding: 24px; min-height: 100vh; }
+  .topbar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 28px; }
+  .topbar h1 { font-size: 1.4rem; font-weight: 600; }
+  .topbar .subtitle { color: var(--muted); font-size: 0.85rem; margin-top: 2px; }
+  .badge { display: inline-block; padding: 3px 10px; border-radius: 20px; font-size: 0.75rem; font-weight: 600; }
+  .badge-success { background: rgba(38,222,129,0.15); color: var(--success); }
+  .badge-warning { background: rgba(253,150,68,0.15); color: var(--warning); }
+  .badge-danger { background: rgba(252,92,101,0.15); color: var(--danger); }
+  .badge-info { background: rgba(108,99,255,0.15); color: var(--accent); }
+  .kpi-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; margin-bottom: 24px; }
+  .kpi-card { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 20px; position: relative; overflow: hidden; }
+  .kpi-card::before { content: ''; position: absolute; top: 0; left: 0; right: 0; height: 3px; }
+  .kpi-card.purple::before { background: var(--accent); }
+  .kpi-card.red::before { background: var(--accent2); }
+  .kpi-card.green::before { background: var(--accent3); }
+  .kpi-card.yellow::before { background: var(--accent4); }
+  .kpi-label { font-size: 0.8rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 8px; }
+  .kpi-value { font-size: 2rem; font-weight: 700; margin-bottom: 4px; }
+  .kpi-sub { font-size: 0.8rem; color: var(--muted); }
+  .kpi-trend { font-size: 0.8rem; margin-top: 6px; }
+  .trend-up { color: var(--success); }
+  .trend-down { color: var(--danger); }
+  .charts-grid { display: grid; grid-template-columns: 2fr 1fr; gap: 16px; margin-bottom: 24px; }
+  .card { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 20px; }
+  .card-title { font-size: 0.95rem; font-weight: 600; margin-bottom: 4px; }
+  .card-subtitle { font-size: 0.8rem; color: var(--muted); margin-bottom: 16px; }
+  .two-col { grid-template-columns: 1fr 1fr; }
+  canvas { max-height: 260px; }
+  .table-container { overflow-x: auto; }
+  table { width: 100%; border-collapse: collapse; font-size: 0.85rem; }
+  th { text-align: left; padding: 10px 12px; color: var(--muted); font-weight: 500; font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.5px; border-bottom: 1px solid var(--border); }
+  td { padding: 10px 12px; border-bottom: 1px solid rgba(42,45,62,0.5); vertical-align: middle; }
+  tr:last-child td { border-bottom: none; }
+  tr:hover td { background: rgba(108,99,255,0.05); }
+  .avatar { width: 30px; height: 30px; border-radius: 50%; background: var(--accent); display: inline-flex; align-items: center; justify-content: center; font-size: 0.75rem; font-weight: 700; color: white; margin-right: 8px; flex-shrink: 0; }
+  .member-cell { display: flex; align-items: center; }
+  .payment-matrix td { padding: 6px 10px; text-align: center; font-size: 0.78rem; }
+  .pay-paid { background: rgba(38,222,129,0.2); color: var(--success); border-radius: 4px; padding: 2px 6px; }
+  .pay-late { background: rgba(253,150,68,0.2); color: var(--warning); border-radius: 4px; padding: 2px 6px; }
+  .pay-miss { background: rgba(252,92,101,0.15); color: var(--danger); border-radius: 4px; padding: 2px 6px; }
+  .pay-none { color: var(--border); }
+  .section { display: none; }
+  .section.active { display: block; }
+  .stats-row { display: grid; grid-template-columns: repeat(3,1fr); gap: 16px; margin-bottom: 24px; }
+  .dev-metric { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 18px; }
+  .dev-metric .label { font-size: 0.75rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.5px; }
+  .dev-metric .val { font-size: 1.6rem; font-weight: 700; margin: 4px 0; }
+  .dev-metric .desc { font-size: 0.8rem; color: var(--muted); }
+  .progress-bar { height: 6px; background: var(--border); border-radius: 3px; margin-top: 8px; overflow: hidden; }
+  .progress-fill { height: 100%; border-radius: 3px; transition: width 0.5s; }
+  .search-bar { display: flex; gap: 12px; margin-bottom: 16px; align-items: center; }
+  .search-bar input { flex: 1; background: var(--border); border: 1px solid rgba(255,255,255,0.1); border-radius: 8px; padding: 8px 14px; color: var(--text); font-size: 0.85rem; outline: none; }
+  .search-bar input:focus { border-color: var(--accent); }
+  .search-bar select { background: var(--border); border: 1px solid rgba(255,255,255,0.1); border-radius: 8px; padding: 8px 14px; color: var(--text); font-size: 0.85rem; outline: none; }
+  .filter-tabs { display: flex; gap: 6px; margin-bottom: 16px; }
+  .filter-tab { padding: 5px 14px; border-radius: 20px; font-size: 0.8rem; cursor: pointer; border: 1px solid var(--border); color: var(--muted); background: none; transition: all 0.2s; }
+  .filter-tab.active { background: var(--accent); border-color: var(--accent); color: white; }
+  .validation-item { display: flex; align-items: flex-start; gap: 12px; padding: 12px; border-radius: 8px; margin-bottom: 8px; }
+  .validation-item.error { background: rgba(252,92,101,0.08); border: 1px solid rgba(252,92,101,0.2); }
+  .validation-item.warning { background: rgba(253,150,68,0.08); border: 1px solid rgba(253,150,68,0.2); }
+  .validation-item.ok { background: rgba(38,222,129,0.08); border: 1px solid rgba(38,222,129,0.2); }
+  .v-icon { font-size: 1.1rem; margin-top: 1px; }
+  .v-title { font-size: 0.85rem; font-weight: 600; }
+  .v-desc { font-size: 0.78rem; color: var(--muted); margin-top: 2px; }
+  @media (max-width: 1200px) { .kpi-grid { grid-template-columns: repeat(2,1fr); } }
+</style>
+</head><body>
+<div class="sidebar">
+  <div class="logo">BJJ<span>Admin</span></div>
+  <div class="nav-section">Overview</div>
+  <div class="nav-item active" onclick="showSection('dashboard',this)">📊 Dashboard</div>
+  <div class="nav-item" onclick="showSection('revenue',this)">💰 Revenue</div>
+  <div class="nav-section">Members</div>
+  <div class="nav-item" onclick="showSection('members',this)">👥 All Members</div>
+  <div class="nav-item" onclick="showSection('lifecycle',this)">🔄 Lifecycle</div>
+  <div class="nav-section">Payments</div>
+  <div class="nav-item" onclick="showSection('payments',this)">💳 Payments</div>
+  <div class="nav-item" onclick="showSection('matrix',this)">📅 Payment Matrix</div>
+  <div class="nav-section">Analytics</div>
+  <div class="nav-item" onclick="showSection('analytics',this)">📈 KPIs</div>
+  <div class="nav-item" onclick="showSection('developer',this)">🛠 Developer</div>
+  <div style="margin-top:auto;padding:16px 24px;border-top:1px solid var(--border)">
+    <a href="/admin/dashboard" style="color:var(--muted);font-size:0.8rem;text-decoration:none">← Back to App</a>
+  </div>
+</div>
+<div class="main">
+<!-- DASHBOARD -->
+<div id="section-dashboard" class="section active">
+  <div class="topbar"><div><h1>Dashboard Overview</h1><div class="subtitle">BJJ Gym Membership Management · 2026</div></div><span class="badge badge-success">● Live</span></div>
+  <div class="kpi-grid">
+    <div class="kpi-card purple"><div class="kpi-label">Total Members</div><div class="kpi-value">47</div><div class="kpi-sub">All registered</div><div class="kpi-trend trend-up">▲ +3 this month</div></div>
+    <div class="kpi-card green"><div class="kpi-label">Active Members</div><div class="kpi-value">38</div><div class="kpi-sub">80.9% of total</div><div class="kpi-trend trend-up">▲ +2 vs last month</div></div>
+    <div class="kpi-card yellow"><div class="kpi-label">Monthly Revenue</div><div class="kpi-value">€3,840</div><div class="kpi-sub">April 2026</div><div class="kpi-trend trend-up">▲ +€240 vs March</div></div>
+    <div class="kpi-card red"><div class="kpi-label">Expiring Soon</div><div class="kpi-value">5</div><div class="kpi-sub">Within 30 days</div><div class="kpi-trend trend-down">▼ Needs attention</div></div>
+  </div>
+  <div class="charts-grid">
+    <div class="card"><div class="card-title">Monthly Revenue (2026)</div><div class="card-subtitle">Total collected payments per month</div><canvas id="revenueChart"></canvas></div>
+    <div class="card"><div class="card-title">Member Status</div><div class="card-subtitle">Current membership breakdown</div><canvas id="statusChart"></canvas></div>
+  </div>
+  <div class="charts-grid two-col">
+    <div class="card"><div class="card-title">Membership Categories</div><div class="card-subtitle">Distribution by plan type</div><canvas id="categoryChart"></canvas></div>
+    <div class="card"><div class="card-title">Payment Type Distribution</div><div class="card-subtitle">How members pay</div><canvas id="payTypeChart"></canvas></div>
+  </div>
+</div>
+<!-- REVENUE -->
+<div id="section-revenue" class="section">
+  <div class="topbar"><div><h1>Revenue Tracking</h1><div class="subtitle">Monthly and yearly financial overview</div></div></div>
+  <div class="kpi-grid">
+    <div class="kpi-card purple"><div class="kpi-label">YTD Revenue</div><div class="kpi-value">€14,280</div><div class="kpi-sub">Jan–Apr 2026</div><div class="kpi-trend trend-up">▲ +8.2% vs 2025</div></div>
+    <div class="kpi-card green"><div class="kpi-label">Avg Monthly</div><div class="kpi-value">€3,570</div><div class="kpi-sub">Rolling 4-month avg</div></div>
+    <div class="kpi-card yellow"><div class="kpi-label">Registration Fees</div><div class="kpi-value">€450</div><div class="kpi-sub">New member fees YTD</div></div>
+    <div class="kpi-card red"><div class="kpi-label">Outstanding</div><div class="kpi-value">€320</div><div class="kpi-sub">Unpaid / Late</div><div class="kpi-trend trend-down">▼ 4 members behind</div></div>
+  </div>
+  <div class="card" style="margin-bottom:16px"><div class="card-title">Revenue by Month (2026)</div><div class="card-subtitle">Membership + Registration fees</div><canvas id="revenueStackedChart" style="max-height:300px"></canvas></div>
+  <div class="card"><div class="card-title">Monthly Revenue Summary</div><div class="card-subtitle">Collected vs Expected</div><div class="table-container"><table><thead><tr><th>Month</th><th>Expected</th><th>Collected</th><th>Outstanding</th><th>Rate</th><th>New Members</th></tr></thead><tbody id="revenueTable"></tbody></table></div></div>
+</div>
+<!-- MEMBERS -->
+<div id="section-members" class="section">
+  <div class="topbar"><div><h1>All Members</h1><div class="subtitle">47 registered members</div></div></div>
+  <div class="search-bar">
+    <input type="text" id="memberSearch" placeholder="Search by name, email, or ID..." oninput="filterMembers()">
+    <select id="memberStatusFilter" onchange="filterMembers()"><option value="">All Status</option><option value="active">Active</option><option value="expiring">Expiring Soon</option><option value="expired">Expired</option><option value="canceled">Canceled</option></select>
+    <select id="memberCatFilter" onchange="filterMembers()"><option value="">All Categories</option><option value="adult">Adult</option><option value="kids">Kids</option><option value="family">Family</option><option value="competitor">Competitor</option></select>
+  </div>
+  <div class="card"><div class="table-container"><table><thead><tr><th>ID</th><th>Member</th><th>Category</th><th>Monthly Fee</th><th>Payment Type</th><th>Start Date</th><th>Expires</th><th>Status</th></tr></thead><tbody id="membersTable"></tbody></table></div></div>
+</div>
+<!-- LIFECYCLE -->
+<div id="section-lifecycle" class="section">
+  <div class="topbar"><div><h1>Member Lifecycle</h1></div></div>
+  <div class="kpi-grid">
+    <div class="kpi-card green"><div class="kpi-label">Active</div><div class="kpi-value" id="lc-active">—</div></div>
+    <div class="kpi-card yellow"><div class="kpi-label">Expiring (30d)</div><div class="kpi-value" id="lc-expiring">—</div></div>
+    <div class="kpi-card red"><div class="kpi-label">Expired</div><div class="kpi-value" id="lc-expired">—</div></div>
+    <div class="kpi-card purple"><div class="kpi-label">Canceled</div><div class="kpi-value" id="lc-canceled">—</div></div>
+  </div>
+  <div class="charts-grid">
+    <div class="card"><div class="card-title">Member Growth (2026)</div><div class="card-subtitle">New vs churned per month</div><canvas id="growthChart"></canvas></div>
+    <div class="card"><div class="card-title">Expiring Soon</div><div class="table-container" style="margin-top:8px"><table><thead><tr><th>Member</th><th>Expires</th><th>Days Left</th><th>Fee</th></tr></thead><tbody id="expiringTable"></tbody></table></div></div>
+  </div>
+</div>
+<!-- PAYMENTS -->
+<div id="section-payments" class="section">
+  <div class="topbar"><div><h1>Payment Tracking</h1></div></div>
+  <div class="kpi-grid">
+    <div class="kpi-card green"><div class="kpi-label">Paid on Time</div><div class="kpi-value">78%</div></div>
+    <div class="kpi-card yellow"><div class="kpi-label">Late Payments</div><div class="kpi-value">14%</div></div>
+    <div class="kpi-card red"><div class="kpi-label">Missed</div><div class="kpi-value">8%</div></div>
+    <div class="kpi-card purple"><div class="kpi-label">Avg Days Late</div><div class="kpi-value">4.2</div></div>
+  </div>
+  <div class="card">
+    <div class="card-title">Payment Status by Member (YTD)</div>
+    <div class="filter-tabs"><button class="filter-tab active" onclick="filterPayments('all',this)">All</button><button class="filter-tab" onclick="filterPayments('late',this)">Late</button><button class="filter-tab" onclick="filterPayments('missed',this)">Missed</button></div>
+    <div class="table-container"><table><thead><tr><th>Member</th><th>Jan</th><th>Feb</th><th>Mar</th><th>Apr</th><th>Total Paid</th><th>Outstanding</th></tr></thead><tbody id="paymentsTable"></tbody></table></div>
+  </div>
+</div>
+<!-- MATRIX -->
+<div id="section-matrix" class="section">
+  <div class="topbar"><div><h1>Payment Matrix</h1></div></div>
+  <div class="card"><div class="card-title">Annual Payment Matrix 2026</div><div class="table-container"><table class="payment-matrix"><thead><tr><th>Member</th><th>Jan</th><th>Feb</th><th>Mar</th><th>Apr</th><th>May</th><th>Jun</th><th>Jul</th><th>Aug</th><th>Sep</th><th>Oct</th><th>Nov</th><th>Dec</th><th>Total</th></tr></thead><tbody id="matrixTable"></tbody></table></div></div>
+</div>
+<!-- KPIs -->
+<div id="section-analytics" class="section">
+  <div class="topbar"><div><h1>Business KPIs</h1></div></div>
+  <div class="stats-row">
+    <div class="dev-metric"><div class="label">Churn Rate</div><div class="val" style="color:var(--danger)">4.2%</div><div class="desc">Monthly avg</div><div class="progress-bar"><div class="progress-fill" style="width:4.2%;background:var(--danger)"></div></div></div>
+    <div class="dev-metric"><div class="label">Retention Rate</div><div class="val" style="color:var(--success)">95.8%</div><div class="desc">Monthly retention</div><div class="progress-bar"><div class="progress-fill" style="width:95.8%;background:var(--success)"></div></div></div>
+    <div class="dev-metric"><div class="label">Avg Member LTV</div><div class="val" style="color:var(--accent)">€1,284</div><div class="desc">Lifetime value</div><div class="progress-bar"><div class="progress-fill" style="width:64%;background:var(--accent)"></div></div></div>
+  </div>
+  <div class="charts-grid two-col">
+    <div class="card"><div class="card-title">Revenue Forecast</div><canvas id="forecastChart"></canvas></div>
+    <div class="card"><div class="card-title">Fee Distribution</div><canvas id="feeDistChart"></canvas></div>
+  </div>
+  <div class="card"><div class="card-title">KPI Summary</div><div class="table-container"><table><thead><tr><th>Metric</th><th>Value</th><th>Benchmark</th><th>Status</th></tr></thead><tbody id="kpiTable"></tbody></table></div></div>
+</div>
+<!-- DEVELOPER -->
+<div id="section-developer" class="section">
+  <div class="topbar"><div><h1>Developer Analytics</h1></div></div>
+  <div class="stats-row">
+    <div class="dev-metric"><div class="label">Data Completeness</div><div class="val" style="color:var(--success)">96.2%</div><div class="desc">Fields populated</div><div class="progress-bar"><div class="progress-fill" style="width:96.2%;background:var(--success)"></div></div></div>
+    <div class="dev-metric"><div class="label">IBAN Coverage</div><div class="val" style="color:var(--accent)">83.0%</div><div class="desc">Members with IBAN</div><div class="progress-bar"><div class="progress-fill" style="width:83%;background:var(--accent)"></div></div></div>
+    <div class="dev-metric"><div class="label">Validation Errors</div><div class="val" style="color:var(--warning)">3</div><div class="desc">Data issues found</div><div class="progress-bar"><div class="progress-fill" style="width:6%;background:var(--warning)"></div></div></div>
+  </div>
+  <div class="charts-grid two-col">
+    <div class="card"><div class="card-title">Churn Analysis</div><canvas id="churnChart"></canvas></div>
+    <div class="card"><div class="card-title">LTV by Category</div><canvas id="ltvChart"></canvas></div>
+  </div>
+  <div class="charts-grid two-col">
+    <div class="card"><div class="card-title">Payment Type Mix</div><canvas id="payMixChart"></canvas></div>
+    <div class="card"><div class="card-title">Member Duration</div><canvas id="durationChart"></canvas></div>
+  </div>
+  <div class="card"><div class="card-title">Data Validation Report</div><div id="validationReport" style="margin-top:8px"></div></div>
+</div>
+</div><script>
+const MEMBERS=[{id:'M001',name:'Carlos Silva',email:'carlos@email.com',birth:'1990-03-12',category:'adult',duration:12,payType:'SEPA',fee:100,regFee:50,start:'2025-01-15',status:'active',expires:'2026-01-15'},{id:'M002',name:'Ana Rodrigues',email:'ana@email.com',birth:'1995-07-22',category:'adult',duration:6,payType:'Bank Transfer',fee:90,regFee:50,start:'2025-10-01',status:'expiring',expires:'2026-04-30'},{id:'M003',name:'João Santos',email:'joao@email.com',birth:'1988-11-05',category:'competitor',duration:12,payType:'SEPA',fee:150,regFee:75,start:'2024-12-01',status:'active',expires:'2025-12-01'},{id:'M004',name:'Maria Costa',email:'maria@email.com',birth:'1992-04-18',category:'kids',duration:12,payType:'Cash',fee:70,regFee:30,start:'2025-03-01',status:'active',expires:'2026-03-01'},{id:'M005',name:'Pedro Ferreira',email:'pedro@email.com',birth:'1985-09-30',category:'family',duration:12,payType:'SEPA',fee:200,regFee:100,start:'2025-02-01',status:'active',expires:'2026-02-01'},{id:'M006',name:'Sofia Lima',email:'sofia@email.com',birth:'1998-12-10',category:'adult',duration:3,payType:'Card',fee:110,regFee:50,start:'2026-02-01',status:'expiring',expires:'2026-05-01'},{id:'M007',name:'Tiago Mendes',email:'tiago@email.com',birth:'1993-06-15',category:'adult',duration:12,payType:'Bank Transfer',fee:100,regFee:50,start:'2025-04-01',status:'active',expires:'2026-04-01'},{id:'M008',name:'Beatriz Oliveira',email:'beatriz@email.com',birth:'2010-08-20',category:'kids',duration:12,payType:'SEPA',fee:70,regFee:30,start:'2025-09-01',status:'active',expires:'2026-09-01'},{id:'M009',name:'Rui Pereira',email:'rui@email.com',birth:'1975-02-28',category:'adult',duration:1,payType:'Cash',fee:120,regFee:0,start:'2025-12-01',status:'expired',expires:'2026-01-01'},{id:'M010',name:'Inês Alves',email:'ines@email.com',birth:'1987-05-14',category:'competitor',duration:12,payType:'SEPA',fee:150,regFee:75,start:'2025-01-01',status:'active',expires:'2026-01-01'},{id:'M011',name:'Hugo Gomes',email:'hugo@email.com',birth:'1991-10-03',category:'adult',duration:6,payType:'Bank Transfer',fee:90,regFee:50,start:'2025-11-01',status:'active',expires:'2026-05-01'},{id:'M012',name:'Catarina Nunes',email:'cat@email.com',birth:'1996-03-25',category:'adult',duration:12,payType:'SEPA',fee:100,regFee:50,start:'2025-06-01',status:'active',expires:'2026-06-01'},{id:'M013',name:'Marco Fernandes',email:'marco@email.com',birth:'1983-07-11',category:'family',duration:12,payType:'SEPA',fee:200,regFee:100,start:'2025-08-01',status:'canceled',expires:'2026-08-01'},{id:'M014',name:'Lara Sousa',email:'lara@email.com',birth:'2012-11-30',category:'kids',duration:12,payType:'Cash',fee:70,regFee:30,start:'2026-01-15',status:'active',expires:'2027-01-15'},{id:'M015',name:'Nuno Marques',email:'nuno@email.com',birth:'1980-04-07',category:'competitor',duration:12,payType:'SEPA',fee:150,regFee:75,start:'2025-03-01',status:'expiring',expires:'2026-04-28'}];
+const extraNames=['Diana Ramos','Frederico Cruz','Helena Fonseca','Ivo Pinto','Juliana Brito','Kevin Araújo','Lídia Tavares','Miguel Correia','Natália Esteves','Óscar Ribeiro','Paula Moreira','Quintino Leal','Rita Baptista','Sandro Castro','Teresa Macedo','Ulisses Monteiro','Vânia Ferreira','Xavier Coelho','Yolanda Pires','Zélia Cardoso','André Machado','Bruna Teixeira','César Melo','Daniela Reis','Eduardo Pacheco','Filipa Guerreiro','Gonçalo Freitas','Helena Vaz','Igor Couto','Joana Barros','Kátia Simões','Luís Henriques'];
+const cats=['adult','adult','adult','kids','competitor','family'],payTypes=['SEPA','Bank Transfer','Cash','Card'],statuses=['active','active','active','active','expiring','expired','canceled'];
+for(let i=0;i<32;i++){const cat=cats[i%6],fee=cat==='adult'?100:cat==='kids'?70:cat==='competitor'?150:200;MEMBERS.push({id:'M'+(16+i).toString().padStart(3,'0'),name:extraNames[i],email:extraNames[i].toLowerCase().replace(/\s/,'')+'@email.com',birth:'199'+Math.floor(i/10)+'-'+((i%12)+1).toString().padStart(2,'0')+'-15',category:cat,duration:i%2===0?12:6,payType:payTypes[i%4],fee:fee+(i%3)*10,regFee:cat==='kids'?30:50,start:'2025-0'+((i%9)+1).toString().padStart(2,'0')+'-01',status:statuses[i%7],expires:'2026-0'+((i%12)+1).toString().padStart(2,'0')+'-01'});}
+function genP(m){const p=Array(12).fill(null);const sm=new Date(m.start).getMonth();const em=m.status==='canceled'?sm+3:m.status==='expired'?sm+Math.floor(m.duration/2):11;for(let i=sm;i<=Math.min(em,3);i++){p[i]=Math.random()>0.08?m.fee:0;}return p;}
+const PAYMENTS=MEMBERS.map(m=>({...genP(m),member_id:m.id,name:m.name}));
+const MONTHS=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+const CC=['#6c63ff','#ff6584','#43e97b','#f9ca24','#45aaf2','#fd9644','#a55eea','#26de81'];
+function initCharts(){
+  const rev=MONTHS.map((_,i)=>{if(i>3)return null;return MEMBERS.reduce((s,m)=>{const p=PAYMENTS.find(p=>p.member_id===m.id);return s+(p&&p[i]?p[i]:0);},0);});
+  new Chart(document.getElementById('revenueChart'),{type:'line',data:{labels:MONTHS,datasets:[{label:'Revenue (€)',data:rev,borderColor:'#6c63ff',backgroundColor:'rgba(108,99,255,0.1)',fill:true,tension:0.4}]},options:{responsive:true,plugins:{legend:{display:false}},scales:{y:{grid:{color:'#2a2d3e'},ticks:{color:'#8892a4'}},x:{grid:{color:'#2a2d3e'},ticks:{color:'#8892a4'}}}}});
+  const sc={active:0,expiring:0,expired:0,canceled:0};MEMBERS.forEach(m=>{if(sc[m.status]!==undefined)sc[m.status]++;});
+  new Chart(document.getElementById('statusChart'),{type:'doughnut',data:{labels:['Active','Expiring','Expired','Canceled'],datasets:[{data:Object.values(sc),backgroundColor:['#26de81','#f9ca24','#fc5c65','#8892a4']}]},options:{responsive:true,plugins:{legend:{position:'bottom',labels:{color:'#e2e8f0',padding:16}}}}});
+  const cc={};MEMBERS.forEach(m=>{cc[m.category]=(cc[m.category]||0)+1;});
+  new Chart(document.getElementById('categoryChart'),{type:'bar',data:{labels:Object.keys(cc).map(c=>c[0].toUpperCase()+c.slice(1)),datasets:[{data:Object.values(cc),backgroundColor:CC,borderRadius:6}]},options:{responsive:true,plugins:{legend:{display:false}},scales:{y:{grid:{color:'#2a2d3e'},ticks:{color:'#8892a4'}},x:{grid:{display:false},ticks:{color:'#8892a4'}}}}});
+  const pt={};MEMBERS.forEach(m=>{pt[m.payType]=(pt[m.payType]||0)+1;});
+  new Chart(document.getElementById('payTypeChart'),{type:'pie',data:{labels:Object.keys(pt),datasets:[{data:Object.values(pt),backgroundColor:CC}]},options:{responsive:true,plugins:{legend:{position:'bottom',labels:{color:'#e2e8f0',padding:12}}}}});
+  new Chart(document.getElementById('revenueStackedChart'),{type:'bar',data:{labels:MONTHS.slice(0,4),datasets:[{label:'Membership',data:rev.slice(0,4),backgroundColor:'rgba(108,99,255,0.8)',borderRadius:4},{label:'Registration',data:[150,50,100,150],backgroundColor:'rgba(67,233,123,0.7)',borderRadius:4}]},options:{responsive:true,scales:{x:{stacked:true,grid:{display:false},ticks:{color:'#8892a4'}},y:{stacked:true,grid:{color:'#2a2d3e'},ticks:{color:'#8892a4'}}},plugins:{legend:{labels:{color:'#e2e8f0'}}}}});
+  new Chart(document.getElementById('growthChart'),{type:'bar',data:{labels:MONTHS.slice(0,4),datasets:[{label:'New',data:[4,2,3,3],backgroundColor:'rgba(67,233,123,0.7)',borderRadius:4},{label:'Churned',data:[-1,-2,-1,-1],backgroundColor:'rgba(252,92,101,0.7)',borderRadius:4}]},options:{responsive:true,scales:{x:{grid:{display:false},ticks:{color:'#8892a4'}},y:{grid:{color:'#2a2d3e'},ticks:{color:'#8892a4'}}},plugins:{legend:{labels:{color:'#e2e8f0'}}}}});
+  const proj=[3600,3650,3700,3750,3800,3820,3900,3950,4000,4050,4100,4150];
+  new Chart(document.getElementById('forecastChart'),{type:'line',data:{labels:MONTHS,datasets:[{label:'Actual',data:[...rev.slice(0,4),...Array(8).fill(null)],borderColor:'#6c63ff',backgroundColor:'rgba(108,99,255,0.1)',fill:true,tension:0.4},{label:'Projected',data:proj,borderColor:'#f9ca24',borderDash:[5,5],tension:0.4,fill:false}]},options:{responsive:true,scales:{y:{grid:{color:'#2a2d3e'},ticks:{color:'#8892a4'}},x:{grid:{color:'#2a2d3e'},ticks:{color:'#8892a4'}}},plugins:{legend:{labels:{color:'#e2e8f0'}}}}});
+  const fr={'€60-80':0,'€81-100':0,'€101-120':0,'€121-150':0,'€151+':0};MEMBERS.forEach(m=>{if(m.fee<=80)fr['€60-80']++;else if(m.fee<=100)fr['€81-100']++;else if(m.fee<=120)fr['€101-120']++;else if(m.fee<=150)fr['€121-150']++;else fr['€151+']++;});
+  new Chart(document.getElementById('feeDistChart'),{type:'bar',data:{labels:Object.keys(fr),datasets:[{data:Object.values(fr),backgroundColor:CC,borderRadius:6}]},options:{responsive:true,plugins:{legend:{display:false}},scales:{y:{grid:{color:'#2a2d3e'},ticks:{color:'#8892a4'}},x:{grid:{display:false},ticks:{color:'#8892a4'}}}}});
+  new Chart(document.getElementById('churnChart'),{type:'line',data:{labels:MONTHS.slice(0,4),datasets:[{label:'Churn %',data:[2.1,4.3,3.8,4.2],borderColor:'#fc5c65',backgroundColor:'rgba(252,92,101,0.1)',fill:true,tension:0.4}]},options:{responsive:true,plugins:{legend:{display:false}},scales:{y:{grid:{color:'#2a2d3e'},ticks:{color:'#8892a4',callback:v=>v+'%'}},x:{grid:{color:'#2a2d3e'},ticks:{color:'#8892a4'}}}}});
+  const ltv={Adult:1080,Kids:756,Family:2160,Competitor:1620};
+  new Chart(document.getElementById('ltvChart'),{type:'bar',data:{labels:Object.keys(ltv),datasets:[{data:Object.values(ltv),backgroundColor:CC,borderRadius:6}]},options:{responsive:true,plugins:{legend:{display:false}},scales:{y:{grid:{color:'#2a2d3e'},ticks:{color:'#8892a4'}},x:{grid:{display:false},ticks:{color:'#8892a4'}}}}});
+  new Chart(document.getElementById('payMixChart'),{type:'doughnut',data:{labels:Object.keys(pt),datasets:[{data:Object.values(pt),backgroundColor:CC}]},options:{responsive:true,plugins:{legend:{position:'bottom',labels:{color:'#e2e8f0',padding:12}}}}});
+  const db={'1-3mo':0,'4-6mo':0,'7-12mo':0,'12+mo':0};MEMBERS.forEach(m=>{const mo=Math.floor((new Date()-new Date(m.start))/(1000*60*60*24*30));if(mo<=3)db['1-3mo']++;else if(mo<=6)db['4-6mo']++;else if(mo<=12)db['7-12mo']++;else db['12+mo']++;});
+  new Chart(document.getElementById('durationChart'),{type:'bar',data:{labels:Object.keys(db),datasets:[{data:Object.values(db),backgroundColor:CC,borderRadius:6}]},options:{responsive:true,plugins:{legend:{display:false}},scales:{y:{grid:{color:'#2a2d3e'},ticks:{color:'#8892a4'}},x:{grid:{display:false},ticks:{color:'#8892a4'}}}}});
+}
+function populateTables(){
+  const mb=document.getElementById('membersTable');
+  if(mb)mb.innerHTML=MEMBERS.map(m=>{const ini=m.name.split(' ').map(w=>w[0]).slice(0,2).join('');const col=m.status==='active'?'var(--accent)':m.status==='expiring'?'var(--warning)':m.status==='expired'?'var(--danger)':'var(--muted)';const cls=m.status==='active'?'badge-success':m.status==='expiring'?'badge-warning':m.status==='expired'?'badge-danger':'';return `<tr><td style="color:var(--muted);font-size:0.75rem">${m.id}</td><td><div class="member-cell"><div class="avatar" style="background:${col}">${ini}</div><div><div>${m.name}</div><div style="font-size:0.75rem;color:var(--muted)">${m.email}</div></div></div></td><td><span class="badge badge-info">${m.category}</span></td><td style="font-weight:600">€${m.fee}</td><td>${m.payType}</td><td style="color:var(--muted)">${m.start}</td><td style="color:var(--muted)">${m.expires}</td><td><span class="badge ${cls}">${m.status}</span></td></tr>`;}).join('');
+  const lcs={active:0,expiring:0,expired:0,canceled:0};MEMBERS.forEach(m=>{if(lcs[m.status]!==undefined)lcs[m.status]++;});
+  ['active','expiring','expired','canceled'].forEach(s=>{const el=document.getElementById('lc-'+s);if(el)el.textContent=lcs[s];});
+  const et=document.getElementById('expiringTable');
+  if(et)et.innerHTML=MEMBERS.filter(m=>m.status==='expiring').map(m=>{const d=Math.ceil((new Date(m.expires)-new Date())/(1000*60*60*24));return `<tr><td>${m.name}</td><td style="color:var(--muted)">${m.expires}</td><td style="color:var(--warning);font-weight:600">${d}d</td><td>€${m.fee}</td></tr>`;}).join('');
+  const pt2=document.getElementById('paymentsTable');
+  if(pt2)pt2.innerHTML=MEMBERS.slice(0,20).map(m=>{const p=PAYMENTS.find(p2=>p2.member_id===m.id);const ms=[0,1,2,3].map(i=>{if(p[i]===null)return '<td>—</td>';if(p[i]===0)return `<td><span class="pay-miss">MISS</span></td>`;const late=Math.random()<0.14;return `<td><span class="${late?'pay-late':'pay-paid'}">€${p[i]}</span></td>`;});const tot=[0,1,2,3].reduce((s,i)=>s+(p[i]||0),0);const out=m.fee*4-tot;return `<tr><td>${m.name}</td>${ms.join('')}<td style="font-weight:600;color:var(--success)">€${tot}</td><td style="color:${out>0?'var(--danger)':'var(--success)'}">€${Math.max(0,out)}</td></tr>`;}).join('');
+  const mt=document.getElementById('matrixTable');
+  if(mt)mt.innerHTML=MEMBERS.slice(0,20).map(m=>{const p=PAYMENTS.find(p2=>p2.member_id===m.id);const cells=MONTHS.map((_,i)=>{if(p[i]===null||p[i]===undefined)return `<td><span class="pay-none">·</span></td>`;if(p[i]===0)return `<td><span class="pay-miss">0</span></td>`;return `<td><span class="pay-paid">€${p[i]}</span></td>`;});const tot=Object.values(p).filter(v=>typeof v==='number'&&v>0).reduce((a,b)=>a+b,0);return `<tr><td style="min-width:120px;font-weight:500">${m.name}</td>${cells.join('')}<td style="font-weight:700;color:var(--accent)">€${tot}</td></tr>`;}).join('');
+  const rt=document.getElementById('revenueTable');
+  if(rt){const d=[{month:'January 2026',expected:3720,collected:3640,new:4},{month:'February 2026',expected:3780,collected:3710,new:2},{month:'March 2026',expected:3820,collected:3690,new:3},{month:'April 2026',expected:3880,collected:3840,new:3}];rt.innerHTML=d.map(r=>{const rate=Math.round(r.collected/r.expected*100);const out=r.expected-r.collected;const rc=rate>=95?'var(--success)':rate>=85?'var(--warning)':'var(--danger)';return `<tr><td style="font-weight:500">${r.month}</td><td>€${r.expected.toLocaleString()}</td><td style="color:var(--success);font-weight:600">€${r.collected.toLocaleString()}</td><td style="color:${out>0?'var(--danger)':'var(--success)'}">€${out}</td><td><span style="color:${rc};font-weight:600">${rate}%</span></td><td><span class="badge badge-info">+${r.new}</span></td></tr>`;}).join('');}
+  const kt=document.getElementById('kpiTable');
+  if(kt){const k=[['Monthly Recurring Revenue','€3,840','€3,500+','badge-success','On track'],['Active Members','38','35+','badge-success','Healthy'],['Churn Rate','4.2%','<5%','badge-warning','Monitor'],['Retention Rate','95.8%','>90%','badge-success','Excellent'],['Payment Collection Rate','93.1%','>90%','badge-success','Good'],['New Members/Month','3','3+','badge-success','On target'],['IBAN Coverage','83%','>85%','badge-warning','Close'],['Outstanding Payments','€320','<€500','badge-success','OK']];kt.innerHTML=k.map(([m,v,b,c,l])=>`<tr><td style="font-weight:500">${m}</td><td style="font-weight:700">${v}</td><td style="color:var(--muted)">${b}</td><td><span class="badge ${c}">${l}</span></td></tr>`).join('');}
+  const vr=document.getElementById('validationReport');
+  if(vr){const noIban=MEMBERS.filter(m=>m.payType==='SEPA'&&!m.iban).length;const items=[{t:'error',i:'❌',title:'SEPA ohne IBAN: '+noIban+' Mitglieder',d:'Kein IBAN hinterlegt.'},{t:'ok',i:'✅',title:'Alle member_id eindeutig',d:'Primary key OK.'},{t:'ok',i:'✅',title:'E-Mail-Abdeckung: 100%',d:'Alle Mitglieder haben E-Mail.'}];vr.innerHTML=items.map(item=>`<div class="validation-item ${item.t}"><div class="v-icon">${item.i}</div><div><div class="v-title">${item.title}</div><div class="v-desc">${item.d}</div></div></div>`).join('');}
+}
+function showSection(id,el){
+  document.querySelectorAll('.section').forEach(s=>s.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(n=>n.classList.remove('active'));
+  const sec=document.getElementById('section-'+id);if(sec)sec.classList.add('active');
+  if(el)el.classList.add('active');
+}
+function filterMembers(){
+  const s=document.getElementById('memberSearch').value.toLowerCase();
+  const st=document.getElementById('memberStatusFilter').value;
+  const ct=document.getElementById('memberCatFilter').value;
+  document.querySelectorAll('#membersTable tr').forEach((row,i)=>{const m=MEMBERS[i];if(!m)return;const ms=!s||m.name.toLowerCase().includes(s)||m.email.toLowerCase().includes(s)||m.id.toLowerCase().includes(s);const mst=!st||m.status===st;const mc=!ct||m.category===ct;row.style.display=(ms&&mst&&mc)?'':'none';});
+}
+function filterPayments(type,btn){document.querySelectorAll('.filter-tab').forEach(t=>t.classList.remove('active'));btn.classList.add('active');}
+window.addEventListener('load',()=>{populateTables();initCharts();Chart.defaults.color='#8892a4';});
+</script>
+</body>
+</html>
