@@ -40,28 +40,27 @@ export async function middleware(request: NextRequest) {
 
   // ── White-label: public-only mode ────────────────────────────────────────
   if (gymConfig.mode === 'public-only') {
-    // Member routes: owner → admin, guest → home
+    // Member routes don't exist — redirect guests home, check role for logged-in users
     if (MEMBER_PATHS.some(p => pathname.startsWith(p))) {
-      const target = user ? '/admin/gym' : '/'
-      return NextResponse.redirect(new URL(target, request.url))
+      if (!user) return NextResponse.redirect(new URL('/', request.url))
+      const { data: profile } = await supabase.from('profiles').select('role').eq('id', user.id).single()
+      const isAdmin = profile && ['owner', 'developer'].includes(profile.role)
+      return NextResponse.redirect(new URL(isAdmin ? '/admin/gym' : '/', request.url))
     }
 
-    // update-password: needed for invite flow — allow through
-    // (no member dashboard exists anyway)
-
-    // Admin routes: only whitelist allowed
+    // Admin routes: require login + staff role + whitelist
     if (pathname.startsWith('/admin')) {
-      if (!user) {
-        return NextResponse.redirect(new URL('/login', request.url))
+      if (!user) return NextResponse.redirect(new URL('/login', request.url))
+      const { data: profile } = await supabase.from('profiles').select('role').eq('id', user.id).single()
+      if (!profile || !['coach', 'trainer', 'owner', 'developer'].includes(profile.role)) {
+        return NextResponse.redirect(new URL('/', request.url))
       }
       const allowed = ADMIN_PUBLIC_WHITELIST.some(p => pathname.startsWith(p))
-      if (!allowed) {
-        return NextResponse.redirect(new URL('/admin/gym', request.url))
-      }
+      if (!allowed) return NextResponse.redirect(new URL('/admin/gym', request.url))
       return supabaseResponse
     }
 
-    // Login: logged-in owner goes straight to admin
+    // Login: staff goes to admin, others stay (will see login page regardless)
     if (pathname === '/login' && user) {
       return NextResponse.redirect(new URL('/admin/gym', request.url))
     }
@@ -90,8 +89,8 @@ export async function middleware(request: NextRequest) {
       .eq('id', user.id)
       .single()
 
-    if (!profile || !['coach', 'owner', 'developer'].includes(profile.role)) {
-      return NextResponse.redirect(new URL('/dashboard', request.url))
+    if (!profile || !['coach', 'trainer', 'owner', 'developer'].includes(profile.role)) {
+      return NextResponse.redirect(new URL('/', request.url))
     }
   }
 
