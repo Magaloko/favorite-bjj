@@ -4,9 +4,11 @@ import { createClient } from '@/lib/supabase/server'
 import { isDeveloper, isOwnerLevel } from '@/lib/auth/roles'
 import { getAllModules } from '@/lib/dashboard-modules'
 import { getAllLandingSections } from '@/lib/landing-sections'
+import { getAllNavPages } from '@/lib/nav-pages'
 import { ModuleToggleCard } from '@/components/admin/developer/ModuleToggleCard'
 import { LandingSectionToggleCard } from '@/components/admin/developer/LandingSectionToggleCard'
-import { Code2, Globe, Layers, Users, Shield } from 'lucide-react'
+import { NavPageToggleCard } from '@/components/admin/developer/NavPageToggleCard'
+import { Code2, Globe, Layers, Users, Shield, Navigation } from 'lucide-react'
 import type { Metadata } from 'next'
 
 export const metadata: Metadata = { title: 'Developer Panel — AXIS' }
@@ -24,9 +26,10 @@ export default async function DeveloperPage() {
 
   if (!isOwnerLevel(profile?.role)) redirect('/admin/dashboard')
 
-  const [modules, landingSections] = await Promise.all([
+  const [modules, landingSections, navPages] = await Promise.all([
     getAllModules(),
     getAllLandingSections(),
+    getAllNavPages(),
   ])
 
   // Stats for the dev info card
@@ -76,7 +79,7 @@ export default async function DeveloperPage() {
         </div>
         <div className="border border-border bg-card p-4">
           <div className="mb-1 flex items-center gap-1.5 text-xs font-bold uppercase tracking-widest text-muted-foreground">
-            <Code2 size={12} /> Developer
+            <Code2 size={12} /> Devs
           </div>
           <p className="font-mono text-3xl font-black text-foreground">{devCount ?? 0}</p>
         </div>
@@ -84,11 +87,22 @@ export default async function DeveloperPage() {
           <div className="mb-1 flex items-center gap-1.5 text-xs font-bold uppercase tracking-widest text-muted-foreground">
             <Layers size={12} /> Module aktiv
           </div>
-          <p className="font-mono text-3xl font-black text-foreground">
-            {enabledCount}
-            <span className="text-lg text-muted-foreground">/{modules.length}</span>
-          </p>
+          <p className="font-mono text-3xl font-black text-foreground">{enabledCount}</p>
         </div>
+      </div>
+
+      {/* ── Nav-Seiten ── */}
+      <div className="mb-3 flex items-center gap-2">
+        <Navigation size={16} className="text-blue-500" />
+        <h2 className="text-lg font-black text-foreground">Nav-Seiten</h2>
+        <span className="ml-auto text-xs text-muted-foreground">
+          Seiten in der öffentlichen Navigation ein-/ausblenden
+        </span>
+      </div>
+      <div className="mb-8 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+        {navPages.map(page => (
+          <NavPageToggleCard key={page.key} page={page} />
+        ))}
       </div>
 
       {/* ── Landing Page Sections ── */}
@@ -126,7 +140,8 @@ export default async function DeveloperPage() {
           <li>• Rolle <code className="text-xs font-mono text-violet-600">developer</code> hat identische Rechte wie <code className="text-xs font-mono">owner</code> plus dieses Panel.</li>
           <li>• Rollen vergeben: <code className="text-xs font-mono">/admin/einstellungen</code> → Mitglied auswählen → Rolle ändern.</li>
           <li>• Module-Änderungen werden sofort auf <code className="text-xs font-mono">/dashboard</code> invalidiert (revalidatePath).</li>
-          <li>• Ausgeschaltete Module verschwinden still — kein Fehler, kein leerer Block.</li>
+          <li>• Ausgeschaltete Nav-Seiten werden aus der Navbar ausgeblendet und per Middleware auf 404 umgeleitet.</li>
+          <li>• Nav-Seiten und Landing-Sektionen werden in der Supabase-Tabelle gespeichert und sind sofort wirksam.</li>
         </ul>
       </div>
     </div>
