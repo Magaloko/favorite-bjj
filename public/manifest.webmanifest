@@ -1,24 +1,59 @@
 {
-  "name": "Favorite Brazilian Jiu Jitsu",
+  "name": "Favorite Brazilian Jiu-Jitsu Academy",
   "short_name": "Favorite BJJ",
   "description": "BJJ · Grappling · Wrestling · Kindertraining in Wien.",
   "start_url": "/",
+  "scope": "/",
   "display": "standalone",
-  "background_color": "#000000",
-  "theme_color": "#E8000F",
+  "orientation": "portrait-primary",
+  "background_color": "#0a0a0a",
+  "theme_color": "#dc2626",
   "lang": "de",
+  "categories": ["sports", "lifestyle", "health"],
   "icons": [
     {
       "src": "/images/android-chrome-192x192.png",
       "sizes": "192x192",
       "type": "image/png",
-      "purpose": "any maskable"
+      "purpose": "any"
+    },
+    {
+      "src": "/images/android-chrome-192x192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "maskable"
     },
     {
       "src": "/images/android-chrome-512x512.png",
       "sizes": "512x512",
       "type": "image/png",
-      "purpose": "any maskable"
+      "purpose": "any"
+    },
+    {
+      "src": "/images/android-chrome-512x512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "Training buchen",
+      "short_name": "Buchen",
+      "url": "/buchen",
+      "description": "Direkt zum Buchungsflow"
+    },
+    {
+      "name": "Timer",
+      "short_name": "Timer",
+      "url": "/timer",
+      "description": "BJJ Trainingstimer"
+    },
+    {
+      "name": "Dashboard",
+      "short_name": "Dashboard",
+      "url": "/dashboard",
+      "description": "Mitglieder-Dashboard"
     }
   ]
 }

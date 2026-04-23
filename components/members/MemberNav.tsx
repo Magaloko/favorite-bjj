@@ -5,7 +5,7 @@ import Link from 'next/link'
 import { usePathname, useRouter } from 'next/navigation'
 import {
   LayoutDashboard, CalendarPlus, Award, BookOpen, Settings,
-  LogOut, GraduationCap, Scale, Trophy, SlidersHorizontal,
+  LogOut, GraduationCap, Scale, Trophy, SlidersHorizontal, Timer,
 } from 'lucide-react'
 import { cn } from '@/lib/utils/cn'
 import { translations, type Lang } from '@/lib/i18n'
@@ -37,6 +37,7 @@ function buildCategories(lang: Lang): NavCategory[] {
       items: [
         { key: 'buchen',        href: '/buchen',             label: 'Zum Training anmelden', Icon: CalendarPlus, isCta: true },
         { key: 'mein-training', href: '/mein-training',      label: 'Training',               Icon: GraduationCap },
+        { key: 'timer',         href: '/timer',               label: 'Timer',                  Icon: Timer },
         { key: 'gurtel',        href: '/gurtel',              label: t.gurtel,                 Icon: Award },
         { key: 'skills',        href: '/skills',              label: t.skills,                 Icon: BookOpen },
       ],

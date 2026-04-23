@@ -124,7 +124,7 @@ export function Hero({ slides, lang: _lang }: { slides: HeroSlide[]; lang: Lang 
       </div>
 
       {/* Main content */}
-      <div style={{ position: 'relative', zIndex: 5, padding: '0 60px 0 60px', maxWidth: 900 }}>
+      <div className="relative z-[5] max-w-[900px] px-6 sm:px-12 lg:px-[60px]">
         {/* Headline */}
         <h1 style={{
           fontFamily: 'var(--f-display)',

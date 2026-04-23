@@ -1,4 +1,4 @@
-import type { Metadata } from 'next'
+import type { Metadata, Viewport } from 'next'
 import { Archivo_Narrow, Archivo, JetBrains_Mono, Newsreader } from 'next/font/google'
 import Script from 'next/script'
 import './globals.css'
@@ -70,6 +70,17 @@ export const metadata: Metadata = {
       },
     ],
   },
+}
+
+export const viewport: Viewport = {
+  width: 'device-width',
+  initialScale: 1,
+  maximumScale: 5,
+  viewportFit: 'cover', // iPhone notch / home indicator
+  themeColor: [
+    { media: '(prefers-color-scheme: dark)',  color: '#0a0a0a' },
+    { media: '(prefers-color-scheme: light)', color: '#dc2626' },
+  ],
 }
 
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
