@@ -111,7 +111,7 @@ export function formatEvent(event: NotificationEvent, now?: Date): FormattedNoti
       const { full_name, email, phone, message, source } = event.data
       const sourceLabel = source === 'instagram' ? 'Instagram' : 'Website'
       const title = 'Neuer Lead eingegangen'
-      const subject = `[AXIS] Neuer Lead: ${full_name}`
+      const subject = `[Favorite BJJ] Neuer Lead: ${full_name}`
       const rows: Array<[string, string]> = [
         ['Name', full_name],
         ['E-Mail', email],
@@ -136,7 +136,7 @@ export function formatEvent(event: NotificationEvent, now?: Date): FormattedNoti
         ['Neu', newStatus],
       ]
       return {
-        emailSubject: `[AXIS] Lead-Status: ${full_name} (${oldStatus} → ${newStatus})`,
+        emailSubject: `[Favorite BJJ] Lead-Status: ${full_name} (${oldStatus} → ${newStatus})`,
         emailText: buildEmailText(title, [...rows, `Wechsel: ${oldStatus} → ${newStatus}`], timeLine),
         emailHtml: buildEmailHtml(title, rows.map(([k, v]) => ({ label: k, value: v })), timeLine),
         telegramMarkdown: buildTelegram('Lead-Status geändert', rows),
@@ -147,7 +147,7 @@ export function formatEvent(event: NotificationEvent, now?: Date): FormattedNoti
       const title = 'Neue Registrierung'
       const rows: Array<[string, string]> = [['Name', full_name], ['E-Mail', email]]
       return {
-        emailSubject: `[AXIS] Neue Registrierung: ${full_name}`,
+        emailSubject: `[Favorite BJJ] Neue Registrierung: ${full_name}`,
         emailText: buildEmailText(title, rows, timeLine),
         emailHtml: buildEmailHtml(title, rows.map(([k, v]) => ({ label: k, value: v })), timeLine),
         telegramMarkdown: buildTelegram('Neue Registrierung', rows),
@@ -158,7 +158,7 @@ export function formatEvent(event: NotificationEvent, now?: Date): FormattedNoti
       const title = 'Login'
       const rows: Array<[string, string]> = [['Name', full_name], ['E-Mail', email]]
       return {
-        emailSubject: `[AXIS] Login: ${full_name}`,
+        emailSubject: `[Favorite BJJ] Login: ${full_name}`,
         emailText: buildEmailText(title, rows, timeLine),
         emailHtml: buildEmailHtml(title, rows.map(([k, v]) => ({ label: k, value: v })), timeLine),
         telegramMarkdown: buildTelegram('Login', rows),
@@ -174,7 +174,7 @@ export function formatEvent(event: NotificationEvent, now?: Date): FormattedNoti
         ['Status', status],
       ]
       return {
-        emailSubject: `[AXIS] Neue Buchung: ${memberName} – ${className}`,
+        emailSubject: `[Favorite BJJ] Neue Buchung: ${memberName} – ${className}`,
         emailText: buildEmailText(title, rows, timeLine),
         emailHtml: buildEmailHtml(title, rows.map(([k, v]) => ({ label: k, value: v })), timeLine),
         telegramMarkdown: buildTelegram('Neue Buchung', rows),
@@ -189,7 +189,7 @@ export function formatEvent(event: NotificationEvent, now?: Date): FormattedNoti
         ['Beginn', formatDateDE(startsAt)],
       ]
       return {
-        emailSubject: `[AXIS] Buchung storniert: ${memberName} – ${className}`,
+        emailSubject: `[Favorite BJJ] Buchung storniert: ${memberName} – ${className}`,
         emailText: buildEmailText(title, rows, timeLine),
         emailHtml: buildEmailHtml(title, rows.map(([k, v]) => ({ label: k, value: v })), timeLine),
         telegramMarkdown: buildTelegram('Buchung storniert', rows),
@@ -204,7 +204,7 @@ export function formatEvent(event: NotificationEvent, now?: Date): FormattedNoti
         ['Beginn', formatDateDE(startsAt)],
       ]
       return {
-        emailSubject: `[AXIS] Check-in: ${memberName} – ${className}`,
+        emailSubject: `[Favorite BJJ] Check-in: ${memberName} – ${className}`,
         emailText: buildEmailText(title, rows, timeLine),
         emailHtml: buildEmailHtml(title, rows.map(([k, v]) => ({ label: k, value: v })), timeLine),
         telegramMarkdown: buildTelegram('Check-in', rows),
@@ -219,7 +219,7 @@ export function formatEvent(event: NotificationEvent, now?: Date): FormattedNoti
         ['Kapazität', String(capacity)],
       ]
       return {
-        emailSubject: `[AXIS] Neue Session: ${className}`,
+        emailSubject: `[Favorite BJJ] Neue Session: ${className}`,
         emailText: buildEmailText(title, rows, timeLine),
         emailHtml: buildEmailHtml(title, rows.map(([k, v]) => ({ label: k, value: v })), timeLine),
         telegramMarkdown: buildTelegram('Neue Session', rows),
@@ -233,7 +233,7 @@ export function formatEvent(event: NotificationEvent, now?: Date): FormattedNoti
         ['Beginn', formatDateDE(startsAt)],
       ]
       return {
-        emailSubject: `[AXIS] Session aktualisiert: ${className}`,
+        emailSubject: `[Favorite BJJ] Session aktualisiert: ${className}`,
         emailText: buildEmailText(title, rows, timeLine),
         emailHtml: buildEmailHtml(title, rows.map(([k, v]) => ({ label: k, value: v })), timeLine),
         telegramMarkdown: buildTelegram('Session aktualisiert', rows),
@@ -247,7 +247,7 @@ export function formatEvent(event: NotificationEvent, now?: Date): FormattedNoti
         ['Beginn', formatDateDE(startsAt)],
       ]
       return {
-        emailSubject: `[AXIS] Session abgesagt: ${className}`,
+        emailSubject: `[Favorite BJJ] Session abgesagt: ${className}`,
         emailText: buildEmailText(title, rows, timeLine),
         emailHtml: buildEmailHtml(title, rows.map(([k, v]) => ({ label: k, value: v })), timeLine),
         telegramMarkdown: buildTelegram('Session abgesagt', rows),
@@ -262,7 +262,7 @@ export function formatEvent(event: NotificationEvent, now?: Date): FormattedNoti
         ['Nach', toBelt],
       ]
       return {
-        emailSubject: `[AXIS] Beförderung: ${memberName} (${fromBelt} → ${toBelt})`,
+        emailSubject: `[Favorite BJJ] Beförderung: ${memberName} (${fromBelt} → ${toBelt})`,
         emailText: buildEmailText(title, [...rows, `Wechsel: ${fromBelt} → ${toBelt}`], timeLine),
         emailHtml: buildEmailHtml(title, rows.map(([k, v]) => ({ label: k, value: v })), timeLine),
         telegramMarkdown: buildTelegram('Gurt-Beförderung', rows),
@@ -276,7 +276,7 @@ export function formatEvent(event: NotificationEvent, now?: Date): FormattedNoti
         ['Geändert', changedFields.join(', ')],
       ]
       return {
-        emailSubject: `[AXIS] Mitglied aktualisiert: ${memberName}`,
+        emailSubject: `[Favorite BJJ] Mitglied aktualisiert: ${memberName}`,
         emailText: buildEmailText(title, rows, timeLine),
         emailHtml: buildEmailHtml(title, rows.map(([k, v]) => ({ label: k, value: v })), timeLine),
         telegramMarkdown: buildTelegram('Mitglied aktualisiert', rows),
@@ -291,7 +291,7 @@ export function formatEvent(event: NotificationEvent, now?: Date): FormattedNoti
         ['Neu', newRole],
       ]
       return {
-        emailSubject: `[AXIS] Rolle geändert: ${memberName} (${oldRole} → ${newRole})`,
+        emailSubject: `[Favorite BJJ] Rolle geändert: ${memberName} (${oldRole} → ${newRole})`,
         emailText: buildEmailText(title, rows, timeLine),
         emailHtml: buildEmailHtml(title, rows.map(([k, v]) => ({ label: k, value: v })), timeLine),
         telegramMarkdown: buildTelegram('Rolle geändert', rows),
@@ -302,7 +302,7 @@ export function formatEvent(event: NotificationEvent, now?: Date): FormattedNoti
       const title = isNew ? 'Neue Kursart' : 'Kursart aktualisiert'
       const rows: Array<[string, string]> = [['Name', name]]
       return {
-        emailSubject: `[AXIS] ${title}: ${name}`,
+        emailSubject: `[Favorite BJJ] ${title}: ${name}`,
         emailText: buildEmailText(title, rows, timeLine),
         emailHtml: buildEmailHtml(title, rows.map(([k, v]) => ({ label: k, value: v })), timeLine),
         telegramMarkdown: buildTelegram(title, rows),
@@ -313,7 +313,7 @@ export function formatEvent(event: NotificationEvent, now?: Date): FormattedNoti
       const title = 'Kursart gelöscht'
       const rows: Array<[string, string]> = [['Name', name]]
       return {
-        emailSubject: `[AXIS] Kursart gelöscht: ${name}`,
+        emailSubject: `[Favorite BJJ] Kursart gelöscht: ${name}`,
         emailText: buildEmailText(title, rows, timeLine),
         emailHtml: buildEmailHtml(title, rows.map(([k, v]) => ({ label: k, value: v })), timeLine),
         telegramMarkdown: buildTelegram('Kursart gelöscht', rows),
@@ -322,7 +322,7 @@ export function formatEvent(event: NotificationEvent, now?: Date): FormattedNoti
     case 'gym.info_updated': {
       const title = 'Gym-Info aktualisiert'
       return {
-        emailSubject: `[AXIS] Gym-Info aktualisiert`,
+        emailSubject: `[Favorite BJJ] Gym-Info aktualisiert`,
         emailText: buildEmailText(title, [], timeLine),
         emailHtml: buildEmailHtml(title, [], timeLine),
         telegramMarkdown: buildTelegram('Gym-Info aktualisiert', []),
@@ -331,7 +331,7 @@ export function formatEvent(event: NotificationEvent, now?: Date): FormattedNoti
     case 'gym.hours_updated': {
       const title = 'Öffnungszeiten aktualisiert'
       return {
-        emailSubject: `[AXIS] Öffnungszeiten aktualisiert`,
+        emailSubject: `[Favorite BJJ] Öffnungszeiten aktualisiert`,
         emailText: buildEmailText(title, [], timeLine),
         emailHtml: buildEmailHtml(title, [], timeLine),
         telegramMarkdown: buildTelegram('Öffnungszeiten aktualisiert', []),
@@ -340,7 +340,7 @@ export function formatEvent(event: NotificationEvent, now?: Date): FormattedNoti
     case 'gym.policies_updated': {
       const title = 'Richtlinien aktualisiert'
       return {
-        emailSubject: `[AXIS] Richtlinien aktualisiert`,
+        emailSubject: `[Favorite BJJ] Richtlinien aktualisiert`,
         emailText: buildEmailText(title, [], timeLine),
         emailHtml: buildEmailHtml(title, [], timeLine),
         telegramMarkdown: buildTelegram('Richtlinien aktualisiert', []),
@@ -386,20 +386,20 @@ export function formatEvent(event: NotificationEvent, now?: Date): FormattedNoti
             '',
             'Feier schön und bleib auf der Matte.',
             '',
-            'Dein AXIS-Team',
+            'Dein Favorite-Team',
           ],
           timeLine
         ),
         emailHtml: `<div style="font-family:system-ui;max-width:600px;margin:0 auto;color:#111">
           <div style="background:#111;padding:24px 32px;margin-bottom:24px">
-            <h1 style="color:#fff;margin:0;font-size:22px;letter-spacing:2px">AXIS JIU-JITSU VIENNA</h1>
+            <h1 style="color:#fff;margin:0;font-size:22px;letter-spacing:2px">FAVORITE JIU-JITSU VIENNA</h1>
             <p style="color:#888;margin:4px 0 0;font-size:13px">Herzlichen Glückwunsch</p>
           </div>
           <div style="padding:0 32px">
             <h2 style="color:#e63946">Hey ${escapeHtml(memberName)}!</h2>
             <p style="font-size:16px">Alles Gute zum <strong>${age}. Geburtstag</strong>!</p>
             <p>Feier schön und bleib auf der Matte.</p>
-            <p style="color:#999;font-size:13px;margin-top:32px">Dein AXIS-Team</p>
+            <p style="color:#999;font-size:13px;margin-top:32px">Dein Favorite-Team</p>
           </div>
         </div>`,
         telegramMarkdown: `*${escapeMdV2(title)}*\n${escapeMdV2('An: ' + memberName)}`,
@@ -408,7 +408,7 @@ export function formatEvent(event: NotificationEvent, now?: Date): FormattedNoti
     }
     case 'monthly.report': {
       const { memberName, memberEmail, month, trainings, streak, avgMoodLift } = event.data
-      const title = `Dein ${month} bei AXIS`
+      const title = `Dein ${month} bei Favorite BJJ`
       const motivation =
         trainings === 0 ? 'Wir haben dich vermisst — komm gerne bald wieder auf die Matte!'
       : trainings >= 12 ? 'Mega Monat! Du zeigst was es heißt, wirklich committed zu sein.'
@@ -433,7 +433,7 @@ export function formatEvent(event: NotificationEvent, now?: Date): FormattedNoti
         ),
         emailHtml: `<div style="font-family:system-ui;max-width:600px;margin:0 auto;color:#111">
           <div style="background:#111;padding:24px 32px;margin-bottom:24px">
-            <h1 style="color:#fff;margin:0;font-size:22px;letter-spacing:2px">AXIS JIU-JITSU VIENNA</h1>
+            <h1 style="color:#fff;margin:0;font-size:22px;letter-spacing:2px">FAVORITE JIU-JITSU VIENNA</h1>
             <p style="color:#888;margin:4px 0 0;font-size:13px">Monatsrückblick · ${escapeHtml(month)}</p>
           </div>
           <div style="padding:0 32px">
@@ -465,7 +465,7 @@ export function formatEvent(event: NotificationEvent, now?: Date): FormattedNoti
       const { fullName, email } = event.data
       const title = 'Danke für deine Anmeldung!'
       return {
-        emailSubject: 'AXIS Jiu-Jitsu — Deine Probetraining-Anmeldung ist eingegangen',
+        emailSubject: 'Favorite Jiu-Jitsu — Deine Probetraining-Anmeldung ist eingegangen',
         emailText: buildEmailText(
           `Hallo ${fullName}!`,
           [
@@ -488,7 +488,7 @@ export function formatEvent(event: NotificationEvent, now?: Date): FormattedNoti
         ),
         emailHtml: `<div style="font-family:system-ui;max-width:600px;margin:0 auto;color:#111">
           <div style="background:#111;padding:24px 32px;margin-bottom:24px">
-            <h1 style="color:#fff;margin:0;font-size:22px;letter-spacing:2px">AXIS JIU-JITSU VIENNA</h1>
+            <h1 style="color:#fff;margin:0;font-size:22px;letter-spacing:2px">FAVORITE JIU-JITSU VIENNA</h1>
             <p style="color:#888;margin:4px 0 0;font-size:13px">Probetraining-Bestätigung</p>
           </div>
           <div style="padding:0 32px">
@@ -509,7 +509,7 @@ export function formatEvent(event: NotificationEvent, now?: Date): FormattedNoti
             </div>
 
             <p>Bis bald auf der Matte!</p>
-            <p style="color:#999;font-size:13px;margin-top:32px">Dein AXIS-Team</p>
+            <p style="color:#999;font-size:13px;margin-top:32px">Dein Favorite-Team</p>
           </div>
           <div style="margin-top:32px;padding:16px 32px;background:#f5f5f5;font-size:11px;color:#999;text-align:center">
             Du hast diese E-Mail erhalten weil du dich auf axisjj.vercel.app/trial angemeldet hast.

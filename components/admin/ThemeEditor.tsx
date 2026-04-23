@@ -267,7 +267,7 @@ export function ThemeEditor({ initial }: ThemeEditorProps) {
             className="flex items-center justify-between px-4 py-2.5"
             style={{ backgroundColor: theme.secondary, borderBottom: `1px solid ${theme.border}` }}
           >
-            <span className="text-xs font-black uppercase tracking-widest" style={{ color: theme.primary }}>AXISJJ</span>
+            <span className="text-xs font-black uppercase tracking-widest" style={{ color: theme.primary }}>FAV BJJ</span>
             <div className="flex gap-3">
               {['Training', 'Über uns', 'Kontakt'].map(item => (
                 <span key={item} className="text-[10px] font-bold" style={{ color: theme.secondaryForeground, opacity: 0.7 }}>{item}</span>

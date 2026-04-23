@@ -31,7 +31,7 @@ export interface CodeValidation {
 
 function generateCode(): string {
   const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789' // no O, 0, I, 1
-  let code = 'AXIS-'
+  let code = 'FAV-'
   for (let i = 0; i < 6; i++) {
     code += chars[Math.floor(Math.random() * chars.length)]
   }

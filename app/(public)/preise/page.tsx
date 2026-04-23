@@ -5,7 +5,7 @@ import { PricingCard } from '@/components/public/PricingCard'
 import { resolveLang } from '@/lib/i18n/resolve-lang'
 import type { Metadata } from 'next'
 
-export const metadata: Metadata = { title: 'Preise | AXIS Jiu-Jitsu' }
+export const metadata: Metadata = { title: 'Preise | Favorite BJJ' }
 
 export default async function PreisePage() {
   const rawLang = (await cookies()).get('lang')?.value

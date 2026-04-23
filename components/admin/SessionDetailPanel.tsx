@@ -85,7 +85,7 @@ export function SessionDetailPanel({
               </div>
               <div>
                 <dt className="text-xs font-bold uppercase tracking-widest text-muted-foreground">Ort</dt>
-                <dd className="mt-0.5 font-semibold text-foreground">{session.location ?? 'AXIS Gym'}</dd>
+                <dd className="mt-0.5 font-semibold text-foreground">{session.location ?? 'Favorite BJJ Gym'}</dd>
               </div>
               <div>
                 <dt className="text-xs font-bold uppercase tracking-widest text-muted-foreground">Kapazität</dt>

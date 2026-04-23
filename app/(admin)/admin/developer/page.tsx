@@ -15,7 +15,7 @@ import { NavPageToggleCard } from '@/components/admin/developer/NavPageToggleCar
 import { Code2, Globe, Layers, Users, Shield, Navigation, FileText, Bell } from 'lucide-react'
 import type { Metadata } from 'next'
 
-export const metadata: Metadata = { title: 'Developer Panel — AXIS' }
+export const metadata: Metadata = { title: 'Developer Panel — Favorite BJJ' }
 
 export default async function DeveloperPage() {
   const supabase = await createClient()

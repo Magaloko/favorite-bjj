@@ -63,7 +63,7 @@ export function CoachProfileCard({ coach, className, lang }: Props) {
         >
           <Image
             src={photo}
-            alt={`${coach.name} — AXIS Jiu-Jitsu`}
+            alt={`${coach.name} — Favorite Jiu-Jitsu`}
             fill
             className="object-cover object-top"
             sizes="360px"
@@ -114,7 +114,7 @@ export function CoachProfileCard({ coach, className, lang }: Props) {
         >
           <Image
             src={photo}
-            alt={`${coach.name} — AXIS Jiu-Jitsu`}
+            alt={`${coach.name} — Favorite Jiu-Jitsu`}
             width={400}
             height={533}
             className="w-full h-full object-cover object-top"

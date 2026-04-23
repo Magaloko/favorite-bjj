@@ -22,9 +22,9 @@ Das bedeutet: Ein kleinerer, leichterer Mensch kann einen stärkeren Gegner besi
 
 **No-Gi / Grappling** — Keine Jacke, nur Rashguard und Shorts. Schneller, explosiver, moderner. Ideal als Ergänzung für MMA.
 
-Bei AXIS JJ trainierst du beides — je nach Wochentag und deinen Zielen.
+Bei Favorite BJJ trainierst du beides — je nach Wochentag und deinen Zielen.
 
-## Was lernst du bei AXIS JJ?
+## Was lernst du bei Favorite BJJ?
 
 - Grundpositionen: Guard, Mount, Side Control, Back Control
 - Würgegriffe: Rear Naked Choke, Triangle, Guillotine

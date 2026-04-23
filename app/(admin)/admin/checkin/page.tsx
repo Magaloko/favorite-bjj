@@ -114,7 +114,7 @@ export default async function CheckInPage({ searchParams }: Props) {
       {selectedSession && (
         <>
           <div className="mb-4 text-sm font-semibold text-muted-foreground">
-            {selectedSession.class_types?.name} · {formatTime(selectedSession.starts_at)} – {formatTime(selectedSession.ends_at)} · {selectedSession.location ?? 'AXIS Gym'}
+            {selectedSession.class_types?.name} · {formatTime(selectedSession.starts_at)} – {formatTime(selectedSession.ends_at)} · {selectedSession.location ?? 'Favorite BJJ Gym'}
           </div>
 
           <div className="mb-6">

@@ -21,7 +21,7 @@ function textToHtml(text: string, subject: string): string {
   return `
     <div style="font-family:sans-serif;max-width:600px;margin:0 auto;color:#111">
       <div style="background:#111;padding:20px 28px;margin-bottom:20px">
-        <h1 style="color:#fff;margin:0;font-size:20px;letter-spacing:2px">AXIS JIU-JITSU VIENNA</h1>
+        <h1 style="color:#fff;margin:0;font-size:20px;letter-spacing:2px">FAVORITE JIU-JITSU VIENNA</h1>
       </div>
       <div style="padding:0 28px">${paragraphs}</div>
       <div style="margin-top:24px;padding:14px 28px;background:#f5f5f5;font-size:11px;color:#999;text-align:center">

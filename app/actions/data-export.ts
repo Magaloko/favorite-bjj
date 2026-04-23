@@ -30,7 +30,7 @@ export async function exportMyData(): Promise<
     belt_promotions: ranks.data ?? [],
     training_logs: trainingLogs.data ?? [],
     competitions: competitions.data ?? [],
-    notice: 'Dies sind alle personenbezogenen Daten die AXIS Jiu-Jitsu Vienna über dich gespeichert hat (DSGVO Art. 20 — Recht auf Datenübertragbarkeit).',
+    notice: 'Dies sind alle personenbezogenen Daten die Favorite Brazilian Jiu-Jitsu Academy über dich gespeichert hat (DSGVO Art. 20 — Recht auf Datenübertragbarkeit).',
   }
 
   await logAudit({

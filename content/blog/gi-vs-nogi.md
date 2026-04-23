@@ -32,7 +32,7 @@ Kein Kimono. Du trägst Rashguard und Shorts. Keine Griffe am Stoff — nur Kör
 - Näher an MMA
 - Leg Locks sind hier dominanter
 
-## Was trainieren wir bei AXIS JJ?
+## Was trainieren wir bei Favorite BJJ?
 
 Beides — strukturiert nach Wochentag:
 
@@ -54,6 +54,6 @@ Sobald du Grundlagen hast, wirst du No-Gi automatisch lieben.
 
 Kein Entweder-oder. Wer beides trainiert, wird besser als wer nur eines macht.
 
-Bei AXIS JJ hast du die Wahl — jeden Tag.
+Bei Favorite BJJ hast du die Wahl — jeden Tag.
 
 **[Probetraining buchen → axisjj.at/probetraining](https://axisjj.at/probetraining/)**

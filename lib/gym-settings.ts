@@ -41,7 +41,7 @@ const DEFAULT_OPENING_HOURS: OpeningHours = {
 }
 
 const FALLBACK: GymSettings = {
-  name: 'AXIS Jiu-Jitsu',
+  name: 'Favorite Brazilian Jiu-Jitsu Academy',
   address_line1: null, address_line2: null,
   postal_code: null, city: null, country: 'Österreich',
   phone: null, email: null, website: null,

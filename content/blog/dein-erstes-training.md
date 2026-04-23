@@ -1,12 +1,12 @@
 ---
-titel: Dein erstes Training bei AXIS JJ — was dich erwartet
+titel: Dein erstes Training bei Favorite BJJ — was dich erwartet
 datum: 2026-03-17
 typ: erfahrungsbericht
 zielgruppe: einsteiger
 kanal: website, instagram
 ---
 
-# Dein erstes Training bei AXIS JJ
+# Dein erstes Training bei Favorite BJJ
 
 Du hast das Probetraining gebucht. Gut. Jetzt fragst du dich: Was passiert dort eigentlich?
 
@@ -34,7 +34,7 @@ Am Ende wird oft gesparrt — aber als Anfänger musst du nicht. Schau erst zu, 
 
 ## Was dich wirklich erwartet
 
-Alle waren mal Anfänger. Die Leute bei AXIS JJ wissen das. Du wirst nicht gedemütigt, nicht vorgeführt.
+Alle waren mal Anfänger. Die Leute bei Favorite BJJ wissen das. Du wirst nicht gedemütigt, nicht vorgeführt.
 
 BJJ hat eine eigene Kultur: Respekt auf der Matte. Wer oben liegt hilft dem, der unten liegt — nicht um zu dominieren, sondern um gemeinsam besser zu werden.
 

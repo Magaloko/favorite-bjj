@@ -14,7 +14,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const post = await getPost(slug)
   if (!post) return { title: 'Not Found' }
   return {
-    title: `${post.title} | AXIS JIU JITSU Blog`,
+    title: `${post.title} | Favorite BJJ Blog`,
     description: post.excerpt,
     openGraph: post.cover_image_url ? { images: [post.cover_image_url] } : undefined,
   }

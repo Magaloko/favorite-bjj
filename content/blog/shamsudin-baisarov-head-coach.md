@@ -1,16 +1,16 @@
 ---
-titel: Shamsudin Baisarov — Head Coach & Black Belt bei AXIS JJ
+titel: Shamsudin Baisarov — Head Coach & Black Belt bei Favorite BJJ
 datum: 2026-03-17
 typ: trainer-portrait
 zielgruppe: alle
 kanal: website, instagram
 ---
 
-# Shamsudin Baisarov — Der Mann hinter AXIS JJ
+# Shamsudin Baisarov — Der Mann hinter Favorite BJJ
 
-Wenn du bei AXIS JJ trainierst, lernst du von jemandem, der BJJ nicht aus Büchern kennt.
+Wenn du bei Favorite BJJ trainierst, lernst du von jemandem, der BJJ nicht aus Büchern kennt.
 
-Shamsudin Baisarov ist Black Belt in Brazilian Jiu-Jitsu. Internationaler Wettkämpfer. Head Coach. Und der Grund, warum bei AXIS JJ ernsthaftes Training mit familiärer Atmosphäre zusammengeht.
+Shamsudin Baisarov ist Black Belt in Brazilian Jiu-Jitsu. Internationaler Wettkämpfer. Head Coach. Und der Grund, warum bei Favorite BJJ ernsthaftes Training mit familiärer Atmosphäre zusammengeht.
 
 ## Philosophie
 
@@ -22,7 +22,7 @@ Sein Ansatz: Niemand wird zurückgelassen. Jeder bekommt das Training, das er br
 
 ## Warum das wichtig ist
 
-Ein Black Belt auf internationalem Wettkampfniveau zu unterrichten ist keine Selbstverständlichkeit — schon gar nicht in Wien. Bei AXIS JJ bekommst du Qualität, die sonst nur in größeren BJJ-Zentren existiert.
+Ein Black Belt auf internationalem Wettkampfniveau zu unterrichten ist keine Selbstverständlichkeit — schon gar nicht in Wien. Bei Favorite BJJ bekommst du Qualität, die sonst nur in größeren BJJ-Zentren existiert.
 
 ## Was du von ihm lernst
 

@@ -3,7 +3,7 @@ import { createClient } from '@/lib/supabase/server'
 import { RuleCardGame } from '@/components/members/RuleCardGame'
 import type { Metadata } from 'next'
 
-export const metadata: Metadata = { title: 'BJJ Regeln | AXIS' }
+export const metadata: Metadata = { title: 'BJJ Regeln | Favorite BJJ' }
 
 export default async function BjjRulesPage() {
   const supabase = await createClient()

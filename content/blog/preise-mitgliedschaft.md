@@ -1,13 +1,13 @@
 ---
-titel: Preise & Mitgliedschaft bei AXIS JJ Wien — alles auf einen Blick
+titel: Preise & Mitgliedschaft bei Favorite BJJ Wien — alles auf einen Blick
 datum: 2026-03-17
 typ: informationsartikel
 zielgruppe: interessenten
 kanal: website
-seo-keywords: BJJ Wien Preis, Kampfsport Wien Kosten, AXIS JJ Mitgliedschaft
+seo-keywords: BJJ Wien Preis, Kampfsport Wien Kosten, Favorite BJJ Mitgliedschaft
 ---
 
-# Preise & Mitgliedschaft — AXIS JJ Wien
+# Preise & Mitgliedschaft — Favorite BJJ Wien
 
 Kein Kleingedrucktes. Hier sind alle Preise direkt und transparent.
 

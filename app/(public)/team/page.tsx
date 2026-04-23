@@ -5,9 +5,9 @@ import { resolveLang } from '@/lib/i18n/resolve-lang'
 import type { Metadata } from 'next'
 
 export const metadata: Metadata = {
-  title: 'Team | AXIS Jiu-Jitsu Vienna',
+  title: 'Team | Favorite BJJ Vienna',
   description:
-    'Lerne die Coaches von AXIS Jiu-Jitsu Vienna kennen. Angeführt von Shamsudin Baisarov, Österreichs erstem tschetschenischem BJJ-Schwarzgurt.',
+    'Lerne die Coaches von Favorite Brazilian Jiu-Jitsu Academy kennen. Angeführt von Shamsudin Baisarov, Österreichs erstem tschetschenischem BJJ-Schwarzgurt.',
 }
 
 export default async function TeamPage() {
@@ -36,7 +36,7 @@ export default async function TeamPage() {
             Willst du mit uns trainieren?
           </p>
           <p className="mb-6 text-sm text-muted-foreground">
-            Komm zu einem kostenlosen Probetraining und erlebe AXIS auf der Matte.
+            Komm zu einem kostenlosen Probetraining und erlebe Favorite BJJ auf der Matte.
           </p>
           <Link
             href="/trial"

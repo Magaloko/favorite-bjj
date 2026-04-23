@@ -29,7 +29,7 @@ BJJ ist Schach mit dem Körper. Jede Runde erzwingt Konzentration, Problemlösun
 
 BJJ-Gyms sind anders als Fitnessstudios. Die Leute kennen sich. Helfen sich. Du wirst nicht anonym trainieren — du wirst Teil einer Community.
 
-Bei AXIS JJ in Wien ist das kein Marketing-Versprechen. Das ist die Realität seit Tag eins.
+Bei Favorite BJJ in Wien ist das kein Marketing-Versprechen. Das ist die Realität seit Tag eins.
 
 ## 5. Für jeden Körper, jedes Alter
 
@@ -37,7 +37,7 @@ Es gibt keine typische BJJ-Athletenphysik. Groß, klein, schwer, leicht, jung, �
 
 ---
 
-## AXIS JJ — Kampfsport in Wien
+## Favorite BJJ — Kampfsport in Wien
 
 **Strindberggasse 1 / R01, 1110 Wien**
 250 m von U3 Zippererstraße

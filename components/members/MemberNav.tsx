@@ -58,7 +58,7 @@ export function MemberNav({ userName, lang = 'de' }: Props) {
         aria-label="Mitglieder Navigation"
       >
         <div className="border-b border-border p-6">
-          <p className="text-xs font-bold uppercase tracking-widest text-primary">AXIS Member</p>
+          <p className="text-xs font-bold uppercase tracking-widest text-primary">Favorite Member</p>
           <p className="mt-1 truncate text-sm font-semibold text-foreground">{userName}</p>
         </div>
 

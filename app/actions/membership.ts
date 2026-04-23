@@ -23,7 +23,7 @@ export async function submitMembership(
   const html = `
     <div style="font-family:sans-serif;max-width:600px;margin:0 auto;color:#111">
       <div style="background:#111;padding:24px 32px;margin-bottom:32px">
-        <h1 style="color:#fff;margin:0;font-size:22px;letter-spacing:2px">AXIS JIU-JITSU VIENNA</h1>
+        <h1 style="color:#fff;margin:0;font-size:22px;letter-spacing:2px">FAVORITE JIU-JITSU VIENNA</h1>
         <p style="color:#888;margin:4px 0 0;font-size:13px">Neuer Mitgliedsantrag</p>
       </div>
 

@@ -42,4 +42,4 @@ Tut es nicht. Frag deinen Trainer, frag höhere Gürtel nach dem Rolling, frag n
 
 ## Fazit
 
-Fehler im ersten Jahr sind nicht schlimm, sie gehören dazu. Wichtig ist, dass du sie erkennst, bevor sie zu festen Gewohnheiten werden. Bei AXIS Jiu-Jitsu Wien legen wir genau darauf Wert: Du lernst sauberes BJJ von Anfang an, mit geduldigen Partnern und einem Trainerteam, das auch Weißgurten echtes Feedback gibt. Komm einfach zum Probetraining vorbei und finde heraus, wie sich dein erstes Jahr bei uns anfühlen kann.
+Fehler im ersten Jahr sind nicht schlimm, sie gehören dazu. Wichtig ist, dass du sie erkennst, bevor sie zu festen Gewohnheiten werden. Bei Favorite Jiu-Jitsu Wien legen wir genau darauf Wert: Du lernst sauberes BJJ von Anfang an, mit geduldigen Partnern und einem Trainerteam, das auch Weißgurten echtes Feedback gibt. Komm einfach zum Probetraining vorbei und finde heraus, wie sich dein erstes Jahr bei uns anfühlen kann.

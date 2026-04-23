@@ -408,8 +408,8 @@ export function AdminNav({ role, userName, currentLang }: Props) {
   const [moreOpen, setMoreOpen] = useState(false)
 
   const roleBadge =
-    role === 'developer' ? 'AXIS Developer' :
-    role === 'owner'     ? 'AXIS Owner'     : 'AXIS Coach'
+    role === 'developer' ? 'Favorite Developer' :
+    role === 'owner'     ? 'Favorite Owner'     : 'Favorite Coach'
 
   async function handleLogout() {
     const supabase = createClient()

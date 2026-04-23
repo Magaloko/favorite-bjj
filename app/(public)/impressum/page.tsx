@@ -1,7 +1,7 @@
 import { getGymSettings } from '@/lib/gym-settings'
 import type { Metadata } from 'next'
 
-export const metadata: Metadata = { title: 'Impressum | AXIS Jiu-Jitsu' }
+export const metadata: Metadata = { title: 'Impressum | Favorite BJJ' }
 
 export default async function ImpressumPage() {
   const settings = await getGymSettings()

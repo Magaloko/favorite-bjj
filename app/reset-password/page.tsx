@@ -51,7 +51,7 @@ export default function ResetPasswordPage() {
     <div className="flex min-h-screen items-center justify-center bg-background px-4">
       <div className="w-full max-w-sm">
         <div className="mb-8 flex justify-center">
-          <Image src="/images/logo.jpg" alt="AXIS JIU JITSU" width={56} height={56} className="object-contain" />
+          <Image src="/images/logo.jpg" alt="Favorite BJJ" width={56} height={56} className="object-contain" />
         </div>
         <h1 className="mb-1 text-center text-2xl font-black text-foreground">Passwort zurücksetzen</h1>
         <p className="mb-8 text-center text-sm text-muted-foreground">

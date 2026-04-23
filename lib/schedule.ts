@@ -123,7 +123,7 @@ export async function getWeekSchedule(): Promise<PublicDaySchedule[]> {
       endTime: `${eParts.hour}:${eParts.minute}`,
       level:   (classType?.level ?? 'all') as PublicDaySchedule['sessions'][number]['level'],
       gi:      classType?.gi ?? true,
-      trainer: coachName ?? 'AXIS Coach',
+      trainer: coachName ?? 'Favorite Coach',
     })
   }
 

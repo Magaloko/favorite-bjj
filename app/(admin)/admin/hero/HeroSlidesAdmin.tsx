@@ -312,7 +312,7 @@ function SlideForm({
               value={form.badge_label ?? ''}
               onChange={e => set('badge_label', e.target.value)}
               className="w-full rounded border border-border bg-background px-3 py-2 text-sm"
-              placeholder="Brazilian Jiu-Jitsu by AXIS"
+              placeholder="Brazilian Jiu-Jitsu by Favorite BJJ"
             />
           </label>
           <label className="block">

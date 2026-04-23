@@ -5,7 +5,7 @@ import { getTotalXp, progressToNextLevel } from '@/lib/gamification'
 import { GraduationCap, BookOpen, ClipboardCheck } from 'lucide-react'
 import type { Metadata } from 'next'
 
-export const metadata: Metadata = { title: 'Mein Training | AXIS' }
+export const metadata: Metadata = { title: 'Mein Training | Favorite BJJ' }
 
 export default async function MeinTrainingPage() {
   const supabase = await createClient()

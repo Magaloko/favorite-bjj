@@ -46,7 +46,7 @@ export function InactiveMembersWidget({ members }: Props) {
                 <p className="text-xs text-muted-foreground">nie</p>
               )}
               <a
-                href={`mailto:${m.email}?subject=AXIS%20-%20Wir%20vermissen%20dich!&body=Hey%20${encodeURIComponent(m.fullName)},%0A%0Ahaben%20dich%20schon%20l%C3%A4nger%20nicht%20mehr%20auf%20der%20Matte%20gesehen%20%E2%80%94%20alles%20ok%3F%20Komm%20vorbei%2C%20wir%20freuen%20uns!%0A%0ADein%20AXIS-Team`}
+                href={`mailto:${m.email}?subject=Favorite%20BJJ%20-%20Wir%20vermissen%20dich!&body=Hey%20${encodeURIComponent(m.fullName)},%0A%0Ahaben%20dich%20schon%20l%C3%A4nger%20nicht%20mehr%20auf%20der%20Matte%20gesehen%20%E2%80%94%20alles%20ok%3F%20Komm%20vorbei%2C%20wir%20freuen%20uns!%0A%0ADein%20Favorite-Team`}
                 className="text-[10px] font-bold uppercase tracking-wider text-primary hover:underline"
               >
                 Anschreiben

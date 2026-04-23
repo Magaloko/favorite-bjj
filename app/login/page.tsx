@@ -69,7 +69,7 @@ export default function LoginPage() {
       <div className="w-full max-w-sm">
         {/* Logo */}
         <div className="mb-8 flex justify-center">
-          <Image src="/images/logo.jpg" alt="AXIS JIU JITSU" width={56} height={56} className="object-contain" />
+          <Image src="/images/logo.jpg" alt="Favorite BJJ" width={56} height={56} className="object-contain" />
         </div>
 
         {/* Heading */}
@@ -77,7 +77,7 @@ export default function LoginPage() {
           Einloggen
         </div>
         <h1 className="mb-1 text-2xl font-black text-foreground">Willkommen zurück</h1>
-        <p className="mb-8 text-sm text-muted-foreground">Melde dich in deinem AXIS Mitglieder-Account an.</p>
+        <p className="mb-8 text-sm text-muted-foreground">Melde dich in deinem Favorite BJJ Mitglieder-Account an.</p>
 
         {/* Mode toggle */}
         <div className="mb-6 flex border border-border">

@@ -158,7 +158,7 @@ function buildEmailHtml(
   return `
     <div style="font-family:sans-serif;max-width:600px;margin:0 auto;color:#111;background:#fff">
       <div style="background:#111;padding:20px 28px">
-        <h1 style="color:#fff;margin:0;font-size:18px;letter-spacing:3px;font-weight:900">AXIS JIU-JITSU VIENNA</h1>
+        <h1 style="color:#fff;margin:0;font-size:18px;letter-spacing:3px;font-weight:900">FAVORITE JIU-JITSU VIENNA</h1>
       </div>
       ${imageBlock}
       <div style="padding:28px">
@@ -167,7 +167,7 @@ function buildEmailHtml(
         ${offerBlock}
       </div>
       <div style="padding:14px 28px;background:#f8f8f8;font-size:11px;color:#999;text-align:center;border-top:1px solid #e5e5e5">
-        Du erhältst diese Nachricht als Mitglied oder Interessent von AXIS Jiu-Jitsu Vienna.
+        Du erhältst diese Nachricht als Mitglied oder Interessent von Favorite Brazilian Jiu-Jitsu Academy.
       </div>
     </div>
   `.trim()
@@ -321,7 +321,7 @@ export async function sendBroadcast(
 
         try {
           await transporter.sendMail({
-            from: `AXIS Jiu-Jitsu Vienna <${gmailUser}>`,
+            from: `Favorite Brazilian Jiu-Jitsu Academy <${gmailUser}>`,
             to: r.email,
             subject: input.subject,
             text: personalBody,

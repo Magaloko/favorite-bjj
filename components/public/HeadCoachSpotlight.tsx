@@ -84,7 +84,7 @@ export function HeadCoachSpotlight({ coach }: Props) {
               {coach.avatarUrl ? (
                 <Image
                   src={coach.avatarUrl}
-                  alt={`${coach.name} — Head Coach AXIS Jiu-Jitsu Vienna`}
+                  alt={`${coach.name} — Head Coach Favorite Brazilian Jiu-Jitsu Academy`}
                   width={600}
                   height={500}
                   className="w-full object-cover object-top"
@@ -92,7 +92,7 @@ export function HeadCoachSpotlight({ coach }: Props) {
               ) : (
                 <Image
                   src="/images/coach-banner.jpg"
-                  alt={`${coach.name} — Head Coach AXIS Jiu-Jitsu Vienna`}
+                  alt={`${coach.name} — Head Coach Favorite Brazilian Jiu-Jitsu Academy`}
                   width={600}
                   height={500}
                   className="w-full object-cover object-top"

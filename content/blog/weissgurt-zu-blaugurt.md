@@ -50,4 +50,4 @@ Kleiner Ausblick: Der Blaugurt ist kein Ziel, er ist ein Startpunkt. Viele Blaug
 
 ## Fazit
 
-Der Weg vom Weißgurt zum Blaugurt verlangt Geduld, Konstanz und ein gewisses Durchhaltevermögen – aber er ist einer der lohnendsten Wege im Brazilian Jiu-Jitsu. Bei AXIS Jiu-Jitsu Wien sehen wir diesen Weg jede Woche bei unseren Mitgliedern: vom ersten, etwas unsicheren Probetraining bis zu dem Tag, an dem der blaue Gurt um die Hüfte geht. Wenn du anfangen willst oder gerade mittendrin bist – komm auf die Matte, wir gehen den Weg gemeinsam.
+Der Weg vom Weißgurt zum Blaugurt verlangt Geduld, Konstanz und ein gewisses Durchhaltevermögen – aber er ist einer der lohnendsten Wege im Brazilian Jiu-Jitsu. Bei Favorite Jiu-Jitsu Wien sehen wir diesen Weg jede Woche bei unseren Mitgliedern: vom ersten, etwas unsicheren Probetraining bis zu dem Tag, an dem der blaue Gurt um die Hüfte geht. Wenn du anfangen willst oder gerade mittendrin bist – komm auf die Matte, wir gehen den Weg gemeinsam.
