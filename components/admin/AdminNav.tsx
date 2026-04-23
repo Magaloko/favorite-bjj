@@ -143,10 +143,31 @@ function SidebarLink({ href, label, Icon, active, onClick }: NavItem & { active:
     <Link
       href={href}
       onClick={onClick}
-      className={cn(
-        'flex items-center gap-3 px-3 py-2.5 text-sm font-medium transition-colors',
-        active ? 'bg-primary/10 text-primary' : 'text-muted-foreground hover:bg-muted hover:text-foreground',
-      )}
+      style={active ? {
+        display: 'flex',
+        alignItems: 'center',
+        gap: 12,
+        padding: '10px 12px',
+        fontSize: 13,
+        fontWeight: 700,
+        textDecoration: 'none',
+        color: '#f5f5f0',
+        background: 'rgba(220,38,38,0.08)',
+        borderLeft: '3px solid #dc2626',
+        transition: 'all 0.15s',
+      } : {
+        display: 'flex',
+        alignItems: 'center',
+        gap: 12,
+        padding: '10px 12px',
+        fontSize: 13,
+        fontWeight: 500,
+        textDecoration: 'none',
+        color: '#9a9a96',
+        background: 'transparent',
+        borderLeft: '3px solid transparent',
+        transition: 'all 0.15s',
+      }}
     >
       <Icon size={16} />
       {label}
@@ -183,11 +204,28 @@ function SidebarContent({ role, roleBadge, userName, pathname, onLogout, current
 
   return (
     <>
-      <div className="border-b border-border p-6">
-        <p className={`text-xs font-bold uppercase tracking-widest ${role === 'developer' ? 'text-violet-500' : 'text-primary'}`}>
+      <div style={{ borderBottom: '1px solid rgba(245,245,240,0.08)', padding: '24px' }}>
+        {/* Avatar */}
+        <div style={{
+          width: 44,
+          height: 44,
+          background: '#1e3a5f',
+          display: 'flex',
+          alignItems: 'center',
+          justifyContent: 'center',
+          fontFamily: 'var(--f-display)',
+          fontWeight: 900,
+          fontSize: 18,
+          color: '#f5f5f0',
+          marginBottom: 12,
+          textTransform: 'uppercase',
+        }}>
+          {userName?.slice(0, 2) ?? 'AX'}
+        </div>
+        <p style={{ fontFamily: 'var(--f-mono)', fontSize: 10, fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.14em', color: role === 'developer' ? '#a855f7' : '#dc2626', marginBottom: 4 }}>
           {roleBadge}
         </p>
-        <p className="mt-1 truncate text-sm font-semibold text-foreground">{userName}</p>
+        <p style={{ fontFamily: 'var(--f-mono)', fontSize: 12, color: '#f5f5f0', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{userName}</p>
       </div>
 
       <nav className="flex-1 overflow-y-auto p-3">
@@ -421,7 +459,7 @@ export function AdminNav({ role, userName, currentLang }: Props) {
   return (
     <>
       {/* Desktop sidebar */}
-      <aside className="fixed left-0 top-0 hidden h-screen w-60 flex-col border-r border-border bg-card lg:flex">
+      <aside className="fixed left-0 top-0 hidden h-screen w-60 flex-col lg:flex" style={{ background: '#0a0a0a', borderRight: '1px solid rgba(245,245,240,0.08)' }}>
         <SidebarContent
           role={role}
           roleBadge={roleBadge}

@@ -1,30 +1,37 @@
 import type { Metadata } from 'next'
-import { Inter_Tight, JetBrains_Mono, Instrument_Serif } from 'next/font/google'
+import { Archivo_Narrow, Archivo, JetBrains_Mono, Newsreader } from 'next/font/google'
 import Script from 'next/script'
 import './globals.css'
 import gymConfig from '@/gym.config'
 import { themeToCssVars, isDarkTheme } from '@/lib/site-theme'
 import { getSiteTheme } from '@/lib/site-theme.server'
 
-const interTight = Inter_Tight({
+const archivoNarrow = Archivo_Narrow({
   subsets: ['latin'],
   weight: ['400', '500', '600', '700'],
-  variable: '--font-inter-tight',
+  variable: '--font-archivo-narrow',
+  display: 'swap',
+})
+
+const archivo = Archivo({
+  subsets: ['latin'],
+  weight: ['400', '500', '600', '700'],
+  variable: '--font-archivo',
   display: 'swap',
 })
 
 const jetbrainsMono = JetBrains_Mono({
   subsets: ['latin'],
-  weight: ['400', '500'],
+  weight: ['400', '500', '600', '700'],
   variable: '--font-jetbrains-mono',
   display: 'swap',
 })
 
-const instrumentSerif = Instrument_Serif({
+const newsreader = Newsreader({
   subsets: ['latin'],
   weight: ['400'],
   style: ['normal', 'italic'],
-  variable: '--font-instrument-serif',
+  variable: '--font-newsreader',
   display: 'swap',
 })
 
@@ -78,7 +85,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
         `}
       </Script>
       <body
-        className={`${interTight.variable} ${jetbrainsMono.variable} ${instrumentSerif.variable}`}
+        className={`${archivoNarrow.variable} ${archivo.variable} ${jetbrainsMono.variable} ${newsreader.variable}`}
         data-theme={dark ? 'dark' : 'light'}
         style={themeToCssVars(theme) as React.CSSProperties}
       >

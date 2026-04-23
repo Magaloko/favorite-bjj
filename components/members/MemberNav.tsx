@@ -4,7 +4,6 @@
 import Link from 'next/link'
 import { usePathname, useRouter } from 'next/navigation'
 import { LayoutDashboard, CalendarPlus, Award, BookOpen, Settings, LogOut, GraduationCap, Scale, Trophy, Timer } from 'lucide-react'
-import { cn } from '@/lib/utils/cn'
 import { translations, type Lang } from '@/lib/i18n'
 import { createClient } from '@/lib/supabase/client'
 import { LanguageSwitcher } from '@/components/LanguageSwitcher'
@@ -21,7 +20,7 @@ function navItems(lang: Lang): NavItem[] {
     { href: '/dashboard',          label: t.dashboard,              Icon: LayoutDashboard },
     { href: '/buchen',             label: 'Zum Training anmelden',  Icon: CalendarPlus },
     { href: '/mein-training',      label: 'Training',               Icon: GraduationCap },
-    { href: '/timer',             label: 'Timer',                  Icon: Timer },
+    { href: '/timer',              label: 'Timer',                  Icon: Timer },
     { href: '/dashboard/turniere', label: 'Turniere',               Icon: Trophy },
     { href: '/bjj-rules',          label: 'BJJ Regeln',             Icon: Scale },
     { href: '/leaderboard',        label: 'Leaderboard',            Icon: Trophy },
@@ -54,35 +53,106 @@ export function MemberNav({ userName, lang = 'de' }: Props) {
     <>
       {/* Desktop sidebar */}
       <aside
-        className="fixed left-0 top-0 hidden h-screen w-64 flex-col border-r border-border bg-card lg:flex"
+        style={{
+          position: 'fixed',
+          left: 0,
+          top: 0,
+          height: '100vh',
+          width: 240,
+          display: 'none',
+          flexDirection: 'column',
+          background: '#0a0a0a',
+          borderRight: '1px solid rgba(245,245,240,0.08)',
+        }}
+        className="lg:flex"
         aria-label="Mitglieder Navigation"
       >
-        <div className="border-b border-border p-6">
-          <p className="text-xs font-bold uppercase tracking-widest text-primary">AXIS Member</p>
-          <p className="mt-1 truncate text-sm font-semibold text-foreground">{userName}</p>
+        {/* Header with avatar */}
+        <div style={{ borderBottom: '1px solid rgba(245,245,240,0.08)', padding: '24px 20px' }}>
+          <div style={{
+            width: 44,
+            height: 44,
+            background: '#1e3a5f',
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            fontFamily: 'var(--f-display)',
+            fontWeight: 900,
+            fontSize: 18,
+            color: '#f5f5f0',
+            marginBottom: 12,
+            textTransform: 'uppercase',
+          }}>
+            {userName?.slice(0, 2) ?? 'MX'}
+          </div>
+          <p style={{ fontFamily: 'var(--f-mono)', fontSize: 10, fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.14em', color: '#dc2626', marginBottom: 4 }}>
+            AXIS Member
+          </p>
+          <p style={{ fontFamily: 'var(--f-mono)', fontSize: 12, color: '#f5f5f0', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+            {userName}
+          </p>
         </div>
 
-        <nav className="flex-1 space-y-1 p-4">
+        <nav style={{ flex: 1, overflowY: 'auto', padding: '12px 0' }}>
           {items.map(({ href, label, Icon }) => {
             const active = isActive(href)
             const isCta = href === '/buchen'
+
+            if (isCta) {
+              return (
+                <Link
+                  key={href}
+                  href={href}
+                  style={{
+                    display: 'flex',
+                    alignItems: 'center',
+                    gap: 12,
+                    padding: '12px 20px',
+                    margin: '8px 12px',
+                    fontSize: 12,
+                    fontWeight: 700,
+                    fontFamily: 'var(--f-mono)',
+                    textDecoration: 'none',
+                    textTransform: 'uppercase',
+                    letterSpacing: '0.12em',
+                    color: '#f5f5f0',
+                    background: '#dc2626',
+                    borderLeft: 'none',
+                  }}
+                >
+                  <Icon size={16} />
+                  {label}
+                </Link>
+              )
+            }
+
             return (
               <Link
                 key={href}
                 href={href}
-                className={cn(
-                  'flex items-center gap-3 px-3 py-2.5 text-sm font-medium transition-colors',
-                  isCta
-                    ? cn(
-                        'mt-1 mb-2 rounded-none font-black tracking-wide',
-                        active
-                          ? 'bg-primary text-primary-foreground'
-                          : 'bg-primary/90 text-primary-foreground hover:bg-primary',
-                      )
-                    : active
-                      ? 'bg-primary/10 text-primary'
-                      : 'text-muted-foreground hover:bg-muted hover:text-foreground',
-                )}
+                style={active ? {
+                  display: 'flex',
+                  alignItems: 'center',
+                  gap: 12,
+                  padding: '10px 20px',
+                  fontSize: 13,
+                  fontWeight: 700,
+                  textDecoration: 'none',
+                  color: '#f5f5f0',
+                  background: 'rgba(220,38,38,0.08)',
+                  borderLeft: '3px solid #dc2626',
+                } : {
+                  display: 'flex',
+                  alignItems: 'center',
+                  gap: 12,
+                  padding: '10px 20px',
+                  fontSize: 13,
+                  fontWeight: 500,
+                  textDecoration: 'none',
+                  color: '#9a9a96',
+                  background: 'transparent',
+                  borderLeft: '3px solid transparent',
+                }}
               >
                 <Icon size={16} />
                 {label}
@@ -91,11 +161,26 @@ export function MemberNav({ userName, lang = 'de' }: Props) {
           })}
         </nav>
 
-        <div className="border-t border-border p-4 space-y-2">
-          <LanguageSwitcher currentLang={lang} variant="full" />
+        <div style={{ borderTop: '1px solid rgba(245,245,240,0.08)', padding: '12px 0' }}>
+          <div style={{ padding: '0 12px' }}>
+            <LanguageSwitcher currentLang={lang} variant="full" />
+          </div>
           <button
             onClick={handleLogout}
-            className="flex w-full items-center gap-3 px-3 py-2.5 text-sm font-medium text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
+            style={{
+              display: 'flex',
+              alignItems: 'center',
+              gap: 12,
+              padding: '10px 20px',
+              fontSize: 13,
+              fontWeight: 500,
+              color: '#9a9a96',
+              background: 'transparent',
+              border: 'none',
+              cursor: 'pointer',
+              width: '100%',
+              textAlign: 'left',
+            }}
           >
             <LogOut size={16} />
             Abmelden
@@ -105,39 +190,67 @@ export function MemberNav({ userName, lang = 'de' }: Props) {
 
       {/* Mobile bottom tab bar */}
       <nav
-        className="fixed bottom-0 left-0 right-0 z-50 flex border-t border-border bg-card lg:hidden"
+        style={{
+          position: 'fixed',
+          bottom: 0,
+          left: 0,
+          right: 0,
+          zIndex: 50,
+          display: 'flex',
+          background: '#0a0a0a',
+          borderTop: '1px solid rgba(245,245,240,0.08)',
+        }}
+        className="lg:hidden"
         aria-label="Mobile Navigation"
       >
-        {/* Always show: Dashboard, Buchen (CTA), Training, Konto */}
-        {[items[0], items[1], items[2], items[8]].map(({ href, label, Icon }) => {
+        {[items[0], items[1], items[2], items[9]].map(({ href, label, Icon }) => {
           const active = isActive(href)
           const isCta = href === '/buchen'
           return (
             <Link
               key={href}
               href={href}
-              className={cn(
-                'flex flex-1 flex-col items-center gap-1 py-3 text-[10px] font-bold uppercase tracking-wide transition-colors',
-                isCta
-                  ? cn(
-                      'bg-primary text-primary-foreground',
-                      active && 'opacity-90',
-                    )
-                  : active
-                    ? 'text-primary'
-                    : 'text-muted-foreground',
-              )}
+              style={{
+                flex: 1,
+                display: 'flex',
+                flexDirection: 'column',
+                alignItems: 'center',
+                gap: 4,
+                padding: '12px 0',
+                textDecoration: 'none',
+                fontFamily: 'var(--f-mono)',
+                fontSize: 9,
+                fontWeight: 700,
+                textTransform: 'uppercase',
+                letterSpacing: '0.1em',
+                background: isCta ? '#dc2626' : 'transparent',
+                color: isCta ? '#f5f5f0' : active ? '#dc2626' : '#9a9a96',
+              }}
             >
               <Icon size={18} />
-              <span className="leading-none">
-                {isCta ? 'Anmelden' : label}
-              </span>
+              <span>{isCta ? 'Anmelden' : label}</span>
             </Link>
           )
         })}
         <button
           onClick={handleLogout}
-          className="flex flex-1 flex-col items-center gap-1 py-3 text-[10px] font-bold uppercase tracking-wide text-muted-foreground transition-colors hover:text-foreground"
+          style={{
+            flex: 1,
+            display: 'flex',
+            flexDirection: 'column',
+            alignItems: 'center',
+            gap: 4,
+            padding: '12px 0',
+            background: 'transparent',
+            border: 'none',
+            cursor: 'pointer',
+            fontFamily: 'var(--f-mono)',
+            fontSize: 9,
+            fontWeight: 700,
+            textTransform: 'uppercase',
+            letterSpacing: '0.1em',
+            color: '#9a9a96',
+          }}
         >
           <LogOut size={18} />
           Logout

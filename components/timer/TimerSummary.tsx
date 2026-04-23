@@ -1,7 +1,7 @@
 'use client'
 
 import { useState, useTransition } from 'react'
-import { CheckCircle, Star, RotateCcw } from 'lucide-react'
+import { Star, RotateCcw } from 'lucide-react'
 import { saveTimerFeedback } from '@/app/actions/timer'
 import type { TimerConfig } from './TimerConfig'
 
@@ -17,8 +17,8 @@ function fmtDuration(s: number) {
   const m = Math.floor(s / 60)
   const sec = s % 60
   if (m === 0) return `${sec}s`
-  if (sec === 0) return `${m} min`
-  return `${m}:${sec.toString().padStart(2, '0')} min`
+  if (sec === 0) return `${m}min`
+  return `${m}:${sec.toString().padStart(2, '0')}min`
 }
 
 export function TimerSummary({ config, completedRounds, durationS, sessionId, onReset }: Props) {
@@ -30,6 +30,8 @@ export function TimerSummary({ config, completedRounds, durationS, sessionId, on
 
   const completed = completedRounds >= config.rounds
   const workDoneS = completedRounds * config.roundDurationS
+  const restDoneS = Math.max(0, completedRounds - 1) * config.restDurationS
+  const completionPct = Math.round((completedRounds / config.rounds) * 100)
 
   function handleSubmitFeedback() {
     if (!sessionId || rating === 0) return
@@ -40,66 +42,115 @@ export function TimerSummary({ config, completedRounds, durationS, sessionId, on
   }
 
   return (
-    <div className="flex min-h-screen flex-col items-center justify-center bg-zinc-950 px-6 py-12">
-      <div className="w-full max-w-md space-y-8">
-        {/* Header */}
-        <div className="text-center">
-          <CheckCircle
-            size={56}
-            className={completed ? 'mx-auto text-primary' : 'mx-auto text-amber-500'}
-          />
-          <h1 className="mt-4 text-2xl font-black uppercase tracking-widest text-white">
-            {completed ? 'Session abgeschlossen!' : 'Session beendet'}
-          </h1>
-          {config.exerciseName && (
-            <p className="mt-1 text-sm font-semibold uppercase tracking-widest text-zinc-500">
-              {config.exerciseName}
-            </p>
-          )}
-        </div>
-
-        {/* Stats grid */}
-        <div className="grid grid-cols-3 gap-3">
-          <div className="border border-zinc-800 bg-zinc-900 p-4 text-center">
-            <p className="text-[10px] font-bold uppercase tracking-widest text-zinc-500">Runden</p>
-            <p className="mt-1 text-3xl font-black text-white">
-              {completedRounds}
-              <span className="text-base text-zinc-600">/{config.rounds}</span>
-            </p>
-          </div>
-          <div className="border border-zinc-800 bg-zinc-900 p-4 text-center">
-            <p className="text-[10px] font-bold uppercase tracking-widest text-zinc-500">Arbeitszeit</p>
-            <p className="mt-1 text-2xl font-black text-white">{fmtDuration(workDoneS)}</p>
-          </div>
-          <div className="border border-zinc-800 bg-zinc-900 p-4 text-center">
-            <p className="text-[10px] font-bold uppercase tracking-widest text-zinc-500">Gesamt</p>
-            <p className="mt-1 text-2xl font-black text-white">{fmtDuration(durationS)}</p>
+    <div
+      className="tatami-dark"
+      style={{ minHeight: '100vh', padding: '48px 32px' }}
+    >
+      <div style={{ maxWidth: 900, margin: '0 auto' }}>
+        {/* Header row */}
+        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: 48 }}>
+          <div>
+            <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 16 }}>
+              <span style={{ width: 18, height: 2, background: '#dc2626' }} />
+              <span style={{ fontFamily: 'var(--f-mono)', fontSize: 10, letterSpacing: '0.18em', textTransform: 'uppercase', color: '#9a9a96', fontWeight: 600 }}>
+                Session · {completed ? 'Abgeschlossen' : 'Vorzeitig beendet'}
+              </span>
+            </div>
+            <h1 style={{
+              fontFamily: 'var(--f-display)',
+              fontSize: 'clamp(40px, 6vw, 72px)',
+              fontWeight: 900,
+              color: '#f5f5f0',
+              textTransform: 'uppercase',
+              letterSpacing: '-0.02em',
+              lineHeight: 0.85,
+            }}>
+              {config.exerciseName || 'Session'}{' '}
+              <span style={{ color: '#dc2626' }}>
+                {completed ? 'abgeschlossen.' : 'beendet.'}
+              </span>
+            </h1>
           </div>
         </div>
 
-        {/* Round breakdown */}
-        <div>
-          <p className="mb-2 text-[10px] font-bold uppercase tracking-widest text-zinc-500">
-            Rundendetails
-          </p>
-          <div className="space-y-1">
+        {/* Stats strip */}
+        <div style={{
+          display: 'grid',
+          gridTemplateColumns: 'repeat(5, 1fr)',
+          gap: 1,
+          background: 'rgba(245,245,240,0.06)',
+          marginBottom: 40,
+        }}>
+          {[
+            { label: 'Gesamtzeit', value: fmtDuration(durationS) },
+            { label: 'Runden', value: `${completedRounds}/${config.rounds}` },
+            { label: 'Work Time', value: fmtDuration(workDoneS) },
+            { label: 'Rest Time', value: fmtDuration(restDoneS) },
+            { label: 'Completion', value: `${completionPct}%`, accent: true },
+          ].map(stat => (
+            <div key={stat.label} style={{ background: '#0a0a0a', padding: '20px 16px', textAlign: 'center' }}>
+              <div style={{ fontFamily: 'var(--f-mono)', fontSize: 9, textTransform: 'uppercase', letterSpacing: '0.12em', color: '#6b6b68', marginBottom: 6 }}>
+                {stat.label}
+              </div>
+              <div style={{
+                fontFamily: 'var(--f-mono)',
+                fontSize: 24,
+                fontWeight: 700,
+                color: (stat as Record<string, unknown>).accent ? '#dc2626' : '#f5f5f0',
+                letterSpacing: '-0.03em',
+              }}>
+                {stat.value}
+              </div>
+            </div>
+          ))}
+        </div>
+
+        {/* Round breakdown table */}
+        <div style={{ marginBottom: 40 }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 16 }}>
+            <span style={{ width: 18, height: 2, background: '#dc2626' }} />
+            <span style={{ fontFamily: 'var(--f-mono)', fontSize: 10, letterSpacing: '0.18em', textTransform: 'uppercase', color: '#9a9a96', fontWeight: 600 }}>
+              Rundendetails
+            </span>
+          </div>
+          <div style={{ border: '1px solid rgba(245,245,240,0.08)' }}>
+            {/* Header */}
+            <div style={{ display: 'grid', gridTemplateColumns: '40px 1fr 100px 100px 120px', padding: '10px 16px', borderBottom: '1px solid rgba(245,245,240,0.08)' }}>
+              {['#', 'Drill', 'Work', 'Rest', 'Intensität'].map(h => (
+                <div key={h} style={{ fontFamily: 'var(--f-mono)', fontSize: 8, textTransform: 'uppercase', letterSpacing: '0.12em', color: '#6b6b68' }}>{h}</div>
+              ))}
+            </div>
             {Array.from({ length: config.rounds }).map((_, i) => {
               const done = i < completedRounds
               return (
                 <div
                   key={i}
-                  className={`flex items-center justify-between border px-3 py-2 text-xs ${
-                    done
-                      ? 'border-primary/20 bg-primary/5 text-white'
-                      : 'border-zinc-800 text-zinc-600'
-                  }`}
+                  style={{
+                    display: 'grid',
+                    gridTemplateColumns: '40px 1fr 100px 100px 120px',
+                    padding: '12px 16px',
+                    borderBottom: '1px solid rgba(245,245,240,0.04)',
+                    background: done ? 'rgba(220,38,38,0.03)' : 'transparent',
+                    borderLeft: done ? '3px solid #dc2626' : '3px solid transparent',
+                    alignItems: 'center',
+                  }}
                 >
-                  <span className="font-bold">Runde {i + 1}</span>
-                  <span>
-                    {done
-                      ? `${fmtDuration(config.roundDurationS)} ✓`
-                      : '—'}
-                  </span>
+                  <div style={{ fontFamily: 'var(--f-mono)', fontSize: 11, color: '#6b6b68' }}>{i + 1}</div>
+                  <div style={{ fontFamily: 'var(--f-display)', fontSize: 14, fontWeight: 900, color: done ? '#f5f5f0' : '#6b6b68', textTransform: 'uppercase' }}>
+                    {config.exerciseName || 'Runde'}
+                  </div>
+                  <div style={{ fontFamily: 'var(--f-mono)', fontSize: 11, color: done ? '#f5f5f0' : '#6b6b68' }}>
+                    {done ? fmtDuration(config.roundDurationS) : '—'}
+                  </div>
+                  <div style={{ fontFamily: 'var(--f-mono)', fontSize: 11, color: done ? '#9a9a96' : '#6b6b68' }}>
+                    {done && config.restDurationS > 0 ? fmtDuration(config.restDurationS) : '—'}
+                  </div>
+                  {/* Intensity */}
+                  <div style={{ display: 'flex', gap: 3 }}>
+                    {[1, 2, 3, 4, 5].map(s => (
+                      <div key={s} style={{ width: 10, height: 10, background: done && s <= 3 ? '#dc2626' : 'rgba(245,245,240,0.1)' }} />
+                    ))}
+                  </div>
                 </div>
               )
             })}
@@ -108,26 +159,28 @@ export function TimerSummary({ config, completedRounds, durationS, sessionId, on
 
         {/* Feedback */}
         {sessionId && !submitted && (
-          <div className="border border-zinc-800 bg-zinc-900 p-4">
-            <p className="mb-3 text-[10px] font-bold uppercase tracking-widest text-zinc-400">
-              Feedback (optional)
-            </p>
-            <div className="mb-3 flex justify-center gap-2">
+          <div style={{ border: '1px solid rgba(245,245,240,0.08)', padding: '24px', marginBottom: 32 }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 16 }}>
+              <span style={{ width: 18, height: 2, background: '#dc2626' }} />
+              <span style={{ fontFamily: 'var(--f-mono)', fontSize: 10, letterSpacing: '0.18em', textTransform: 'uppercase', color: '#9a9a96', fontWeight: 600 }}>
+                Feedback
+              </span>
+            </div>
+            <div style={{ display: 'flex', gap: 8, marginBottom: 16 }}>
               {[1, 2, 3, 4, 5].map(n => (
                 <button
                   key={n}
                   onClick={() => setRating(n)}
                   onMouseEnter={() => setHovered(n)}
                   onMouseLeave={() => setHovered(0)}
-                  className="transition-transform hover:scale-110"
+                  style={{ background: 'transparent', border: 'none', cursor: 'pointer', padding: 4 }}
                 >
                   <Star
                     size={28}
-                    className={
-                      n <= (hovered || rating)
-                        ? 'fill-amber-400 text-amber-400'
-                        : 'text-zinc-700'
-                    }
+                    style={{
+                      color: n <= (hovered || rating) ? '#f59e0b' : 'rgba(245,245,240,0.2)',
+                      fill: n <= (hovered || rating) ? '#f59e0b' : 'transparent',
+                    }}
                   />
                 </button>
               ))}
@@ -137,12 +190,36 @@ export function TimerSummary({ config, completedRounds, durationS, sessionId, on
               onChange={e => setNote(e.target.value)}
               placeholder="Notizen zur Session… (optional)"
               rows={2}
-              className="w-full resize-none border border-zinc-700 bg-zinc-800 px-3 py-2 text-sm text-zinc-200 placeholder:text-zinc-600 focus:border-primary focus:outline-none"
+              style={{
+                width: '100%',
+                resize: 'none',
+                border: '1px solid rgba(245,245,240,0.15)',
+                background: 'rgba(245,245,240,0.04)',
+                color: '#f5f5f0',
+                padding: '10px 12px',
+                fontFamily: 'var(--f-mono)',
+                fontSize: 12,
+                outline: 'none',
+              }}
             />
             <button
               onClick={handleSubmitFeedback}
               disabled={rating === 0 || isPending}
-              className="mt-2 w-full border border-zinc-700 py-2 text-xs font-bold uppercase tracking-widest text-zinc-400 transition-colors hover:border-primary hover:text-primary disabled:opacity-30"
+              style={{
+                marginTop: 8,
+                width: '100%',
+                border: '1px solid rgba(245,245,240,0.2)',
+                background: 'transparent',
+                color: '#9a9a96',
+                padding: '10px 0',
+                fontFamily: 'var(--f-mono)',
+                fontSize: 10,
+                fontWeight: 700,
+                textTransform: 'uppercase',
+                letterSpacing: '0.14em',
+                cursor: rating === 0 ? 'not-allowed' : 'pointer',
+                opacity: rating === 0 || isPending ? 0.4 : 1,
+              }}
             >
               {isPending ? 'Speichern…' : 'Feedback speichern'}
             </button>
@@ -150,15 +227,31 @@ export function TimerSummary({ config, completedRounds, durationS, sessionId, on
         )}
 
         {submitted && (
-          <p className="text-center text-xs font-semibold uppercase tracking-widest text-primary">
+          <div style={{ textAlign: 'center', marginBottom: 32, fontFamily: 'var(--f-mono)', fontSize: 11, color: '#dc2626', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.12em' }}>
             Feedback gespeichert ✓
-          </p>
+          </div>
         )}
 
-        {/* Reset */}
+        {/* Reset button */}
         <button
           onClick={onReset}
-          className="flex w-full items-center justify-center gap-2 bg-primary px-6 py-4 text-sm font-black uppercase tracking-widest text-primary-foreground transition-opacity hover:opacity-90"
+          style={{
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            gap: 8,
+            width: '100%',
+            background: '#dc2626',
+            color: '#f5f5f0',
+            border: 'none',
+            padding: '18px 24px',
+            fontFamily: 'var(--f-mono)',
+            fontSize: 12,
+            fontWeight: 700,
+            textTransform: 'uppercase',
+            letterSpacing: '0.18em',
+            cursor: 'pointer',
+          }}
         >
           <RotateCcw size={16} />
           Neuer Timer

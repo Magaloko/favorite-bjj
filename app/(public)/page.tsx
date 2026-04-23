@@ -60,7 +60,7 @@ export default async function HomePage() {
   return (
     <>
       <TrialCTA lang={lang} />
-      <StatsBar lang={lang} />
+      <StatsBar />
       <CoachSection lang={lang} />
       <TournamentSection lang={lang} />
       <ProgramsGrid lang={lang} />
