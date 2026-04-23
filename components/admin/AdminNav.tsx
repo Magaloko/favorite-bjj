@@ -80,7 +80,7 @@ function getDeveloperItems(): NavItem[] {
   return [
     { key: 'admin-developer',       href: '/admin/developer',           label: 'Developer Panel',      Icon: Code2 },
     { key: 'admin-developer-theme', href: '/admin/developer/theme',     label: 'Website-Theme',        Icon: Palette },
-    { key: 'admin-mitg-dashboard',  href: '/membership-dashboard.html', label: 'Mitglieder-Dashboard', Icon: BarChart3 },
+    { key: 'admin-mitg-dashboard',  href: '/admin/developer/membership', label: 'Mitglieder-Dashboard', Icon: BarChart3 },
   ]
 }
 
