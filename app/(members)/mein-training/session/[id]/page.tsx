@@ -4,7 +4,7 @@ import { createClient } from '@/lib/supabase/server'
 import { MemberSessionView } from '@/components/members/MemberSessionView'
 import type { Metadata } from 'next'
 
-export const metadata: Metadata = { title: 'Session | AXIS' }
+export const metadata: Metadata = { title: 'Session | Favorite BJJ' }
 
 interface Props {
   params: Promise<{ id: string }>

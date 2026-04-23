@@ -45,7 +45,7 @@ export async function generateReport(
   const captions = parsed.data.photoCaptions.filter(Boolean)
 
   const system = [
-    'Du bist ein erfahrener Content-Autor für AXIS Jiu-Jitsu Wien,',
+    'Du bist ein erfahrener Content-Autor für Favorite Jiu-Jitsu Wien,',
     'einer Brazilian-Jiu-Jitsu-Schule. Du erstellst aus kurzen Trainer-Notizen',
     'hochwertige deutsche Trainingsberichte für Mitglieder und Social-Media.',
     '',

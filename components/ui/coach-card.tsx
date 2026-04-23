@@ -77,7 +77,7 @@ const CoachCard = ({ className }: CoachCardProps) => (
   <div className={cn("w-full", className)}>
     {/* Desktop: photo LEFT overlapping card RIGHT */}
     <div className="hidden md:flex items-center">
-      <CoachPhoto src="/images/coach-portrait.jpg" alt="Shamsudin Baisarov — Head Coach AXIS Jiu-Jitsu Vienna" />
+      <CoachPhoto src="/images/coach-portrait.jpg" alt="Shamsudin Baisarov — Head Coach Favorite Brazilian Jiu-Jitsu Academy" />
       <motion.div
         initial={{ opacity: 0, x: 16 }}
         animate={{ opacity: 1, x: 0 }}
@@ -88,7 +88,7 @@ const CoachCard = ({ className }: CoachCardProps) => (
           title="Head Coach · Black Belt"
           name="SHAMSUDIN BAISAROV"
           subtitle="Erster tschetschenischer BJJ-Schwarzgurt Österreichs"
-          description="Mit jahrelanger Erfahrung auf internationalem Niveau leitet Shamsudin das Training bei AXIS Jiu-Jitsu. Seine Philosophie: Technik, Disziplin und Respekt — auf und abseits der Matte."
+          description="Mit jahrelanger Erfahrung auf internationalem Niveau leitet Shamsudin das Training bei Favorite Jiu-Jitsu. Seine Philosophie: Technik, Disziplin und Respekt — auf und abseits der Matte."
         />
       </motion.div>
     </div>
@@ -103,7 +103,7 @@ const CoachCard = ({ className }: CoachCardProps) => (
       >
         <Image
           src="/images/coach-portrait.jpg"
-          alt="Shamsudin Baisarov — Head Coach AXIS Jiu-Jitsu Vienna"
+          alt="Shamsudin Baisarov — Head Coach Favorite Brazilian Jiu-Jitsu Academy"
           width={400}
           height={533}
           className="w-full h-full object-cover object-top"
@@ -121,7 +121,7 @@ const CoachCard = ({ className }: CoachCardProps) => (
           title="Head Coach · Black Belt"
           name="SHAMSUDIN BAISAROV"
           subtitle="Erster tschetschenischer BJJ-Schwarzgurt Österreichs"
-          description="Mit jahrelanger Erfahrung auf internationalem Niveau leitet Shamsudin das Training bei AXIS Jiu-Jitsu. Technik, Disziplin und Respekt — auf und abseits der Matte."
+          description="Mit jahrelanger Erfahrung auf internationalem Niveau leitet Shamsudin das Training bei Favorite Jiu-Jitsu. Technik, Disziplin und Respekt — auf und abseits der Matte."
         />
       </motion.div>
     </div>

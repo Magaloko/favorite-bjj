@@ -7,6 +7,7 @@ import Link from 'next/link'
 import { CheckInScanner } from '@/components/admin/CheckInScanner'
 import { CheckInList } from '@/components/admin/CheckInList'
 import { MemberCheckInSearch } from '@/components/admin/MemberCheckInSearch'
+import { SessionQRDisplay } from '@/components/admin/SessionQRDisplay'
 import { resolveLang } from '@/lib/i18n/resolve-lang'
 import { translations } from '@/lib/i18n'
 import type { Metadata } from 'next'
@@ -114,26 +115,27 @@ export default async function CheckInPage({ searchParams }: Props) {
       {selectedSession && (
         <>
           <div className="mb-4 text-sm font-semibold text-muted-foreground">
-            {selectedSession.class_types?.name} · {formatTime(selectedSession.starts_at)} – {formatTime(selectedSession.ends_at)} · {selectedSession.location ?? 'AXIS Gym'}
+            {selectedSession.class_types?.name} · {formatTime(selectedSession.starts_at)} – {formatTime(selectedSession.ends_at)} · {selectedSession.location ?? 'Favorite BJJ Gym'}
           </div>
 
           <div className="mb-6">
             <MemberCheckInSearch sessionId={selectedSession.id} lang={lang} />
           </div>
 
-          <div className="grid gap-6 lg:grid-cols-2">
-            {/* QR Scanner */}
+          <div className="grid gap-8 lg:grid-cols-[auto_1fr]">
+            {/* Session QR for members to self-scan */}
             <div>
-              <p className="mb-2 text-xs font-bold uppercase tracking-widest text-muted-foreground">
+              <p className="mb-3 text-xs font-bold uppercase tracking-widest text-muted-foreground">
+                QR-Code für Mitglieder
+              </p>
+              <SessionQRDisplay sessionId={selectedSession.id} />
+              <p className="mt-4 mb-2 text-xs font-bold uppercase tracking-widest text-muted-foreground">
                 {t.checkinExtra.qrScanLabel}
               </p>
-              <CheckInScanner
-                sessionId={selectedSession.id}
-                lang={lang}
-              />
+              <CheckInScanner sessionId={selectedSession.id} lang={lang} />
             </div>
 
-            {/* Manual list */}
+            {/* Attendance list with gear flags */}
             <div>
               <p className="mb-2 text-xs font-bold uppercase tracking-widest text-muted-foreground">
                 {t.checkinExtra.bookingList}

@@ -77,7 +77,7 @@ export function ParallaxComponent() {
             />
             {/* Title layer */}
             <div data-parallax-layer="3" className="parallax__layer-title">
-              <h2 className="parallax__title">AXIS<br />Jiu&#8209;Jitsu</h2>
+              <h2 className="parallax__title">Favorite<br />BJJ</h2>
             </div>
             {/* Foreground layer */}
             <img

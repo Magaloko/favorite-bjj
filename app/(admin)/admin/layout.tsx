@@ -5,6 +5,7 @@ import { createClient } from '@/lib/supabase/server'
 import { AdminNav } from '@/components/admin/AdminNav'
 import { resolveLang } from '@/lib/i18n/resolve-lang'
 import { isStaffLevel, toAdminRole } from '@/lib/auth/roles'
+import { getNavPreferences } from '@/app/actions/nav-preferences'
 
 export default async function AdminLayout({ children }: { children: React.ReactNode }) {
   const supabase = await createClient()
@@ -26,10 +27,11 @@ export default async function AdminLayout({ children }: { children: React.ReactN
   const displayName = profile?.full_name ?? user.email ?? 'Admin'
   const rawLang = (await cookies()).get('lang')?.value
   const lang = resolveLang(rawLang, profile?.language)
+  const navPrefs = await getNavPreferences('admin')
 
   return (
     <div className="min-h-screen bg-background">
-      <AdminNav role={adminRole} userName={displayName} currentLang={lang} />
+      <AdminNav role={adminRole} userName={displayName} currentLang={lang} navPrefs={navPrefs} />
       <div className="lg:ml-60">
         <main className="min-h-screen pb-20 pt-0 lg:pb-4">{children}</main>
       </div>

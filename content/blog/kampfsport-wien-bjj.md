@@ -29,7 +29,7 @@ BJJ ist Schach mit dem Körper. Jede Runde erzwingt Konzentration, Problemlösun
 
 BJJ-Gyms sind anders als Fitnessstudios. Die Leute kennen sich. Helfen sich. Du wirst nicht anonym trainieren — du wirst Teil einer Community.
 
-Bei AXIS JJ in Wien ist das kein Marketing-Versprechen. Das ist die Realität seit Tag eins.
+Bei Favorite BJJ in Wien ist das kein Marketing-Versprechen. Das ist die Realität seit Tag eins.
 
 ## 5. Für jeden Körper, jedes Alter
 
@@ -37,14 +37,14 @@ Es gibt keine typische BJJ-Athletenphysik. Groß, klein, schwer, leicht, jung, �
 
 ---
 
-## AXIS JJ — Kampfsport in Wien
+## Favorite BJJ — Kampfsport in Wien
 
-**Strindberggasse 1 / R01, 1110 Wien**
-250 m von U3 Zippererstraße
+**Johannagasse 29-35/15/R02, 1040 Wien**
+250 m von U1 Taubstummengasse
 
 Trainingszeiten: Mo–Fr, 16:00–21:00 Uhr
 Head Coach: Shamsudin Baisarov, Black Belt
 
-📞 +43 677 62185708 · office@axisjj.at
+📞 +43 677 62185708 · info@favorite-jiujitsu.at
 
-**[Kostenloses Probetraining buchen → axisjj.at/probetraining](https://axisjj.at/probetraining/)**
+**[Kostenloses Probetraining buchen → favorite-jiujitsu.at/trial](/trial)**

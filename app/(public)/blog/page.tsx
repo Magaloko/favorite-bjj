@@ -6,7 +6,7 @@ import { BlogCategoryFilter } from '@/components/public/BlogCategoryFilter'
 import { BlogPostCard } from '@/components/public/BlogPostCard'
 
 export const metadata: Metadata = {
-  title: 'BJJ Blog | AXIS JIU JITSU',
+  title: 'BJJ Blog | Favorite BJJ',
   description: 'Techniken, Regeln, Geschichte und mehr — alles, was du über Brazilian Jiu-Jitsu wissen musst.',
 }
 

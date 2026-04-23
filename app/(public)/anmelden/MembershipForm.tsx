@@ -254,7 +254,7 @@ export default function MembershipForm({ lang, contractUrl }: MembershipFormProp
             <input
               value={discountInput}
               onChange={e => { setDiscountInput(e.target.value.toUpperCase()); setDiscountLabel(null); setDiscountError('') }}
-              placeholder="AXIS-XXXXXX"
+              placeholder="FAV-XXXXXX"
               className="flex-1 border border-border bg-card px-4 py-3 text-sm font-mono text-foreground placeholder:text-muted-foreground outline-none focus:border-primary"
             />
             <button

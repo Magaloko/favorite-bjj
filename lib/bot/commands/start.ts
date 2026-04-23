@@ -20,7 +20,7 @@ export const startCommand: Command = {
       return
     }
 
-    const welcome = `\u{1F94B} Willkommen bei AXIS Jiu-Jitsu!\n\nIch bin der offizielle Bot. Hier kannst du dein Training verwalten und alles rund ums Gym erfahren.\n\nZum Start: verkn\u00FCpfe deinen Account mit deinem Gym-Profil:\n\u2022 /link mit Magic-Code von der Website (auf /konto)\n\u2022 oder /link und deine Telefonnummer teilen\n\nMit /help siehst du alle verf\u00FCgbaren Befehle.`
+    const welcome = `\u{1F94B} Willkommen bei Favorite BJJ!\n\nIch bin der offizielle Bot. Hier kannst du dein Training verwalten und alles rund ums Gym erfahren.\n\nZum Start: verkn\u00FCpfe deinen Account mit deinem Gym-Profil:\n\u2022 /link mit Magic-Code von der Website (auf /konto)\n\u2022 oder /link und deine Telefonnummer teilen\n\nMit /help siehst du alle verf\u00FCgbaren Befehle.`
     await sendMessage(ctx.chatId, welcome)
   },
 }

@@ -10,7 +10,7 @@ const RANK_ICONS = [
   { Icon: Award, className: 'text-amber-700' },
 ] as const
 
-export const metadata: Metadata = { title: 'Leaderboard | AXIS' }
+export const metadata: Metadata = { title: 'Leaderboard | Favorite BJJ' }
 
 export default async function LeaderboardPage() {
   const supabase = await createClient()

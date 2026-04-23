@@ -114,7 +114,7 @@ const EMPTY_TEXT: Omit<HeroSlide, 'id'> = {
   headline: ['DISCIPLINE.', 'TECHNIQUE.', 'PROGRESS.'],
   subtext: '',
   subtext2: '',
-  address: 'Strindberggasse 1 / R01 · 1110 Wien',
+  address: 'Johannagasse 29-35/15/R02, 1040 Wien',
   cta_primary_label: '1 WOCHE GRATIS →',
   cta_primary_href: '/trial',
   cta_secondary_label: 'STUNDENPLAN',
@@ -312,7 +312,7 @@ function SlideForm({
               value={form.badge_label ?? ''}
               onChange={e => set('badge_label', e.target.value)}
               className="w-full rounded border border-border bg-background px-3 py-2 text-sm"
-              placeholder="Brazilian Jiu-Jitsu by AXIS"
+              placeholder="Brazilian Jiu-Jitsu by Favorite BJJ"
             />
           </label>
           <label className="block">

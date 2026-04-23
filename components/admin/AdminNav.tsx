@@ -6,168 +6,113 @@ import {
   LayoutDashboard, CheckSquare, CalendarDays, Users, Award,
   ClipboardList, Settings, LogOut, Building2, ScrollText,
   BookOpen, MonitorPlay, FileText, GraduationCap, MoreHorizontal, X, Trophy,
-  UsersRound, FileUp, Megaphone, Code2, Palette, BarChart3, Timer,
+  UsersRound, FileUp, Megaphone, Code2, Palette, BarChart3, SlidersHorizontal,
 } from 'lucide-react'
 import { useState, useEffect } from 'react'
 import { cn } from '@/lib/utils/cn'
 import { createClient } from '@/lib/supabase/client'
 import { LanguageSwitcher } from '@/components/LanguageSwitcher'
 import { translations, type Lang } from '@/lib/i18n'
+import { applyPrefsToItems, type NavPrefs } from '@/lib/nav/types'
 import gymConfig from '@/gym.config'
 
 type Role = 'coach' | 'owner' | 'developer'
 
 interface NavItem {
+  key: string
   href: string
   label: string
   Icon: React.ElementType
 }
 
-// ── Nav item factories ───────────────────────────────────────────────────────
+// ── Nav item definitions ─────────────────────────────────────────────────────
 
 function getOpsItems(lang: Lang): NavItem[] {
   const n = translations[lang].admin.nav
   return [
-    { href: '/admin/dashboard', label: n.dashboard, Icon: LayoutDashboard },
-    { href: '/admin/checkin',   label: n.checkin,   Icon: CheckSquare },
-    { href: '/admin/klassen',   label: n.klassen,   Icon: CalendarDays },
-    { href: '/admin/turniere',  label: n.turniere,  Icon: Trophy },
-    { href: '/timer',           label: 'Timer',     Icon: Timer },
+    { key: 'admin-dashboard', href: '/admin/dashboard', label: n.dashboard, Icon: LayoutDashboard },
+    { key: 'admin-checkin',   href: '/admin/checkin',   label: n.checkin,   Icon: CheckSquare },
+    { key: 'admin-klassen',   href: '/admin/klassen',   label: n.klassen,   Icon: CalendarDays },
+    { key: 'admin-turniere',  href: '/admin/turniere',  label: n.turniere,  Icon: Trophy },
   ]
 }
 
 function getMitgliederItems(lang: Lang): NavItem[] {
   const n = translations[lang].admin.nav
   return [
-    { href: '/admin/mitglieder',    label: n.mitglieder,    Icon: Users },
-    { href: '/admin/gruppen',       label: 'Gruppen',       Icon: UsersRound },
-    { href: '/admin/guertel',       label: n.guertel,       Icon: Award },
-    { href: '/admin/leads',         label: n.leads,         Icon: ClipboardList },
-    { href: '/admin/vertrag-upload', label: 'Vertrag-Upload', Icon: FileUp },
+    { key: 'admin-mitglieder', href: '/admin/mitglieder',    label: n.mitglieder,      Icon: Users },
+    { key: 'admin-gruppen',    href: '/admin/gruppen',        label: 'Gruppen',          Icon: UsersRound },
+    { key: 'admin-guertel',    href: '/admin/guertel',        label: n.guertel,          Icon: Award },
+    { key: 'admin-leads',      href: '/admin/leads',          label: n.leads,            Icon: ClipboardList },
+    { key: 'admin-vertrag',    href: '/admin/vertrag-upload', label: 'Vertrag-Upload',   Icon: FileUp },
   ]
 }
 
 function getBusinessItems(lang: Lang): NavItem[] {
   const n = translations[lang].admin.nav
   return [
-    { href: '/admin/berichte',   label: n.berichte,    Icon: FileText },
-    { href: '/admin/broadcast',  label: 'Broadcast',   Icon: Megaphone },
+    { key: 'admin-berichte',  href: '/admin/berichte',  label: n.berichte,  Icon: FileText },
+    { key: 'admin-broadcast', href: '/admin/broadcast', label: 'Broadcast', Icon: Megaphone },
   ]
 }
 
 function getContentItems(lang: Lang): NavItem[] {
   const n = translations[lang].admin.nav
   return [
-    { href: '/admin/blog',       label: n.blog,       Icon: BookOpen },
-    { href: '/admin/curriculum', label: n.curriculum, Icon: GraduationCap },
-    { href: '/admin/hero',       label: n.hero,       Icon: MonitorPlay },
+    { key: 'admin-blog',       href: '/admin/blog',       label: n.blog,       Icon: BookOpen },
+    { key: 'admin-curriculum', href: '/admin/curriculum', label: n.curriculum, Icon: GraduationCap },
+    { key: 'admin-hero',       href: '/admin/hero',       label: n.hero,       Icon: MonitorPlay },
   ]
 }
 
-function getSystemItems(lang: Lang): NavItem[] {
+// Gym + Einstellungen + Audit merged into one section
+function getEinstellungenItems(lang: Lang): NavItem[] {
   const n = translations[lang].admin.nav
   return [
-    { href: '/admin/gym',           label: n.gym,           Icon: Building2 },
-    { href: '/admin/einstellungen', label: n.einstellungen, Icon: Settings },
-    { href: '/admin/audit',         label: n.audit,         Icon: ScrollText },
+    { key: 'admin-gym',           href: '/admin/gym',           label: n.gym,           Icon: Building2 },
+    { key: 'admin-einstellungen', href: '/admin/einstellungen', label: n.einstellungen, Icon: Settings },
+    { key: 'admin-audit',         href: '/admin/audit',         label: n.audit,         Icon: ScrollText },
   ]
 }
 
 function getDeveloperItems(): NavItem[] {
   return [
-    { href: '/admin/developer',         label: 'Developer Panel',       Icon: Code2 },
-    { href: '/admin/developer/theme',   label: 'Website-Theme',         Icon: Palette },
-    { href: '/membership-dashboard.html', label: 'Mitglieder-Dashboard', Icon: BarChart3 },
+    { key: 'admin-developer',       href: '/admin/developer',           label: 'Developer Panel',      Icon: Code2 },
+    { key: 'admin-developer-theme', href: '/admin/developer/theme',     label: 'Website-Theme',        Icon: Palette },
+    { key: 'admin-mitg-dashboard',  href: '/membership-dashboard.html', label: 'Mitglieder-Dashboard', Icon: BarChart3 },
   ]
 }
 
-function getCoachBottomTabs(lang: Lang): NavItem[] {
-  const n = translations[lang].admin.nav
-  return [
-    { href: '/admin/dashboard', label: n.dashboard, Icon: LayoutDashboard },
-    { href: '/admin/checkin',   label: n.checkin,   Icon: CheckSquare },
-    { href: '/admin/klassen',   label: n.klassen,   Icon: CalendarDays },
-    { href: '/admin/turniere',  label: n.turniere,  Icon: Trophy },
-  ]
-}
+// ── Helpers ──────────────────────────────────────────────────────────────────
 
-function getOwnerBottomTabs(lang: Lang): NavItem[] {
-  const n = translations[lang].admin.nav
-  return [
-    { href: '/admin/dashboard',  label: n.dashboard,  Icon: LayoutDashboard },
-    { href: '/admin/mitglieder', label: n.mitglieder, Icon: Users },
-    { href: '/admin/checkin',    label: n.checkin,    Icon: CheckSquare },
-    { href: '/admin/berichte',   label: n.berichte,   Icon: FileText },
-  ]
-}
-
-function getOwnerMoreItems(lang: Lang): NavItem[] {
-  const n = translations[lang].admin.nav
-  return [
-    { href: '/admin/turniere', label: n.turniere, Icon: Trophy },
-    ...getMitgliederItems(lang).filter(i => i.href !== '/admin/mitglieder'),
-    ...getBusinessItems(lang),
-    ...getContentItems(lang),
-    ...getSystemItems(lang),
-  ]
-}
-
-function getDeveloperMoreItems(lang: Lang, role: Role): NavItem[] {
-  // In public-only mode: only content + system + developer (no ops/mitglieder/business)
-  if (gymConfig.mode === 'public-only') {
-    return [
-      ...getContentItems(lang),
-      ...getSystemItems(lang),
-      ...getDeveloperItems(),
-    ]
-  }
-  // Full mode: everything available to role + developer section
-  return [
-    ...(role === 'owner' || role === 'developer' ? getOwnerMoreItems(lang) : []),
-    ...getDeveloperItems(),
-  ]
-}
-
-// ── Shared helpers ───────────────────────────────────────────────────────────
-
-function SectionLabel({ label }: { label: string }) {
+function SectionLabel({ label, first = false }: { label: string; first?: boolean }) {
   return (
-    <p className="mb-1 mt-4 px-3 text-[10px] font-bold uppercase tracking-widest text-muted-foreground first:mt-2">
+    <p className={cn(
+      'px-3 text-[10px] font-bold uppercase tracking-widest text-muted-foreground',
+      first ? 'mt-2 mb-1' : 'mt-5 mb-1',
+    )}>
       {label}
     </p>
   )
 }
 
-function SidebarLink({ href, label, Icon, active, onClick }: NavItem & { active: boolean; onClick?: () => void }) {
+function SidebarLink({
+  href, label, Icon, active, violet, onClick,
+}: Omit<NavItem, 'key'> & { active: boolean; violet?: boolean; onClick?: () => void }) {
   return (
     <Link
       href={href}
       onClick={onClick}
-      style={active ? {
-        display: 'flex',
-        alignItems: 'center',
-        gap: 12,
-        padding: '10px 12px',
-        fontSize: 13,
-        fontWeight: 700,
-        textDecoration: 'none',
-        color: '#f5f5f0',
-        background: 'rgba(220,38,38,0.08)',
-        borderLeft: '3px solid #dc2626',
-        transition: 'all 0.15s',
-      } : {
-        display: 'flex',
-        alignItems: 'center',
-        gap: 12,
-        padding: '10px 12px',
-        fontSize: 13,
-        fontWeight: 500,
-        textDecoration: 'none',
-        color: '#9a9a96',
-        background: 'transparent',
-        borderLeft: '3px solid transparent',
-        transition: 'all 0.15s',
-      }}
+      className={cn(
+        'flex items-center gap-3 px-3 py-2.5 text-sm font-medium transition-colors',
+        violet
+          ? active
+            ? 'bg-violet-500/10 text-violet-600'
+            : 'text-violet-500 hover:bg-violet-500/10 hover:text-violet-600'
+          : active
+            ? 'bg-primary/10 text-primary'
+            : 'text-muted-foreground hover:bg-muted hover:text-foreground',
+      )}
     >
       <Icon size={16} />
       {label}
@@ -175,7 +120,7 @@ function SidebarLink({ href, label, Icon, active, onClick }: NavItem & { active:
   )
 }
 
-// ── Desktop sidebar content ──────────────────────────────────────────────────
+// ── Desktop sidebar ───────────────────────────────────────────────────────────
 
 interface SidebarContentProps {
   role: Role
@@ -184,68 +129,54 @@ interface SidebarContentProps {
   pathname: string
   onLogout: () => void
   currentLang: Lang
+  navPrefs: NavPrefs
 }
 
-function SidebarContent({ role, roleBadge, userName, pathname, onLogout, currentLang }: SidebarContentProps) {
+function SidebarContent({
+  role, roleBadge, userName, pathname, onLogout, currentLang, navPrefs,
+}: SidebarContentProps) {
   const t = translations[currentLang].admin
   const s = t.sections
+  const isOwnerLevel = role === 'owner' || role === 'developer'
 
   function isActive(href: string) {
     return pathname === href || pathname.startsWith(href + '/')
   }
 
-  const opsItems = getOpsItems(currentLang)
-  const mitgliederItems = getMitgliederItems(currentLang)
-  const businessItems = getBusinessItems(currentLang)
-  const contentItems = getContentItems(currentLang)
-  const systemItems = getSystemItems(currentLang)
-  const devItems = getDeveloperItems()
-  const isOwnerLevel = role === 'owner' || role === 'developer'
+  const opsItems          = applyPrefsToItems(getOpsItems(currentLang), navPrefs)
+  const mitgliederItems   = applyPrefsToItems(getMitgliederItems(currentLang), navPrefs)
+  const businessItems     = applyPrefsToItems(getBusinessItems(currentLang), navPrefs)
+  const contentItems      = applyPrefsToItems(getContentItems(currentLang), navPrefs)
+  const einstellungenItems = applyPrefsToItems(getEinstellungenItems(currentLang), navPrefs)
+  const devItems          = getDeveloperItems()
 
   return (
     <>
-      <div style={{ borderBottom: '1px solid rgba(245,245,240,0.08)', padding: '24px' }}>
-        {/* Avatar */}
-        <div style={{
-          width: 44,
-          height: 44,
-          background: '#1e3a5f',
-          display: 'flex',
-          alignItems: 'center',
-          justifyContent: 'center',
-          fontFamily: 'var(--f-display)',
-          fontWeight: 900,
-          fontSize: 18,
-          color: '#f5f5f0',
-          marginBottom: 12,
-          textTransform: 'uppercase',
-        }}>
-          {userName?.slice(0, 2) ?? 'AX'}
-        </div>
-        <p style={{ fontFamily: 'var(--f-mono)', fontSize: 10, fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.14em', color: role === 'developer' ? '#a855f7' : '#dc2626', marginBottom: 4 }}>
+      <div className="border-b border-border p-6">
+        <p className={`text-xs font-bold uppercase tracking-widest ${role === 'developer' ? 'text-violet-500' : 'text-primary'}`}>
           {roleBadge}
         </p>
-        <p style={{ fontFamily: 'var(--f-mono)', fontSize: 12, color: '#f5f5f0', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{userName}</p>
+        <p className="mt-1 truncate text-sm font-semibold text-foreground">{userName}</p>
       </div>
 
       <nav className="flex-1 overflow-y-auto p-3">
         {gymConfig.mode === 'full' && (
           <>
-            {isOwnerLevel && <SectionLabel label={s.ops} />}
-            {opsItems.map(item => (
-              <SidebarLink key={item.href} {...item} active={isActive(item.href)} />
+            {isOwnerLevel && <SectionLabel label={s.ops} first />}
+            {opsItems.map(({ key, ...item }) => (
+              <SidebarLink key={key} {...item} active={isActive(item.href)} />
             ))}
 
             {isOwnerLevel && (
               <>
                 <SectionLabel label={s.mitglieder} />
-                {mitgliederItems.map(item => (
-                  <SidebarLink key={item.href} {...item} active={isActive(item.href)} />
+                {mitgliederItems.map(({ key, ...item }) => (
+                  <SidebarLink key={key} {...item} active={isActive(item.href)} />
                 ))}
 
                 <SectionLabel label={s.business} />
-                {businessItems.map(item => (
-                  <SidebarLink key={item.href} {...item} active={isActive(item.href)} />
+                {businessItems.map(({ key, ...item }) => (
+                  <SidebarLink key={key} {...item} active={isActive(item.href)} />
                 ))}
               </>
             )}
@@ -254,34 +185,36 @@ function SidebarContent({ role, roleBadge, userName, pathname, onLogout, current
 
         {isOwnerLevel && (
           <>
-            <SectionLabel label={s.content} />
-            {contentItems.map(item => (
-              <SidebarLink key={item.href} {...item} active={isActive(item.href)} />
+            <SectionLabel label={s.content} first={gymConfig.mode !== 'full'} />
+            {contentItems.map(({ key, ...item }) => (
+              <SidebarLink key={key} {...item} active={isActive(item.href)} />
             ))}
 
-            <SectionLabel label={s.system} />
-            {systemItems.map(item => (
-              <SidebarLink key={item.href} {...item} active={isActive(item.href)} />
+            {/* Merged Einstellungen section: Gym + Einstellungen + Audit */}
+            <SectionLabel label="Einstellungen" />
+            {einstellungenItems.map(({ key, ...item }) => (
+              <SidebarLink key={key} {...item} active={isActive(item.href)} />
             ))}
+            <Link
+              href="/admin/einstellungen/menu"
+              className={cn(
+                'flex items-center gap-3 px-3 py-2.5 text-sm font-medium transition-colors',
+                isActive('/admin/einstellungen/menu')
+                  ? 'bg-primary/10 text-primary'
+                  : 'text-muted-foreground hover:bg-muted hover:text-foreground',
+              )}
+            >
+              <SlidersHorizontal size={16} />
+              Menu anpassen
+            </Link>
           </>
         )}
 
         {role === 'developer' && (
           <>
             <SectionLabel label="Developer" />
-            {devItems.map(item => (
-              <Link
-                key={item.href}
-                href={item.href}
-                className={`flex items-center gap-3 px-3 py-2.5 text-sm font-medium transition-colors ${
-                  isActive(item.href)
-                    ? 'bg-violet-500/10 text-violet-600'
-                    : 'text-violet-500 hover:bg-violet-500/10 hover:text-violet-600'
-                }`}
-              >
-                <item.Icon size={16} />
-                {item.label}
-              </Link>
+            {devItems.map(({ key, ...item }) => (
+              <SidebarLink key={key} {...item} active={isActive(item.href)} violet />
             ))}
           </>
         )}
@@ -301,7 +234,7 @@ function SidebarContent({ role, roleBadge, userName, pathname, onLogout, current
   )
 }
 
-// ── Mobile bottom bar ────────────────────────────────────────────────────────
+// ── Mobile bottom bar ─────────────────────────────────────────────────────────
 
 interface BottomBarProps {
   role: Role
@@ -310,12 +243,26 @@ interface BottomBarProps {
   currentLang: Lang
 }
 
+function getCoachBottomTabs(lang: Lang): NavItem[] {
+  return getOpsItems(lang)
+}
+
+function getOwnerBottomTabs(lang: Lang): NavItem[] {
+  const n = translations[lang].admin.nav
+  return [
+    { key: 'admin-dashboard',  href: '/admin/dashboard',  label: n.dashboard,  Icon: LayoutDashboard },
+    { key: 'admin-mitglieder', href: '/admin/mitglieder', label: n.mitglieder, Icon: Users },
+    { key: 'admin-checkin',    href: '/admin/checkin',    label: n.checkin,    Icon: CheckSquare },
+    { key: 'admin-berichte',   href: '/admin/berichte',   label: n.berichte,   Icon: FileText },
+  ]
+}
+
 function getPublicOnlyBottomTabs(lang: Lang): NavItem[] {
   const n = translations[lang].admin.nav
   return [
-    { href: '/admin/gym',           label: n.gym,           Icon: Building2 },
-    { href: '/admin/einstellungen', label: n.einstellungen, Icon: Settings },
-    { href: '/admin/hero',          label: n.hero,          Icon: MonitorPlay },
+    { key: 'admin-gym',           href: '/admin/gym',           label: n.gym,           Icon: Building2 },
+    { key: 'admin-einstellungen', href: '/admin/einstellungen', label: n.einstellungen, Icon: Settings },
+    { key: 'admin-hero',          href: '/admin/hero',          label: n.hero,          Icon: MonitorPlay },
   ]
 }
 
@@ -323,7 +270,6 @@ function BottomBar({ role, pathname, onMoreClick, currentLang }: BottomBarProps)
   const tabs = gymConfig.mode === 'public-only'
     ? getPublicOnlyBottomTabs(currentLang)
     : role === 'coach' ? getCoachBottomTabs(currentLang) : getOwnerBottomTabs(currentLang)
-  // Mehr button: always available for owner/developer (full + public-only mode)
   const showMore = role === 'owner' || role === 'developer'
   const more = translations[currentLang].admin.common.more
 
@@ -333,9 +279,9 @@ function BottomBar({ role, pathname, onMoreClick, currentLang }: BottomBarProps)
 
   return (
     <nav className="fixed bottom-0 left-0 right-0 z-40 flex h-16 items-stretch border-t border-border bg-card lg:hidden">
-      {tabs.map(({ href, label, Icon }) => (
+      {tabs.map(({ key, href, label, Icon }) => (
         <Link
-          key={href}
+          key={key}
           href={href}
           className={cn(
             'flex flex-1 flex-col items-center justify-center gap-0.5 text-[10px] font-medium transition-colors',
@@ -359,7 +305,7 @@ function BottomBar({ role, pathname, onMoreClick, currentLang }: BottomBarProps)
   )
 }
 
-// ── Owner "Mehr" bottom sheet ────────────────────────────────────────────────
+// ── Owner "Mehr" bottom sheet ─────────────────────────────────────────────────
 
 interface MoreSheetProps {
   role: Role
@@ -371,14 +317,19 @@ interface MoreSheetProps {
 
 function MoreSheet({ role, pathname, onClose, onLogout, currentLang }: MoreSheetProps) {
   const t = translations[currentLang].admin
-  const moreItems = role === 'developer'
-    ? getDeveloperMoreItems(currentLang, role)
-    : getOwnerMoreItems(currentLang)
+
+  const moreItems: NavItem[] = gymConfig.mode === 'public-only'
+    ? [...getContentItems(currentLang), ...getEinstellungenItems(currentLang), ...(role === 'developer' ? getDeveloperItems() : [])]
+    : [
+        ...getMitgliederItems(currentLang).filter(i => i.key !== 'admin-mitglieder'),
+        ...getBusinessItems(currentLang),
+        ...getContentItems(currentLang),
+        ...getEinstellungenItems(currentLang),
+        ...(role === 'developer' ? getDeveloperItems() : []),
+      ]
 
   useEffect(() => {
-    function onKey(e: KeyboardEvent) {
-      if (e.key === 'Escape') onClose()
-    }
+    function onKey(e: KeyboardEvent) { if (e.key === 'Escape') onClose() }
     document.addEventListener('keydown', onKey)
     return () => document.removeEventListener('keydown', onKey)
   }, [onClose])
@@ -393,23 +344,21 @@ function MoreSheet({ role, pathname, onClose, onLogout, currentLang }: MoreSheet
       <div className="absolute bottom-0 left-0 right-0 rounded-t-2xl border-t border-border bg-card pb-6">
         <div className="flex items-center justify-between border-b border-border px-4 py-3">
           <span className="text-sm font-bold text-foreground">{t.common.more}</span>
-          <button onClick={onClose} className="p-1 text-muted-foreground">
-            <X size={20} />
-          </button>
+          <button onClick={onClose} className="p-1 text-muted-foreground"><X size={20} /></button>
         </div>
         <nav className="grid grid-cols-2 gap-1 p-3">
-          {moreItems.map(({ href, label, Icon }) => {
-            const isDevItem = href.startsWith('/admin/developer')
+          {moreItems.map(({ key, href, label, Icon }) => {
+            const isDev = href.startsWith('/admin/developer')
             return (
               <Link
-                key={href}
+                key={key}
                 href={href}
                 onClick={onClose}
                 className={cn(
                   'flex items-center gap-2 rounded-lg px-3 py-2.5 text-sm font-medium transition-colors',
                   isActive(href)
-                    ? isDevItem ? 'bg-violet-500/10 text-violet-600' : 'bg-primary/10 text-primary'
-                    : isDevItem ? 'text-violet-500 hover:bg-violet-500/10 hover:text-violet-600' : 'text-muted-foreground hover:bg-muted hover:text-foreground',
+                    ? isDev ? 'bg-violet-500/10 text-violet-600' : 'bg-primary/10 text-primary'
+                    : isDev ? 'text-violet-500 hover:bg-violet-500/10 hover:text-violet-600' : 'text-muted-foreground hover:bg-muted hover:text-foreground',
                 )}
               >
                 <Icon size={16} />
@@ -433,22 +382,23 @@ function MoreSheet({ role, pathname, onClose, onLogout, currentLang }: MoreSheet
   )
 }
 
-// ── Root export ──────────────────────────────────────────────────────────────
+// ── Root export ───────────────────────────────────────────────────────────────
 
 interface Props {
   role: Role
   userName: string
   currentLang: Lang
+  navPrefs?: NavPrefs
 }
 
-export function AdminNav({ role, userName, currentLang }: Props) {
+export function AdminNav({ role, userName, currentLang, navPrefs = [] }: Props) {
   const pathname = usePathname()
   const router = useRouter()
   const [moreOpen, setMoreOpen] = useState(false)
 
   const roleBadge =
-    role === 'developer' ? 'AXIS Developer' :
-    role === 'owner'     ? 'AXIS Owner'     : 'AXIS Coach'
+    role === 'developer' ? 'Favorite Developer' :
+    role === 'owner'     ? 'Favorite Owner'     : 'Favorite Coach'
 
   async function handleLogout() {
     const supabase = createClient()
@@ -458,8 +408,7 @@ export function AdminNav({ role, userName, currentLang }: Props) {
 
   return (
     <>
-      {/* Desktop sidebar */}
-      <aside className="fixed left-0 top-0 hidden h-screen w-60 flex-col lg:flex" style={{ background: '#0a0a0a', borderRight: '1px solid rgba(245,245,240,0.08)' }}>
+      <aside className="fixed left-0 top-0 hidden h-screen w-60 flex-col border-r border-border bg-card lg:flex">
         <SidebarContent
           role={role}
           roleBadge={roleBadge}
@@ -467,10 +416,10 @@ export function AdminNav({ role, userName, currentLang }: Props) {
           pathname={pathname}
           onLogout={handleLogout}
           currentLang={currentLang}
+          navPrefs={navPrefs}
         />
       </aside>
 
-      {/* Mobile bottom bar */}
       <BottomBar
         role={role}
         pathname={pathname}
@@ -478,7 +427,6 @@ export function AdminNav({ role, userName, currentLang }: Props) {
         currentLang={currentLang}
       />
 
-      {/* Owner/Developer "Mehr" sheet */}
       {moreOpen && (
         <MoreSheet
           role={role}

@@ -6,6 +6,7 @@ import Image from 'next/image'
 import Link from 'next/link'
 import { createClient } from '@/lib/supabase/client'
 import { logPasswordLogin } from '@/app/actions/auth-events'
+import { Dumbbell, BadgeCheck } from 'lucide-react'
 
 type Mode = 'magic' | 'password'
 
@@ -52,294 +53,138 @@ export default function LoginPage() {
 
   if (status === 'success' && mode === 'magic') {
     return (
-      <div style={{ display: 'flex', minHeight: '100vh', alignItems: 'center', justifyContent: 'center', background: '#0a0a0a' }}>
-        <div style={{ textAlign: 'center', padding: '40px' }}>
-          <h2 style={{ fontFamily: 'var(--f-display)', fontSize: 32, fontWeight: 900, color: '#f5f5f0', textTransform: 'uppercase', marginBottom: 16 }}>
-            Check deine E-Mail
-          </h2>
-          <p style={{ fontFamily: 'var(--f-mono)', fontSize: 13, color: '#9a9a96', letterSpacing: '0.05em' }}>
-            Magic Link gesendet an{' '}
-            <strong style={{ color: '#dc2626' }}>{email}</strong>
+      <div className="flex min-h-screen items-center justify-center bg-background px-4">
+        <div className="text-center">
+          <h2 className="mb-3 text-2xl font-black text-foreground">Check deine E-Mail</h2>
+          <p className="text-muted-foreground">
+            Wir haben einen Magic Link an <strong className="text-foreground">{email}</strong> gesendet.
           </p>
         </div>
       </div>
     )
   }
 
-  const inputStyle: React.CSSProperties = {
-    width: '100%',
-    border: '2px solid #0a0a0a',
-    background: '#e8e4d9',
-    padding: '12px 14px',
-    fontFamily: 'var(--f-mono)',
-    fontSize: 13,
-    color: '#0a0a0a',
-    outline: 'none',
-    display: 'block',
-    letterSpacing: '0.02em',
-  }
-
-  const labelStyle: React.CSSProperties = {
-    display: 'block',
-    fontFamily: 'var(--f-mono)',
-    fontSize: 10,
-    fontWeight: 700,
-    textTransform: 'uppercase',
-    letterSpacing: '0.14em',
-    color: '#6b6b68',
-    marginBottom: 6,
-  }
-
   return (
-    <div style={{ display: 'flex', minHeight: '100vh' }}>
-      {/* Left half — dark */}
-      <div
-        className="tatami-dark"
-        style={{
-          flex: 1,
-          display: 'flex',
-          flexDirection: 'column',
-          alignItems: 'center',
-          justifyContent: 'center',
-          padding: '48px 40px',
-        }}
-      >
-        <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 24 }}>
-          <Image
-            src="/images/logo.jpg"
-            alt="FAVORITE BJJ"
-            width={72}
-            height={72}
-            style={{ objectFit: 'contain' }}
-          />
-          <div style={{ textAlign: 'center' }}>
-            <div
-              style={{
-                fontFamily: 'var(--f-display)',
-                fontSize: 'clamp(28px, 4vw, 48px)',
-                fontWeight: 900,
-                color: '#f5f5f0',
-                textTransform: 'uppercase',
-                letterSpacing: '-0.02em',
-                lineHeight: 0.9,
-                marginBottom: 12,
-              }}
-            >
-              FAVORITE
-            </div>
-            <div
-              style={{
-                fontFamily: 'var(--f-mono)',
-                fontSize: 11,
-                letterSpacing: '0.18em',
-                color: '#dc2626',
-                textTransform: 'uppercase',
-                marginBottom: 20,
-              }}
-            >
-              Brazilian Jiu-Jitsu · Wien
-            </div>
-            <div style={{ width: '100%', height: 1, background: '#dc2626', opacity: 0.6 }} />
-          </div>
+    <div className="flex min-h-screen items-center justify-center bg-background px-4 py-12">
+      <div className="w-full max-w-sm">
+        {/* Logo */}
+        <div className="mb-8 flex justify-center">
+          <Image src="/images/logo.jpg" alt="Favorite BJJ" width={56} height={56} className="object-contain" />
         </div>
-      </div>
 
-      {/* Right half — light */}
-      <div
-        style={{
-          flex: 1,
-          background: '#e8e4d9',
-          display: 'flex',
-          alignItems: 'center',
-          justifyContent: 'center',
-          padding: '48px 40px',
-        }}
-      >
-        <div style={{ width: '100%', maxWidth: 380 }}>
-          {/* Heading */}
-          <h1
-            style={{
-              fontFamily: 'var(--f-display)',
-              fontSize: 'clamp(32px, 4vw, 52px)',
-              fontWeight: 900,
-              color: '#0a0a0a',
-              textTransform: 'uppercase',
-              letterSpacing: '-0.02em',
-              lineHeight: 0.9,
-              marginBottom: 32,
-            }}
+        {/* Heading */}
+        <div className="mb-2 inline-block border border-primary px-3 py-0.5 text-[10px] font-bold uppercase tracking-widest text-primary">
+          Einloggen
+        </div>
+        <h1 className="mb-1 text-2xl font-black text-foreground">Willkommen zurück</h1>
+        <p className="mb-8 text-sm text-muted-foreground">Melde dich in deinem Favorite BJJ Mitglieder-Account an.</p>
+
+        {/* Mode toggle */}
+        <div className="mb-6 flex border border-border">
+          <button
+            type="button"
+            onClick={() => { setMode('magic'); setStatus('idle'); setErrorMsg('') }}
+            className={`flex-1 py-2 text-xs font-bold uppercase tracking-wider transition-colors ${
+              mode === 'magic' ? 'bg-primary text-primary-foreground' : 'text-muted-foreground hover:text-foreground'
+            }`}
           >
-            Anmelden.
-          </h1>
+            Magic Link
+          </button>
+          <button
+            type="button"
+            onClick={() => { setMode('password'); setStatus('idle'); setErrorMsg('') }}
+            className={`flex-1 py-2 text-xs font-bold uppercase tracking-wider transition-colors ${
+              mode === 'password' ? 'bg-primary text-primary-foreground' : 'text-muted-foreground hover:text-foreground'
+            }`}
+          >
+            Passwort
+          </button>
+        </div>
 
-          {/* Mode toggle */}
-          <div style={{ display: 'flex', border: '2px solid #0a0a0a', marginBottom: 28 }}>
-            <button
-              type="button"
-              onClick={() => { setMode('magic'); setStatus('idle'); setErrorMsg('') }}
-              style={{
-                flex: 1,
-                padding: '10px 0',
-                fontFamily: 'var(--f-mono)',
-                fontSize: 10,
-                fontWeight: 700,
-                textTransform: 'uppercase',
-                letterSpacing: '0.14em',
-                cursor: 'pointer',
-                border: 'none',
-                background: mode === 'magic' ? '#0a0a0a' : 'transparent',
-                color: mode === 'magic' ? '#f5f5f0' : '#6b6b68',
-                transition: 'all 0.15s',
-              }}
-            >
-              Magic Link
-            </button>
-            <button
-              type="button"
-              onClick={() => { setMode('password'); setStatus('idle'); setErrorMsg('') }}
-              style={{
-                flex: 1,
-                padding: '10px 0',
-                fontFamily: 'var(--f-mono)',
-                fontSize: 10,
-                fontWeight: 700,
-                textTransform: 'uppercase',
-                letterSpacing: '0.14em',
-                cursor: 'pointer',
-                border: 'none',
-                borderLeft: '2px solid #0a0a0a',
-                background: mode === 'password' ? '#0a0a0a' : 'transparent',
-                color: mode === 'password' ? '#f5f5f0' : '#6b6b68',
-                transition: 'all 0.15s',
-              }}
-            >
-              Passwort
-            </button>
+        <form onSubmit={mode === 'magic' ? handleMagicLink : handlePassword} className="space-y-4">
+          <div>
+            <label htmlFor="email" className="mb-1 block text-xs font-bold uppercase tracking-wider text-muted-foreground">
+              E-Mail
+            </label>
+            <input
+              id="email"
+              type="email"
+              value={email}
+              onChange={e => setEmail(e.target.value)}
+              required
+              placeholder="deine@email.at"
+              className="w-full border border-border bg-card px-4 py-3 text-sm text-foreground placeholder:text-muted-foreground outline-none focus:border-primary"
+            />
           </div>
 
-          <form onSubmit={mode === 'magic' ? handleMagicLink : handlePassword} style={{ display: 'flex', flexDirection: 'column', gap: 20 }}>
+          {mode === 'password' && (
             <div>
-              <label htmlFor="email" style={labelStyle}>E-Mail</label>
+              <div className="mb-1 flex items-center justify-between">
+                <label htmlFor="password" className="block text-xs font-bold uppercase tracking-wider text-muted-foreground">
+                  Passwort
+                </label>
+                <Link
+                  href="/reset-password"
+                  className="text-xs font-bold uppercase tracking-wider text-muted-foreground underline hover:text-foreground"
+                >
+                  Vergessen?
+                </Link>
+              </div>
               <input
-                id="email"
-                type="email"
-                value={email}
-                onChange={e => setEmail(e.target.value)}
+                id="password"
+                type="password"
+                value={password}
+                onChange={e => setPassword(e.target.value)}
                 required
-                placeholder="deine@email.at"
-                style={inputStyle}
-                onFocus={e => { e.currentTarget.style.borderColor = '#dc2626' }}
-                onBlur={e => { e.currentTarget.style.borderColor = '#0a0a0a' }}
+                placeholder="••••••••"
+                className="w-full border border-border bg-card px-4 py-3 text-sm text-foreground placeholder:text-muted-foreground outline-none focus:border-primary"
               />
             </div>
+          )}
 
-            {mode === 'password' && (
-              <div>
-                <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: 6 }}>
-                  <label htmlFor="password" style={{ ...labelStyle, marginBottom: 0 }}>Passwort</label>
-                  <Link
-                    href="/reset-password"
-                    style={{ fontFamily: 'var(--f-mono)', fontSize: 10, color: '#6b6b68', textDecoration: 'underline' }}
-                  >
-                    Vergessen?
-                  </Link>
-                </div>
-                <input
-                  id="password"
-                  type="password"
-                  value={password}
-                  onChange={e => setPassword(e.target.value)}
-                  required
-                  placeholder="••••••••"
-                  style={inputStyle}
-                  onFocus={e => { e.currentTarget.style.borderColor = '#dc2626' }}
-                  onBlur={e => { e.currentTarget.style.borderColor = '#0a0a0a' }}
-                />
-              </div>
-            )}
+          {errorMsg && <p className="text-sm text-destructive">{errorMsg}</p>}
 
-            {errorMsg && (
-              <p style={{ fontFamily: 'var(--f-mono)', fontSize: 12, color: '#dc2626' }}>{errorMsg}</p>
-            )}
+          <button
+            type="submit"
+            disabled={status === 'loading'}
+            className="w-full bg-primary py-4 text-sm font-black uppercase tracking-widest text-primary-foreground transition-colors hover:bg-primary/90 disabled:opacity-50"
+          >
+            {status === 'loading' ? 'Wird geladen ...' : mode === 'magic' ? 'Link senden →' : 'Einloggen →'}
+          </button>
+        </form>
 
-            <button
-              type="submit"
-              disabled={status === 'loading'}
-              style={{
-                width: '100%',
-                background: '#dc2626',
-                color: '#f5f5f0',
-                border: 'none',
-                padding: '16px 24px',
-                fontFamily: 'var(--f-mono)',
-                fontSize: 12,
-                fontWeight: 700,
-                textTransform: 'uppercase',
-                letterSpacing: '0.16em',
-                cursor: status === 'loading' ? 'not-allowed' : 'pointer',
-                opacity: status === 'loading' ? 0.7 : 1,
-              }}
-            >
-              {status === 'loading' ? 'Wird geladen ...' : mode === 'magic' ? 'Link senden →' : 'Einloggen →'}
-            </button>
-          </form>
+        {/* Divider */}
+        <div className="my-8 flex items-center gap-3">
+          <div className="flex-1 border-t border-border" />
+          <span className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground">Noch kein Mitglied?</span>
+          <div className="flex-1 border-t border-border" />
+        </div>
 
-          {/* Divider */}
-          <div style={{ display: 'flex', alignItems: 'center', gap: 12, margin: '28px 0' }}>
-            <div style={{ flex: 1, height: 1, background: 'rgba(10,10,10,0.2)' }} />
-            <span style={{ fontFamily: 'var(--f-mono)', fontSize: 9, fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.14em', color: '#9a9a96' }}>
-              Noch kein Mitglied?
+        {/* Registration options */}
+        <div className="grid grid-cols-2 gap-3">
+          <Link
+            href="/trial"
+            className="group flex flex-col gap-2 border border-border bg-card p-4 transition-colors hover:border-primary"
+          >
+            <Dumbbell size={20} className="text-primary" />
+            <p className="text-xs font-black uppercase tracking-wide text-foreground">1 Woche gratis</p>
+            <p className="text-[11px] text-muted-foreground leading-tight">Probetraining buchen — kostenlos & unverbindlich</p>
+            <span className="mt-auto text-[10px] font-bold uppercase tracking-wider text-primary group-hover:underline">
+              Jetzt starten →
             </span>
-            <div style={{ flex: 1, height: 1, background: 'rgba(10,10,10,0.2)' }} />
-          </div>
+          </Link>
 
-          {/* Registration options */}
-          <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 12 }}>
-            <Link
-              href="/trial"
-              style={{
-                display: 'flex',
-                flexDirection: 'column',
-                gap: 8,
-                border: '2px solid rgba(10,10,10,0.2)',
-                background: 'transparent',
-                padding: '16px',
-                textDecoration: 'none',
-              }}
-            >
-              <p style={{ fontFamily: 'var(--f-mono)', fontSize: 10, fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.1em', color: '#0a0a0a' }}>
-                1 Woche gratis
-              </p>
-              <p style={{ fontFamily: 'var(--f-serif)', fontSize: 12, color: '#6b6b68', lineHeight: 1.5 }}>
-                Probetraining buchen
-              </p>
-              <span style={{ fontFamily: 'var(--f-mono)', fontSize: 10, color: '#dc2626', fontWeight: 700 }}>
-                Jetzt starten →
-              </span>
-            </Link>
-            <Link
-              href="/anmelden"
-              style={{
-                display: 'flex',
-                flexDirection: 'column',
-                gap: 8,
-                border: '2px solid rgba(10,10,10,0.2)',
-                background: 'transparent',
-                padding: '16px',
-                textDecoration: 'none',
-              }}
-            >
-              <p style={{ fontFamily: 'var(--f-mono)', fontSize: 10, fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.1em', color: '#0a0a0a' }}>
-                Mitglied werden
-              </p>
-              <p style={{ fontFamily: 'var(--f-serif)', fontSize: 12, color: '#6b6b68', lineHeight: 1.5 }}>
-                Abo abschließen
-              </p>
-              <span style={{ fontFamily: 'var(--f-mono)', fontSize: 10, color: '#dc2626', fontWeight: 700 }}>
-                Anmelden →
-              </span>
-            </Link>
-          </div>
+          <Link
+            href="/anmelden"
+            className="group flex flex-col gap-2 border border-border bg-card p-4 transition-colors hover:border-primary"
+          >
+            <BadgeCheck size={20} className="text-primary" />
+            <p className="text-xs font-black uppercase tracking-wide text-foreground">Mitglied werden</p>
+            <p className="text-[11px] text-muted-foreground leading-tight">Abo abschließen & Teil der Community werden</p>
+            <span className="mt-auto text-[10px] font-bold uppercase tracking-wider text-primary group-hover:underline">
+              Anmelden →
+            </span>
+          </Link>
         </div>
       </div>
     </div>

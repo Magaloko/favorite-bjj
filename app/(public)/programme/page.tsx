@@ -5,9 +5,9 @@ import { resolveLang } from '@/lib/i18n/resolve-lang'
 import type { Metadata } from 'next'
 
 export const metadata: Metadata = {
-  title: 'Programme | AXIS Jiu-Jitsu Vienna',
+  title: 'Programme | Favorite BJJ Vienna',
   description:
-    'BJJ Programme bei AXIS Jiu-Jitsu Vienna: Fundamentals, Gi, No-Gi, Kids und Wettkampftraining. Für jede Stufe das passende Training.',
+    'BJJ Programme bei Favorite Brazilian Jiu-Jitsu Academy: Fundamentals, Gi, No-Gi, Kids und Wettkampftraining. Für jede Stufe das passende Training.',
 }
 
 export default async function ProgrammePage() {

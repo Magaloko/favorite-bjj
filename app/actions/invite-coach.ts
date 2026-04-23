@@ -37,13 +37,13 @@ async function sendCredentialsEmail(name: string, email: string, password: strin
   const html = `
     <div style="font-family:sans-serif;max-width:600px;margin:0 auto;color:#111">
       <div style="background:#111;padding:24px 32px;margin-bottom:24px">
-        <h1 style="color:#fff;margin:0;font-size:22px;letter-spacing:2px">AXIS JIU-JITSU VIENNA</h1>
+        <h1 style="color:#fff;margin:0;font-size:22px;letter-spacing:2px">FAVORITE JIU-JITSU VIENNA</h1>
         <p style="color:#888;margin:4px 0 0;font-size:13px">Dein Coach-Zugang</p>
       </div>
       <div style="padding:0 32px">
         <p style="font-size:15px">Hallo <strong>${name}</strong>,</p>
         <p style="font-size:14px;line-height:1.6">
-          dein AXIS-Coach-Account wurde soeben angelegt. Mit den folgenden Zugangsdaten
+          dein Favorite-Coach-Account wurde soeben angelegt. Mit den folgenden Zugangsdaten
           kannst du dich im Admin-Bereich einloggen:
         </p>
         <div style="background:#f5f5f5;border-left:3px solid #e63946;padding:16px 20px;margin:20px 0;font-family:monospace;font-size:14px">
@@ -63,14 +63,14 @@ async function sendCredentialsEmail(name: string, email: string, password: strin
         </p>
       </div>
       <div style="padding:16px 32px;background:#f5f5f5;font-size:11px;color:#999;text-align:center">
-        Axis Jiu-Jitsu Vienna · Strindberggasse 1/R01, 1110 Wien
+        Favorite Brazilian Jiu-Jitsu Academy · Johannagasse 29-35/15/R02, 1040 Wien
       </div>
     </div>`
 
   const text = [
     `Hallo ${name},`,
     '',
-    'dein AXIS-Coach-Account wurde angelegt.',
+    'dein Favorite-Coach-Account wurde angelegt.',
     '',
     `E-Mail:   ${email}`,
     `Passwort: ${password}`,
@@ -79,7 +79,7 @@ async function sendCredentialsEmail(name: string, email: string, password: strin
     '',
     'Bitte ändere das Passwort nach dem ersten Login.',
     '',
-    'Axis Jiu-Jitsu Vienna',
+    'Favorite Brazilian Jiu-Jitsu Academy',
   ].join('\n')
 
   try {
@@ -90,7 +90,7 @@ async function sendCredentialsEmail(name: string, email: string, password: strin
     await transporter.sendMail({
       from: gmailUser,
       to: email,
-      subject: 'Dein AXIS Coach-Zugang',
+      subject: 'Dein Favorite Coach-Zugang',
       text, html,
     })
     return true

@@ -47,4 +47,4 @@ Die BJJ-Szene in Wien wächst, und mit ihr die Zahl der Frauen auf der Matte. In
 
 ## Fazit
 
-BJJ ist kein Sport "für Männer mit Ausnahmen" – es ist ein Sport, der von Anfang an so entwickelt wurde, dass er für dich funktioniert. Bei AXIS Jiu-Jitsu Wien findest du ein respektvolles Trainingsumfeld, saubere Technikvermittlung und Partnerinnen wie Partner auf jedem Level. Wenn du schon länger überlegst: Komm einfach zum Probetraining. Du musst nichts können, du musst nichts beweisen. Du brauchst nur den ersten Schritt auf die Matte.
+BJJ ist kein Sport "für Männer mit Ausnahmen" – es ist ein Sport, der von Anfang an so entwickelt wurde, dass er für dich funktioniert. Bei Favorite Jiu-Jitsu Wien findest du ein respektvolles Trainingsumfeld, saubere Technikvermittlung und Partnerinnen wie Partner auf jedem Level. Wenn du schon länger überlegst: Komm einfach zum Probetraining. Du musst nichts können, du musst nichts beweisen. Du brauchst nur den ersten Schritt auf die Matte.

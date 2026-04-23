@@ -47,6 +47,15 @@ export async function Footer({ lang }: FooterProps) {
               {t.openingHours}
             </p>
             <OpeningHoursDisplay hours={settings.opening_hours} variant="compact" lang={lang} />
+            {(settings.address_line1 ?? gymConfig.address) && (
+              <address className="mt-4 not-italic text-xs text-muted-foreground leading-relaxed">
+                {settings.address_line1 ?? gymConfig.address}
+                {settings.address_line2 && <><br />{settings.address_line2}</>}
+                {(settings.postal_code || settings.city) && (
+                  <><br />{[settings.postal_code, settings.city].filter(Boolean).join(' ')}</>
+                )}
+              </address>
+            )}
           </div>
 
           <div>
@@ -94,7 +103,7 @@ export async function Footer({ lang }: FooterProps) {
       </div>
 
       <div className="lg:flex hidden h-48 -mb-16 relative z-10">
-        <TextHoverEffect text="AXIS" />
+        <TextHoverEffect text="BJJ" />
       </div>
     </footer>
   )

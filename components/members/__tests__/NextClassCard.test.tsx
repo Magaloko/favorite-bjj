@@ -8,7 +8,7 @@ const mockSession = {
   starts_at: '2026-04-18T10:00:00.000Z',
   ends_at: '2026-04-18T11:30:00.000Z',
   class_types: { name: 'Fundamentals', gi: true, level: 'beginner' as const },
-  location: 'Strindberggasse 1, 1110 Wien',
+  location: 'Johannagasse 29-35/15/R02, 1040 Wien',
 }
 
 describe('NextClassCard', () => {

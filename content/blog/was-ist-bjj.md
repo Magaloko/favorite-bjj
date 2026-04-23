@@ -22,9 +22,9 @@ Das bedeutet: Ein kleinerer, leichterer Mensch kann einen stärkeren Gegner besi
 
 **No-Gi / Grappling** — Keine Jacke, nur Rashguard und Shorts. Schneller, explosiver, moderner. Ideal als Ergänzung für MMA.
 
-Bei AXIS JJ trainierst du beides — je nach Wochentag und deinen Zielen.
+Bei Favorite BJJ trainierst du beides — je nach Wochentag und deinen Zielen.
 
-## Was lernst du bei AXIS JJ?
+## Was lernst du bei Favorite BJJ?
 
 - Grundpositionen: Guard, Mount, Side Control, Back Control
 - Würgegriffe: Rear Naked Choke, Triangle, Guillotine
@@ -42,6 +42,6 @@ Anfänger ohne Erfahrung sind bei uns genauso willkommen wie Wettkämpfer mit Ja
 
 Probetraining buchen — kostenlos, unverbindlich, einfach vorbeikommen.
 
-**[Jetzt Probetraining buchen → axisjj.at/probetraining](https://axisjj.at/probetraining/)**
+**[Jetzt Probetraining buchen → favorite-jiujitsu.at/trial](/trial)**
 
-📍 Strindberggasse 1 / R01, 1110 Wien — 250 m von U3 Zippererstraße
+📍 Johannagasse 29-35/15/R02, 1040 Wien — 250 m von U1 Taubstummengasse

@@ -20,7 +20,7 @@ export function BlogSidebar({ related }: { related: BlogPost[] }) {
       )}
       <div className="bg-primary p-5 text-center text-primary-foreground">
         <p className="text-[10px] font-black uppercase tracking-widest">Train With Us</p>
-        <p className="mt-2 text-xs opacity-80">Try your first week free at AXIS JJJ</p>
+        <p className="mt-2 text-xs opacity-80">Try your first week free at Favorite BJJJ</p>
         <Link
           href="/trial"
           className="mt-4 inline-block bg-primary-foreground px-4 py-2 text-[10px] font-black uppercase tracking-widest text-primary"

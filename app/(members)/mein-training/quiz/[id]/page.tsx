@@ -4,7 +4,7 @@ import { createClient } from '@/lib/supabase/server'
 import { QuizPlayer } from '@/components/members/QuizPlayer'
 import type { Metadata } from 'next'
 
-export const metadata: Metadata = { title: 'Quiz | AXIS' }
+export const metadata: Metadata = { title: 'Quiz | Favorite BJJ' }
 
 interface Props {
   params: Promise<{ id: string }>

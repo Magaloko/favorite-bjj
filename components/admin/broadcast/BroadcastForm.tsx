@@ -187,7 +187,7 @@ Neuer Absatz = Leerzeile. Markdown-Formatierung wird in Telegram unterstützt (*
             <div className="border border-border bg-card p-3">
               <p className="text-xs font-bold text-foreground">Was passiert:</p>
               <ul className="mt-1 space-y-1 text-xs text-muted-foreground">
-                <li>• Jeder Empfänger bekommt einen <strong>persönlichen Code</strong> (z.B. AXIS-K7X3P2)</li>
+                <li>• Jeder Empfänger bekommt einen <strong>persönlichen Code</strong> (z.B. FAV-K7X3P2)</li>
                 <li>• Code gibt <strong>{discountPct}% Rabatt</strong> beim Ausfüllen des Anmeldeformulars</li>
                 <li>• Codes laufen nach <strong>{expiresDays} Tagen</strong> ab</li>
                 <li>• Alle Codes im Broadcast-Center einsehbar</li>

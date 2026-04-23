@@ -85,7 +85,7 @@ export function SessionDetailPanel({
               </div>
               <div>
                 <dt className="text-xs font-bold uppercase tracking-widest text-muted-foreground">Ort</dt>
-                <dd className="mt-0.5 font-semibold text-foreground">{session.location ?? 'AXIS Gym'}</dd>
+                <dd className="mt-0.5 font-semibold text-foreground">{session.location ?? 'Favorite BJJ Gym'}</dd>
               </div>
               <div>
                 <dt className="text-xs font-bold uppercase tracking-widest text-muted-foreground">Kapazität</dt>
@@ -176,7 +176,7 @@ export function SessionDetailPanel({
               starts_at: session.starts_at,
               ends_at: session.ends_at,
               capacity: session.capacity,
-              location: session.location ?? 'Strindberggasse 1, 1110 Wien',
+              location: session.location ?? 'Johannagasse 29-35/15/R02, 1040 Wien',
             }}
             classTypes={classTypes}
             coaches={coaches}
@@ -200,7 +200,7 @@ export function SessionDetailPanel({
                 return d.toISOString()
               })(),
               capacity: session.capacity,
-              location: session.location ?? 'Strindberggasse 1, 1110 Wien',
+              location: session.location ?? 'Johannagasse 29-35/15/R02, 1040 Wien',
             }}
             classTypes={classTypes}
             coaches={coaches}

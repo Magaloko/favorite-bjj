@@ -5,7 +5,7 @@ import { OpeningHoursDisplay } from '@/components/public/OpeningHoursDisplay'
 import { resolveLang } from '@/lib/i18n/resolve-lang'
 import type { Metadata } from 'next'
 
-export const metadata: Metadata = { title: 'Kontakt | AXIS Jiu-Jitsu' }
+export const metadata: Metadata = { title: 'Kontakt | Favorite BJJ' }
 
 export default async function KontaktPage() {
   const rawLang = (await cookies()).get('lang')?.value

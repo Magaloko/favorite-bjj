@@ -4,7 +4,7 @@ import type { GymSettings } from '@/lib/gym-settings'
 
 const mockSettings: GymSettings = {
   name: 'AXIS Jiu-Jitsu',
-  address_line1: 'Strindberggasse 1 / R01',
+  address_line1: 'Johannagasse 29-35/15/R02',
   address_line2: null,
   postal_code: '1110',
   city: 'Wien',

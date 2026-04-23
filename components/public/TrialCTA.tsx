@@ -1,102 +1,47 @@
 import Link from 'next/link'
-import type { Lang } from '@/lib/i18n'
+import { translations, type Lang } from '@/lib/i18n'
 
 interface TrialCTAProps {
   lang: Lang
 }
 
-export function TrialCTA({ lang: _lang }: TrialCTAProps) {
+export function TrialCTA({ lang }: TrialCTAProps) {
+  const t = translations[lang].public.trialCta
   return (
-    <section
-      style={{
-        position: 'relative',
-        overflow: 'hidden',
-        background: '#0a0a0a',
-        padding: '96px 24px',
-        textAlign: 'center',
-      }}
-    >
-      {/* Crimson tatami diagonal overlay */}
-      <div
-        style={{
-          position: 'absolute',
-          inset: 0,
-          backgroundImage: 'repeating-linear-gradient(135deg, rgba(220,38,38,0.06) 0 1px, transparent 1px 14px)',
-          opacity: 0.3,
-          pointerEvents: 'none',
-        }}
-      />
-      <div style={{ position: 'relative', zIndex: 1, maxWidth: 720, margin: '0 auto' }}>
-        {/* Tape label */}
-        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8, marginBottom: 32 }}>
-          <span style={{ width: 18, height: 2, background: '#dc2626' }} />
-          <span style={{ fontFamily: 'var(--f-mono)', fontSize: 10, letterSpacing: '0.18em', textTransform: 'uppercase', color: '#f5f5f0', fontWeight: 600 }}>
-            Probetraining · Kostenlos
-          </span>
-        </div>
-
-        {/* Heading */}
-        <h2 style={{
-          fontFamily: 'var(--f-display)',
-          fontSize: 'clamp(48px, 8vw, 96px)',
-          fontWeight: 900,
-          color: '#f5f5f0',
-          textTransform: 'uppercase',
-          letterSpacing: '-0.02em',
-          lineHeight: 0.9,
-          marginBottom: 8,
-        }}>
-          Komm vorbei.
-        </h2>
-        <h2 style={{
-          fontFamily: 'var(--f-display)',
-          fontSize: 'clamp(48px, 8vw, 96px)',
-          fontWeight: 900,
-          color: '#dc2626',
-          textTransform: 'uppercase',
-          letterSpacing: '-0.02em',
-          lineHeight: 0.9,
-          marginBottom: 32,
-        }}>
-          Zieh den Gi an.
-        </h2>
-
-        {/* Subtitle */}
-        <p style={{
-          fontFamily: 'var(--f-serif)',
-          fontSize: 18,
-          color: '#d6d1c3',
-          marginBottom: 40,
-          fontStyle: 'italic',
-          lineHeight: 1.6,
-          maxWidth: 480,
-          margin: '0 auto 40px',
-        }}>
-          Eine Woche kostenlos. Keine Vorkenntnisse, keine Verpflichtung.
-          Einfach kommen und trainieren.
+    <section className="relative overflow-hidden bg-primary py-24 sm:py-32">
+      <div className="relative z-10 mx-auto max-w-3xl px-4 text-center sm:px-6">
+        <p className="mb-5 text-xs font-black uppercase tracking-[0.5em] text-primary-foreground/60">
+          {t.eyebrow}
         </p>
 
-        {/* CTA */}
+        <h2 className="mb-6 text-5xl font-black leading-none tracking-tight text-primary-foreground sm:text-6xl lg:text-7xl">
+          {t.heading}
+        </h2>
+
+        <p className="mb-2 text-xl font-bold text-primary-foreground">
+          {t.subtext}
+        </p>
+        <p className="mb-10 text-sm text-primary-foreground/70">
+          {t.descriptive}
+        </p>
+
+        <div className="mx-auto mb-10 flex max-w-xs items-center gap-4">
+          <span className="h-px flex-1 bg-primary-foreground/20" />
+          <span className="text-xs font-black uppercase tracking-widest text-primary-foreground/50">
+            {t.levelsWelcome}
+          </span>
+          <span className="h-px flex-1 bg-primary-foreground/20" />
+        </div>
+
         <Link
           href="/trial"
-          style={{
-            display: 'inline-block',
-            background: '#dc2626',
-            color: '#f5f5f0',
-            padding: '18px 56px',
-            fontFamily: 'var(--f-mono)',
-            fontSize: 12,
-            fontWeight: 700,
-            textTransform: 'uppercase',
-            letterSpacing: '0.2em',
-            textDecoration: 'none',
-          }}
+          className="inline-block bg-primary-foreground px-14 py-5 text-sm font-black tracking-widest text-primary shadow-2xl transition-all hover:scale-105 hover:shadow-primary-foreground/20 active:scale-100"
         >
-          1 Woche gratis starten →
+          {t.button}
         </Link>
 
-        <p style={{ marginTop: 24, fontFamily: 'var(--f-mono)', fontSize: 10, color: '#6b6b68', letterSpacing: '0.1em' }}>
-          Alle Levels willkommen · Mo–Fr ab 6:00 Uhr
+        <p className="mt-8 text-xs text-primary-foreground/40">
+          Johannagasse 29-35/15/R02, 1040 Wien · @favorite.jiujitsu.academy
         </p>
       </div>
     </section>

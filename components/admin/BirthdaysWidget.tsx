@@ -30,7 +30,7 @@ export function BirthdaysWidget({ birthdays }: Props) {
                     <div className="flex items-center gap-3">
                       <span className="font-mono text-xs text-muted-foreground">{b.age} Jahre</span>
                       <a
-                        href={`mailto:${b.email}?subject=${encodeURIComponent('Alles Gute zum Geburtstag!')}&body=${encodeURIComponent(`Hey ${b.fullName},\n\nwir wünschen dir alles Gute zum Geburtstag — feier schön und bleib auf der Matte!\n\nDein AXIS-Team`)}`}
+                        href={`mailto:${b.email}?subject=${encodeURIComponent('Alles Gute zum Geburtstag!')}&body=${encodeURIComponent(`Hey ${b.fullName},\n\nwir wünschen dir alles Gute zum Geburtstag — feier schön und bleib auf der Matte!\n\nDein Favorite-Team`)}`}
                         className="text-[10px] font-bold uppercase tracking-wider text-primary hover:underline"
                       >
                         Gratulieren

@@ -8,7 +8,7 @@ kanal: website
 
 # Wie oft solltest du BJJ trainieren?
 
-Einmal pro Woche? Dreimal? Jeden Tag? Die Frage nach der richtigen Trainingsfrequenz bekommen wir bei AXIS fast jeden Monat zu hören – und die ehrliche Antwort lautet: Es hängt davon ab, was du erreichen willst und wie dein Leben aussieht. Aber ein paar klare Leitplanken gibt es trotzdem.
+Einmal pro Woche? Dreimal? Jeden Tag? Die Frage nach der richtigen Trainingsfrequenz bekommen wir bei Favorite BJJ fast jeden Monat zu hören – und die ehrliche Antwort lautet: Es hängt davon ab, was du erreichen willst und wie dein Leben aussieht. Aber ein paar klare Leitplanken gibt es trotzdem.
 
 ## Die realistische Untergrenze: zweimal pro Woche
 
@@ -44,4 +44,4 @@ Pausen sind kein Rückschritt. Krankheit, Urlaub, eine stressige Projektphase �
 
 ## Fazit
 
-Zweimal pro Woche für Hobby-Niveau, drei- bis viermal für echten Fortschritt, mehr nur mit guter Regeneration – das ist die einfache Faustregel. Wichtiger als die genaue Zahl ist, dass du konstant bleibst. Bei AXIS Jiu-Jitsu in Wien haben wir einen Stundenplan, der sowohl Dreimal-die-Woche-Trainierende als auch ambitionierte Kompetitoren abdeckt. Schau dir den Plan an oder komm zum Probetraining – wir helfen dir, eine Frequenz zu finden, die zu deinem Leben passt.
+Zweimal pro Woche für Hobby-Niveau, drei- bis viermal für echten Fortschritt, mehr nur mit guter Regeneration – das ist die einfache Faustregel. Wichtiger als die genaue Zahl ist, dass du konstant bleibst. Bei Favorite Jiu-Jitsu in Wien haben wir einen Stundenplan, der sowohl Dreimal-die-Woche-Trainierende als auch ambitionierte Kompetitoren abdeckt. Schau dir den Plan an oder komm zum Probetraining – wir helfen dir, eine Frequenz zu finden, die zu deinem Leben passt.

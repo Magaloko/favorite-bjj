@@ -23,7 +23,7 @@ export async function submitMembership(
   const html = `
     <div style="font-family:sans-serif;max-width:600px;margin:0 auto;color:#111">
       <div style="background:#111;padding:24px 32px;margin-bottom:32px">
-        <h1 style="color:#fff;margin:0;font-size:22px;letter-spacing:2px">AXIS JIU-JITSU VIENNA</h1>
+        <h1 style="color:#fff;margin:0;font-size:22px;letter-spacing:2px">FAVORITE JIU-JITSU VIENNA</h1>
         <p style="color:#888;margin:4px 0 0;font-size:13px">Neuer Mitgliedsantrag</p>
       </div>
 
@@ -66,12 +66,12 @@ export async function submitMembership(
 
         <div style="margin-top:32px;padding:16px;background:#f9f9f9;border-left:3px solid #e63946;font-size:13px;color:#555">
           Bitte Mitgliedsvertrag ausdrucken, unterschreiben und beim ersten Training mitbringen<br>
-          oder unterschrieben einscannen und an <strong>office@axisjj.at</strong> senden.
+          oder unterschrieben einscannen und an <strong>info@favorite-jiujitsu.at</strong> senden.
         </div>
       </div>
 
       <div style="margin-top:32px;padding:16px 32px;background:#f5f5f5;font-size:11px;color:#999;text-align:center">
-        Axis Jiu-Jitsu Vienna · Strindberggasse 1/R01, 1110 Wien · office@axisjj.at
+        Favorite Brazilian Jiu-Jitsu Academy · Johannagasse 29-35/15/R02, 1040 Wien · info@favorite-jiujitsu.at
       </div>
     </div>
   `

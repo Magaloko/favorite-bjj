@@ -42,6 +42,12 @@ export const metadata: Metadata = {
   },
   description: gymConfig.tagline,
   keywords: ['BJJ Wien', 'Brazilian Jiu-Jitsu', gymConfig.name, 'Grappling Wien'],
+  manifest: '/manifest.webmanifest',
+  appleWebApp: {
+    capable: true,
+    statusBarStyle: 'black-translucent',
+    title: 'Favorite BJJ',
+  },
   icons: {
     icon: [
       { url: '/images/favicon-16x16.png', sizes: '16x16', type: 'image/png' },
@@ -49,7 +55,7 @@ export const metadata: Metadata = {
       { url: '/images/android-chrome-192x192.png', sizes: '192x192', type: 'image/png' },
       { url: '/images/android-chrome-512x512.png', sizes: '512x512', type: 'image/png' },
     ],
-    apple: { url: '/images/apple-touch-icon.png', sizes: '180x180', type: 'image/png' },
+    apple: { url: '/apple-icon', sizes: '180x180', type: 'image/png' },
   },
   openGraph: {
     siteName: gymConfig.name,
@@ -90,6 +96,9 @@ export default async function RootLayout({ children }: { children: React.ReactNo
         style={themeToCssVars(theme) as React.CSSProperties}
       >
         {children}
+        <Script id="register-sw" strategy="afterInteractive">
+          {`if ('serviceWorker' in navigator) { navigator.serviceWorker.register('/sw.js').catch(console.error); }`}
+        </Script>
       </body>
     </html>
   )

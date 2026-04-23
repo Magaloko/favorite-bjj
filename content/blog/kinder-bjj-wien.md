@@ -12,7 +12,7 @@ Kampfsport für Kinder klingt für manche Eltern erstmal komisch. Was soll mein 
 
 Die Antwort: Es geht nicht ums Würgen. Es geht um Disziplin. Respekt. Selbstvertrauen. Und darum, dass Kinder lernen, mit Druck umzugehen — auf der Matte und im Leben.
 
-## Was Kinder bei AXIS JJ lernen
+## Was Kinder bei Favorite BJJ lernen
 
 **Körperlich:**
 - Koordination und Beweglichkeit
@@ -33,7 +33,7 @@ Die Antwort: Es geht nicht ums Würgen. Es geht um Disziplin. Respekt. Selbstver
 
 BJJ lehrt Kontrolle — nicht Aggression. Kinder lernen, was sie können, und wann sie es einsetzen dürfen. Das Ergebnis: Kinder, die ruhiger und selbstsicherer sind, nicht aggressiver.
 
-## Training bei AXIS JJ
+## Training bei Favorite BJJ
 
 **Dienstag & Donnerstag: 16:45 – 17:45 Uhr**
 Speziell für Kinder — altersgerecht, spielerisch, strukturiert.
@@ -55,7 +55,7 @@ Geschwisterrabatt: 40 €/Monat (bei 12-Monats-Mitgliedschaft).
 
 Einfach Termin buchen, vorbeikommen, reinschnuppern.
 
-**[Probetraining buchen → axisjj.at/probetraining](https://axisjj.at/probetraining/)**
+**[Probetraining buchen → favorite-jiujitsu.at/trial](/trial)**
 
-📍 Strindberggasse 1 / R01, 1110 Wien · U3 Zippererstraße
-📞 +43 677 62185708 · office@axisjj.at
+📍 Johannagasse 29-35/15/R02, 1040 Wien · U1 Taubstummengasse
+📞 +43 677 62185708 · info@favorite-jiujitsu.at

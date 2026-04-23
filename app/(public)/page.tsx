@@ -7,6 +7,7 @@ import { CoachSection } from '@/components/public/CoachSection'
 import { ProgramsGrid } from '@/components/public/ProgramsGrid'
 import { LandingPricing } from '@/components/public/LandingPricing'
 import { TrialCTA } from '@/components/public/TrialCTA'
+import { BlogSection } from '@/components/public/BlogSection'
 import { TournamentSection } from '@/components/public/TournamentSection'
 import { DirectionsSection } from '@/components/public/DirectionsSection'
 import { getPricingPlans } from '@/lib/pricing'
@@ -59,14 +60,13 @@ export default async function HomePage() {
 
   return (
     <>
-      <TrialCTA lang={lang} />
-      <StatsBar />
-      <CoachSection lang={lang} />
-      <TournamentSection lang={lang} />
-      <ProgramsGrid lang={lang} />
-      <LandingPricing plans={pricingPlans} lang={lang} />
-      <ScheduleWidget schedule={schedule} lang={lang} />
       <Hero slides={slides} lang={lang} />
+      <StatsBar />
+      <ScheduleWidget schedule={schedule} lang={lang} />
+      <ProgramsGrid lang={lang} />
+      <CoachSection lang={lang} />
+      <LandingPricing plans={pricingPlans} lang={lang} />
+      <TournamentSection lang={lang} />
       <DirectionsSection
         address={fullAddress}
         postalCode={gs?.postal_code ?? undefined}
@@ -75,6 +75,8 @@ export default async function HomePage() {
         parking={gs?.parking_info ?? undefined}
         mapEmbedUrl={gs?.map_embed_url ?? undefined}
       />
+      <BlogSection />
+      <TrialCTA lang={lang} />
     </>
   )
 }

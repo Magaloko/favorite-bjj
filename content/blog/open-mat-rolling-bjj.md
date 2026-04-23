@@ -49,4 +49,4 @@ Nach der Open Mat lohnt sich eine kurze Notiz: Was lief, was nicht, gegen wen. D
 
 ## Fazit
 
-Open Mats sind der Ort, an dem aus "Techniken, die man gelernt hat" langsam "das eigene BJJ" wird. Bei AXIS Jiu-Jitsu Wien veranstalten wir regelmäßig Open Mats für alle Levels, oft mit Gästen aus anderen Wiener Gyms. Egal ob Weißgurt nach drei Monaten oder Blaugurt mit Wettkampfzielen – komm vorbei, roll mit, und du wirst merken, wie viel schneller du dich entwickelst, wenn die Matte dir selbst gehört.
+Open Mats sind der Ort, an dem aus "Techniken, die man gelernt hat" langsam "das eigene BJJ" wird. Bei Favorite Jiu-Jitsu Wien veranstalten wir regelmäßig Open Mats für alle Levels, oft mit Gästen aus anderen Wiener Gyms. Egal ob Weißgurt nach drei Monaten oder Blaugurt mit Wettkampfzielen – komm vorbei, roll mit, und du wirst merken, wie viel schneller du dich entwickelst, wenn die Matte dir selbst gehört.
