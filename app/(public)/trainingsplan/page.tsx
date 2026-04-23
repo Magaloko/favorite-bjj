@@ -6,9 +6,9 @@ import { resolveLang } from '@/lib/i18n/resolve-lang'
 import type { Metadata } from 'next'
 
 export const metadata: Metadata = {
-  title: 'Trainingsplan | AXIS Jiu-Jitsu Vienna',
+  title: 'Trainingsplan | Favorite Brazilian Jiu-Jitsu Academy',
   description:
-    'Wöchentlicher Stundenplan bei AXIS Jiu-Jitsu Vienna. Gi, No-Gi, Fundamentals, Kids. Alle Klassen, Uhrzeiten und Coaches auf einen Blick.',
+    'Wöchentlicher Stundenplan bei Favorite Brazilian Jiu-Jitsu Academy. Gi-All Level, No-Gi Beginner, Advanced, Kids Jiu Jitsu, Wrestle Jitsu. Alle Klassen, Uhrzeiten und Coaches auf einen Blick.',
 }
 
 export default async function TrainingsplanPage() {
