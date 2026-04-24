@@ -5,6 +5,7 @@ import { ClassSlot } from '@/components/members/ClassSlot'
 import { getDayLabel, formatDateShort, getNextSevenDays, startOfDay, endOfDay, addDays } from '@/lib/utils/dates'
 import { translations } from '@/lib/i18n'
 import { resolveLang } from '@/lib/i18n/resolve-lang'
+import { getMyActiveSubscription } from '@/app/actions/subscriptions'
 import type { Metadata } from 'next'
 
 export const metadata: Metadata = { title: 'Klassen buchen' }
@@ -31,6 +32,9 @@ export default async function BuchenPage() {
   const { data: { user } } = await supabase.auth.getUser()
   if (!user) return null
   const userId = user.id
+
+  const [subscription] = await Promise.all([getMyActiveSubscription()])
+  const hasActiveSubscription = !!subscription
 
   const now = new Date()
   const weekStart = startOfDay(now)
@@ -61,6 +65,19 @@ export default async function BuchenPage() {
   return (
     <div className="p-6 sm:p-8">
       <h1 className="mb-6 text-2xl font-black text-foreground">{t.title}</h1>
+
+      {!hasActiveSubscription && (
+        <div className="mb-6 flex items-start gap-3 border-l-2 border-primary bg-primary/5 p-4">
+          <span className="text-lg">🔒</span>
+          <div>
+            <p className="text-sm font-bold text-foreground">Kein aktives Abo</p>
+            <p className="mt-0.5 text-xs text-muted-foreground">
+              Du kannst Klassen erst buchen, wenn du ein aktives Mitgliedschaft hast.{' '}
+              <a href="/dashboard" className="font-bold text-primary underline">Zum Dashboard →</a>
+            </p>
+          </div>
+        </div>
+      )}
 
       <div className="space-y-6">
         {sessionsByDay.map(({ day, sessions: daySessions }) => (
@@ -106,6 +123,7 @@ export default async function BuchenPage() {
                       userBooking={userBooking}
                       confirmedCount={confirmedCount}
                       lang={lang}
+                      hasActiveSubscription={hasActiveSubscription}
                     />
                   )
                 })}

@@ -5,13 +5,18 @@ import { revalidatePath } from 'next/cache'
 import { waitUntil } from '@vercel/functions'
 import { notify } from '@/lib/notifications'
 import { getActionErrors } from '@/lib/i18n/action-lang'
+import { getMyActiveSubscription } from '@/app/actions/subscriptions'
 
-export async function bookClass(sessionId: string): Promise<{ success?: boolean; status?: string; error?: string }> {
+export async function bookClass(sessionId: string): Promise<{ success?: boolean; status?: string; error?: string; noSubscription?: boolean }> {
   const e = await getActionErrors()
 
   const supabase = await createClient()
   const { data: { user }, error: authError } = await supabase.auth.getUser()
   if (authError || !user) return { error: e.notAuthenticated }
+
+  // Gate: active subscription required
+  const subscription = await getMyActiveSubscription()
+  if (!subscription) return { error: e.noActiveSubscription, noSubscription: true }
 
   const { data: result, error: rpcError } = await supabase.rpc('book_class', {
     p_session_id: sessionId,

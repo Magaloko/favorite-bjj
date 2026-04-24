@@ -34,6 +34,8 @@ export const de = {
     full: 'Ausgebucht',
     errorBook: 'Fehler beim Buchen.',
     errorCancel: 'Fehler beim Stornieren.',
+    noSubscription: 'Abo erforderlich',
+    noSubscriptionHint: 'Du benötigst ein aktives Mitgliedschaft.',
   },
   gurtel: { title: 'Gürtel', history: 'Verlauf' },
   belt: {
@@ -580,6 +582,7 @@ export const de = {
     noFileSelected: 'Keine Datei ausgewählt.',
     fileTooLarge: 'Datei zu groß (max 5 MB).',
     imagesOnly: 'Nur Bilder erlaubt.',
+    noActiveSubscription: 'Du benötigst ein aktives Abo, um dich anzumelden.',
     bookingFailed: 'Anmeldung fehlgeschlagen.',
     registrationFailed: 'Anmeldung fehlgeschlagen.',
     tournamentSaveFailed: 'Speichern fehlgeschlagen.',

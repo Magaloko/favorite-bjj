@@ -34,6 +34,8 @@ export const ru = {
     full: 'Нет мест',
     errorBook: 'Не удалось забронировать.',
     errorCancel: 'Не удалось отменить.',
+    noSubscription: 'Нужен абонемент',
+    noSubscriptionHint: 'Требуется активное членство.',
   },
   gurtel: { title: 'Пояс', history: 'История' },
   belt: {
@@ -580,6 +582,7 @@ export const ru = {
     noFileSelected: 'Файл не выбран.',
     fileTooLarge: 'Файл слишком большой (макс. 5 МБ).',
     imagesOnly: 'Разрешены только изображения.',
+    noActiveSubscription: 'Для записи на тренировку необходим активный абонемент.',
     bookingFailed: 'Не удалось забронировать.',
     registrationFailed: 'Не удалось зарегистрироваться.',
     tournamentSaveFailed: 'Не удалось сохранить.',
