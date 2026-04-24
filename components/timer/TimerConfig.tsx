@@ -144,46 +144,52 @@ export function TimerConfigPanel({ onStart }: Props) {
           </div>
         </div>
 
-        {/* Round duration */}
-        <div style={{ marginBottom: 28 }}>
-          <div style={{ fontFamily: 'var(--f-mono)', fontSize: 9, textTransform: 'uppercase', letterSpacing: '0.14em', color: '#6b6b68', marginBottom: 12 }}>
-            Rundendauer
-          </div>
-          <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-            <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 4 }}>
-              <button style={ctrlBtn} onClick={() => setRoundMin(m => Math.min(59, m + 1))}>▲</button>
-              <span style={{ fontFamily: 'var(--f-mono)', fontSize: 36, fontWeight: 700, color: '#f5f5f0', letterSpacing: '-0.04em' }}>{roundMin.toString().padStart(2, '0')}</span>
-              <button style={ctrlBtn} onClick={() => setRoundMin(m => Math.max(0, m - 1))}>▼</button>
-              <span style={{ fontFamily: 'var(--f-mono)', fontSize: 8, textTransform: 'uppercase', letterSpacing: '0.1em', color: '#6b6b68' }}>MIN</span>
+        {/* Round duration + Rest duration — side by side */}
+        <div style={{ display: 'grid', gridTemplateColumns: '1fr 1px 1fr', gap: 0, marginBottom: 28 }}>
+          {/* Rundendauer */}
+          <div style={{ paddingRight: 20 }}>
+            <div style={{ fontFamily: 'var(--f-mono)', fontSize: 9, textTransform: 'uppercase', letterSpacing: '0.14em', color: '#6b6b68', marginBottom: 12 }}>
+              Rundendauer
             </div>
-            <span style={{ fontFamily: 'var(--f-mono)', fontSize: 36, fontWeight: 700, color: '#6b6b68' }}>:</span>
-            <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 4 }}>
-              <button style={ctrlBtn} onClick={() => setRoundSec(s => Math.min(59, s + 5))}>▲</button>
-              <span style={{ fontFamily: 'var(--f-mono)', fontSize: 36, fontWeight: 700, color: '#f5f5f0', letterSpacing: '-0.04em' }}>{roundSec.toString().padStart(2, '0')}</span>
-              <button style={ctrlBtn} onClick={() => setRoundSec(s => Math.max(0, s - 5))}>▼</button>
-              <span style={{ fontFamily: 'var(--f-mono)', fontSize: 8, textTransform: 'uppercase', letterSpacing: '0.1em', color: '#6b6b68' }}>SEK</span>
+            <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+              <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 4 }}>
+                <button style={ctrlBtn} onClick={() => setRoundMin(m => Math.min(59, m + 1))}>▲</button>
+                <span style={{ fontFamily: 'var(--f-mono)', fontSize: 32, fontWeight: 700, color: '#f5f5f0', letterSpacing: '-0.04em' }}>{roundMin.toString().padStart(2, '0')}</span>
+                <button style={ctrlBtn} onClick={() => setRoundMin(m => Math.max(0, m - 1))}>▼</button>
+                <span style={{ fontFamily: 'var(--f-mono)', fontSize: 8, textTransform: 'uppercase', letterSpacing: '0.1em', color: '#6b6b68' }}>MIN</span>
+              </div>
+              <span style={{ fontFamily: 'var(--f-mono)', fontSize: 32, fontWeight: 700, color: '#6b6b68' }}>:</span>
+              <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 4 }}>
+                <button style={ctrlBtn} onClick={() => setRoundSec(s => Math.min(59, s + 5))}>▲</button>
+                <span style={{ fontFamily: 'var(--f-mono)', fontSize: 32, fontWeight: 700, color: '#f5f5f0', letterSpacing: '-0.04em' }}>{roundSec.toString().padStart(2, '0')}</span>
+                <button style={ctrlBtn} onClick={() => setRoundSec(s => Math.max(0, s - 5))}>▼</button>
+                <span style={{ fontFamily: 'var(--f-mono)', fontSize: 8, textTransform: 'uppercase', letterSpacing: '0.1em', color: '#6b6b68' }}>SEK</span>
+              </div>
             </div>
           </div>
-        </div>
 
-        {/* Rest duration */}
-        <div style={{ marginBottom: 28 }}>
-          <div style={{ fontFamily: 'var(--f-mono)', fontSize: 9, textTransform: 'uppercase', letterSpacing: '0.14em', color: '#6b6b68', marginBottom: 12 }}>
-            Pause zwischen Runden
-          </div>
-          <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-            <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 4 }}>
-              <button style={ctrlBtn} onClick={() => setRestMin(m => Math.min(10, m + 1))}>▲</button>
-              <span style={{ fontFamily: 'var(--f-mono)', fontSize: 36, fontWeight: 700, color: '#f5f5f0', letterSpacing: '-0.04em' }}>{restMin.toString().padStart(2, '0')}</span>
-              <button style={ctrlBtn} onClick={() => setRestMin(m => Math.max(0, m - 1))}>▼</button>
-              <span style={{ fontFamily: 'var(--f-mono)', fontSize: 8, textTransform: 'uppercase', letterSpacing: '0.1em', color: '#6b6b68' }}>MIN</span>
+          {/* Divider */}
+          <div style={{ background: 'rgba(245,245,240,0.08)' }} />
+
+          {/* Pause */}
+          <div style={{ paddingLeft: 20 }}>
+            <div style={{ fontFamily: 'var(--f-mono)', fontSize: 9, textTransform: 'uppercase', letterSpacing: '0.14em', color: '#6b6b68', marginBottom: 12 }}>
+              Pause
             </div>
-            <span style={{ fontFamily: 'var(--f-mono)', fontSize: 36, fontWeight: 700, color: '#6b6b68' }}>:</span>
-            <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 4 }}>
-              <button style={ctrlBtn} onClick={() => setRestSec(s => Math.min(59, s + 5))}>▲</button>
-              <span style={{ fontFamily: 'var(--f-mono)', fontSize: 36, fontWeight: 700, color: '#f5f5f0', letterSpacing: '-0.04em' }}>{restSec.toString().padStart(2, '0')}</span>
-              <button style={ctrlBtn} onClick={() => setRestSec(s => Math.max(0, s - 5))}>▼</button>
-              <span style={{ fontFamily: 'var(--f-mono)', fontSize: 8, textTransform: 'uppercase', letterSpacing: '0.1em', color: '#6b6b68' }}>SEK</span>
+            <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+              <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 4 }}>
+                <button style={ctrlBtn} onClick={() => setRestMin(m => Math.min(10, m + 1))}>▲</button>
+                <span style={{ fontFamily: 'var(--f-mono)', fontSize: 32, fontWeight: 700, color: '#f5f5f0', letterSpacing: '-0.04em' }}>{restMin.toString().padStart(2, '0')}</span>
+                <button style={ctrlBtn} onClick={() => setRestMin(m => Math.max(0, m - 1))}>▼</button>
+                <span style={{ fontFamily: 'var(--f-mono)', fontSize: 8, textTransform: 'uppercase', letterSpacing: '0.1em', color: '#6b6b68' }}>MIN</span>
+              </div>
+              <span style={{ fontFamily: 'var(--f-mono)', fontSize: 32, fontWeight: 700, color: '#6b6b68' }}>:</span>
+              <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 4 }}>
+                <button style={ctrlBtn} onClick={() => setRestSec(s => Math.min(59, s + 5))}>▲</button>
+                <span style={{ fontFamily: 'var(--f-mono)', fontSize: 32, fontWeight: 700, color: '#f5f5f0', letterSpacing: '-0.04em' }}>{restSec.toString().padStart(2, '0')}</span>
+                <button style={ctrlBtn} onClick={() => setRestSec(s => Math.max(0, s - 5))}>▼</button>
+                <span style={{ fontFamily: 'var(--f-mono)', fontSize: 8, textTransform: 'uppercase', letterSpacing: '0.1em', color: '#6b6b68' }}>SEK</span>
+              </div>
             </div>
           </div>
         </div>
