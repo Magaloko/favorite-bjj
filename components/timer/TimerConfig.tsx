@@ -282,8 +282,6 @@ export function TimerConfigPanel({ onStart }: Props) {
     onStart({ rounds: r, roundDurationS: rd, restDurationS: rs, exerciseName: `${sport.label} · ${unitLabel}` })
   }
 
-  const activePreset = PRESETS.find(p => p.rounds === r && p.roundDurationS === rd && p.restDurationS === rs)
-
   return (
     <div className="tatami-dark" style={{ minHeight: '100vh', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '48px 24px' }}>
       <div style={{ width: '100%', maxWidth: 560 }}>
