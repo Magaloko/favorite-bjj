@@ -97,7 +97,7 @@ export function ProgramsGrid({ lang: _lang }: ProgramsGridProps) {
             <div style={{
               fontFamily: 'var(--f-mono)',
               fontSize: 10,
-              color: '#6b6b68',
+              color: '#8c8c89',
               letterSpacing: '0.14em',
               marginBottom: 16,
             }}>

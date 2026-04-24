@@ -77,7 +77,7 @@ export function Hero({ slides, lang: _lang }: { slides: HeroSlide[]; lang: Lang 
         writingMode: 'vertical-rl',
         textOrientation: 'mixed',
       }}>
-        <span style={{ fontFamily: 'var(--f-mono)', fontSize: 9, letterSpacing: '0.18em', textTransform: 'uppercase', color: '#6b6b68' }}>
+        <span style={{ fontFamily: 'var(--f-mono)', fontSize: 9, letterSpacing: '0.18em', textTransform: 'uppercase', color: '#8c8c89' }}>
           EST. 2014 · WIEN · 2. BEZIRK
         </span>
         <span style={{ fontFamily: 'var(--f-mono)', fontSize: 9, letterSpacing: '0.18em', textTransform: 'uppercase', color: '#dc2626' }}>
@@ -118,7 +118,7 @@ export function Hero({ slides, lang: _lang }: { slides: HeroSlide[]; lang: Lang 
         <div style={{ height: 3, background: 'rgba(245,245,240,0.1)', position: 'relative' }}>
           <div style={{ height: '100%', width: '72%', background: '#dc2626' }} />
         </div>
-        <div style={{ fontFamily: 'var(--f-mono)', fontSize: 9, color: '#6b6b68', marginTop: 4 }}>
+        <div style={{ fontFamily: 'var(--f-mono)', fontSize: 9, color: '#8c8c89', marginTop: 4 }}>
           18 / 25 Plätze
         </div>
       </div>
