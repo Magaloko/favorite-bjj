@@ -4,7 +4,7 @@ import { translations, type Lang } from '@/lib/i18n'
 
 const C = {
   crimson: '#dc2626', chalk: '#f5f5f0', muted: '#9a9a96',
-  ink: '#0a0a0a', border: 'rgba(245,245,240,0.15)',
+  ink: '#0a0a0a', border: 'rgba(245,245,240,0.08)',
 }
 
 export async function TournamentSection({ lang }: { lang: Lang }) {

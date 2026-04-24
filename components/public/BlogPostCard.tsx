@@ -4,7 +4,7 @@ import type { BlogPost } from '@/app/actions/blog'
 
 const C = {
   crimson: '#dc2626', chalk: '#f5f5f0', muted: '#9a9a96',
-  dim: '#8c8c89', ink: '#0a0a0a', border: 'rgba(245,245,240,0.15)',
+  dim: '#6b6b68', ink: '#0a0a0a', border: 'rgba(245,245,240,0.08)',
 }
 
 export function BlogPostCard({ post }: { post: BlogPost }) {

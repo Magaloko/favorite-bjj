@@ -3,7 +3,7 @@ import { translations, type Lang } from '@/lib/i18n'
 
 const C = {
   crimson: '#dc2626', chalk: '#f5f5f0', muted: '#9a9a96',
-  dim: '#8c8c89', border: 'rgba(245,245,240,0.15)',
+  dim: '#6b6b68', border: 'rgba(245,245,240,0.15)',
 }
 
 export function TrialCTA({ lang }: { lang: Lang }) {
