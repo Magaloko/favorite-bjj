@@ -282,6 +282,8 @@ export function TimerConfigPanel({ onStart }: Props) {
     onStart({ rounds: r, roundDurationS: rd, restDurationS: rs, exerciseName: `${sport.label} · ${unitLabel}` })
   }
 
+  const activePreset = PRESETS.find(p => p.rounds === r && p.roundDurationS === rd && p.restDurationS === rs)
+
   return (
     <div className="tatami-dark" style={{ minHeight: '100vh', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '48px 24px' }}>
       <div style={{ width: '100%', maxWidth: 560 }}>
@@ -297,6 +299,25 @@ export function TimerConfigPanel({ onStart }: Props) {
           <h1 style={{ fontFamily: 'var(--f-display)', fontSize: 52, fontWeight: 900, color: '#f5f5f0', textTransform: 'uppercase', letterSpacing: '-0.02em', lineHeight: 0.9 }}>
             Sport<span style={{ color: '#dc2626' }}>timer.</span>
           </h1>
+          {/* View toggle */}
+          <div style={{ display: 'inline-flex', border: '1px solid rgba(245,245,240,0.12)' }}>
+            {(['slider', 'classic'] as ViewMode[]).map(v => (
+              <button
+                key={v}
+                onClick={() => setView(v)}
+                style={{
+                  padding: '7px 18px',
+                  fontFamily: 'var(--f-mono)', fontSize: 9, fontWeight: 700,
+                  textTransform: 'uppercase', letterSpacing: '0.14em',
+                  background: view === v ? '#dc2626' : 'transparent',
+                  color: view === v ? '#f5f5f0' : '#6b6b68',
+                  border: 'none', cursor: 'pointer', transition: 'all 0.15s',
+                }}
+              >
+                {v === 'slider' ? 'Slider' : 'Präzise'}
+              </button>
+            ))}
+          </div>
         </div>
 
         {/* Sport selector */}
