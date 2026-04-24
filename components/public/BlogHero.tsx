@@ -1,20 +1,42 @@
 import Link from 'next/link'
 import type { BlogPost } from '@/app/actions/blog'
 
+const C = {
+  crimson: '#dc2626', chalk: '#f5f5f0', muted: '#9a9a96',
+  border: 'rgba(245,245,240,0.15)',
+}
+
 export function BlogHero({ post }: { post: BlogPost }) {
   return (
-    <div className="bg-primary px-6 py-12 sm:px-10 sm:py-16">
-      <div className="mx-auto max-w-4xl">
-        <p className="text-[10px] font-black uppercase tracking-widest text-primary-foreground/70">
-          Featured · {post.category} · {post.reading_time_min} min read
+    <div style={{ background: C.crimson, padding: '48px 24px' }}>
+      <div style={{ maxWidth: 1280, margin: '0 auto' }}>
+        <p style={{ fontFamily: 'var(--f-mono)', fontSize: 9, fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.22em', color: 'rgba(245,245,240,0.6)', marginBottom: 12 }}>
+          Featured · {post.category}{post.reading_time_min ? ` · ${post.reading_time_min} min` : ''}
         </p>
-        <h1 className="mt-3 text-3xl font-black leading-tight text-primary-foreground sm:text-4xl">{post.title}</h1>
-        <p className="mt-3 max-w-2xl text-sm text-primary-foreground/80">{post.excerpt}</p>
+        <h1 style={{
+          fontFamily: 'var(--f-display)', fontSize: 'clamp(28px, 5vw, 56px)',
+          fontWeight: 900, color: C.chalk, textTransform: 'uppercase',
+          letterSpacing: '-0.02em', lineHeight: 0.9, margin: '0 0 16px',
+          maxWidth: 800,
+        }}>
+          {post.title}
+        </h1>
+        {post.excerpt && (
+          <p style={{ fontFamily: 'var(--f-mono)', fontSize: 13, color: 'rgba(245,245,240,0.75)', lineHeight: 1.6, maxWidth: 600, marginBottom: 24 }}>
+            {post.excerpt}
+          </p>
+        )}
         <Link
           href={`/blog/${post.slug}`}
-          className="mt-6 inline-block bg-primary-foreground px-6 py-2.5 text-xs font-black uppercase tracking-widest text-primary transition-opacity hover:opacity-90"
+          style={{
+            display: 'inline-block', background: C.chalk,
+            padding: '14px 32px',
+            fontFamily: 'var(--f-mono)', fontSize: 10, fontWeight: 700,
+            textTransform: 'uppercase', letterSpacing: '0.18em',
+            color: C.crimson, textDecoration: 'none',
+          }}
         >
-          Read Article →
+          Artikel lesen →
         </Link>
       </div>
     </div>

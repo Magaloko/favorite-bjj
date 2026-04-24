@@ -1,21 +1,24 @@
 'use client'
 
 import Image from 'next/image'
-import { motion } from 'framer-motion'
-import { cn } from '@/lib/utils/cn'
 import type { CoachPublicProfile } from '@/app/actions/public-coaches'
 import { translations, type Lang } from '@/lib/i18n'
+
+const C = {
+  crimson: '#dc2626', chalk: '#f5f5f0', muted: '#9a9a96',
+  dim: '#6b6b68', ink: '#111110', border: 'rgba(245,245,240,0.08)',
+}
 
 const BELT_ORDER = [
   { label: 'White',  color: '#e5e7eb' },
   { label: 'Blue',   color: '#1d4ed8' },
   { label: 'Purple', color: '#7c3aed' },
   { label: 'Brown',  color: '#78350f' },
-  { label: 'Black',  color: '#111111' },
+  { label: 'Black',  color: '#111111', border: C.crimson },
 ]
 
 function getBeltIndex(beltName: string | null): number {
-  if (!beltName) return BELT_ORDER.length - 1 // default to black for coaches
+  if (!beltName) return BELT_ORDER.length - 1
   const lower = beltName.toLowerCase()
   const idx = BELT_ORDER.findIndex(b => lower.includes(b.label.toLowerCase()))
   return idx === -1 ? BELT_ORDER.length - 1 : idx
@@ -23,24 +26,26 @@ function getBeltIndex(beltName: string | null): number {
 
 interface Props {
   coach: CoachPublicProfile
-  className?: string
   lang: Lang
 }
 
-export function CoachProfileCard({ coach, className, lang }: Props) {
+export function CoachProfileCard({ coach, lang }: Props) {
   const activeBeltIdx = getBeltIndex(coach.beltName)
+  const photo = coach.avatarUrl ?? '/images/coach-portrait.jpg'
+  const role = coach.specialization ?? translations[lang].public.coaches.fallbackRole
 
   function BeltBar() {
     return (
-      <div className="flex items-center gap-2">
+      <div style={{ display: 'flex', gap: 6 }}>
         {BELT_ORDER.map((belt, i) => (
           <div
             key={belt.label}
             title={`${belt.label} Belt`}
-            className={cn('h-2 flex-1 rounded-sm transition-opacity', i > activeBeltIdx ? 'opacity-20' : '')}
             style={{
+              flex: 1, height: 6,
               background: belt.color,
-              border: belt.label === 'Black' && i <= activeBeltIdx ? '1px solid oklch(58% 0.21 28)' : undefined,
+              opacity: i > activeBeltIdx ? 0.15 : 1,
+              border: belt.border && i <= activeBeltIdx ? `1px solid ${belt.border}` : undefined,
             }}
           />
         ))}
@@ -48,109 +53,105 @@ export function CoachProfileCard({ coach, className, lang }: Props) {
     )
   }
 
-  const photo = coach.avatarUrl ?? '/images/coach-portrait.jpg'
-  const role = coach.specialization ?? translations[lang].public.coaches.fallbackRole
-
   return (
-    <div className={cn('w-full', className)}>
-      {/* Desktop: photo left overlapping card right */}
-      <div className="hidden md:flex items-center">
-        <motion.div
-          initial={{ opacity: 0, x: -16 }}
-          animate={{ opacity: 1, x: 0 }}
-          transition={{ duration: 0.5 }}
-          className="relative z-10 w-[360px] h-[460px] flex-shrink-0 rounded-2xl overflow-hidden shadow-2xl"
-        >
+    <div style={{ width: '100%' }}>
+      {/* Desktop: photo left overlapping card */}
+      <div className="hidden md:flex" style={{ alignItems: 'center' }}>
+        <div style={{
+          position: 'relative', zIndex: 10,
+          width: 340, height: 440, flexShrink: 0,
+          overflow: 'hidden',
+        }}>
           <Image
             src={photo}
             alt={`${coach.name} — Favorite Jiu-Jitsu`}
             fill
-            className="object-cover object-top"
-            sizes="360px"
+            style={{ objectFit: 'cover', objectPosition: 'top' }}
+            sizes="340px"
             priority
           />
-        </motion.div>
+        </div>
 
-        <motion.div
-          initial={{ opacity: 0, x: 16 }}
-          animate={{ opacity: 1, x: 0 }}
-          transition={{ duration: 0.5, delay: 0.1 }}
-          className="flex-1 bg-background rounded-2xl shadow-xl border border-border/40 p-8 pl-24 ml-[-80px]"
-        >
-          <div className="flex items-center gap-3 mb-4">
-            <span className="h-px w-10 bg-primary" />
-            <span className="text-xs font-bold uppercase tracking-widest text-primary">
+        <div style={{
+          flex: 1, background: C.ink,
+          border: `1px solid ${C.border}`,
+          padding: '36px 36px 36px 100px',
+          marginLeft: -64,
+        }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 16 }}>
+            <span style={{ width: 28, height: 1, background: C.crimson }} />
+            <span style={{ fontFamily: 'var(--f-mono)', fontSize: 9, fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.18em', color: C.crimson }}>
               {role}
             </span>
           </div>
 
-          <h2 className="text-3xl sm:text-4xl font-black leading-tight text-foreground mb-2">
-            {coach.name.toUpperCase()}
+          <h2 style={{
+            fontFamily: 'var(--f-display)', fontSize: 'clamp(28px, 4vw, 44px)',
+            fontWeight: 900, color: C.chalk, textTransform: 'uppercase',
+            letterSpacing: '-0.02em', lineHeight: 0.9, margin: '0 0 8px',
+          }}>
+            {coach.name}
           </h2>
 
           {coach.achievements && (
-            <p className="text-xs font-semibold uppercase tracking-wider text-primary/80 mb-6">
+            <p style={{ fontFamily: 'var(--f-mono)', fontSize: 10, fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.14em', color: `${C.crimson}bb`, marginBottom: 20 }}>
               {coach.achievements}
             </p>
           )}
 
           {coach.bio && (
-            <div className="space-y-3 text-sm text-muted-foreground mb-8">
-              <p>{coach.bio}</p>
-            </div>
+            <p style={{ fontFamily: 'var(--f-serif)', fontSize: 14, color: C.muted, lineHeight: 1.7, fontStyle: 'italic', marginBottom: 24 }}>
+              {coach.bio}
+            </p>
           )}
 
           <BeltBar />
-        </motion.div>
+        </div>
       </div>
 
       {/* Mobile: stacked */}
       <div className="md:hidden">
-        <motion.div
-          initial={{ opacity: 0, y: 8 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.4 }}
-          className="w-full aspect-[3/4] rounded-2xl overflow-hidden shadow-xl mb-6"
-        >
+        <div style={{ width: '100%', aspectRatio: '3/4', overflow: 'hidden', marginBottom: 0 }}>
           <Image
             src={photo}
             alt={`${coach.name} — Favorite Jiu-Jitsu`}
             width={400}
             height={533}
-            className="w-full h-full object-cover object-top"
+            style={{ width: '100%', height: '100%', objectFit: 'cover', objectPosition: 'top', display: 'block' }}
             priority
           />
-        </motion.div>
+        </div>
 
-        <motion.div
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          transition={{ duration: 0.4, delay: 0.15 }}
-          className="bg-background rounded-2xl shadow-xl border border-border/40 p-6"
-        >
-          <div className="flex items-center gap-2 mb-3">
-            <span className="h-px w-8 bg-primary" />
-            <span className="text-xs font-bold uppercase tracking-widest text-primary">
+        <div style={{ background: C.ink, border: `1px solid ${C.border}`, borderTop: 'none', padding: '24px 20px' }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 12 }}>
+            <span style={{ width: 20, height: 1, background: C.crimson }} />
+            <span style={{ fontFamily: 'var(--f-mono)', fontSize: 9, fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.18em', color: C.crimson }}>
               {role}
             </span>
           </div>
 
-          <h2 className="text-2xl font-black text-foreground mb-1">
-            {coach.name.toUpperCase()}
+          <h2 style={{
+            fontFamily: 'var(--f-display)', fontSize: 32, fontWeight: 900,
+            color: C.chalk, textTransform: 'uppercase', letterSpacing: '-0.02em',
+            lineHeight: 0.9, margin: '0 0 8px',
+          }}>
+            {coach.name}
           </h2>
 
           {coach.achievements && (
-            <p className="text-xs font-semibold uppercase tracking-wider text-primary/80 mb-4">
+            <p style={{ fontFamily: 'var(--f-mono)', fontSize: 9, fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.12em', color: `${C.crimson}bb`, marginBottom: 16 }}>
               {coach.achievements}
             </p>
           )}
 
           {coach.bio && (
-            <p className="text-sm text-muted-foreground mb-6">{coach.bio}</p>
+            <p style={{ fontFamily: 'var(--f-serif)', fontSize: 14, color: C.muted, lineHeight: 1.7, fontStyle: 'italic', marginBottom: 20 }}>
+              {coach.bio}
+            </p>
           )}
 
           <BeltBar />
-        </motion.div>
+        </div>
       </div>
     </div>
   )
