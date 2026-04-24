@@ -2,8 +2,8 @@ import type { Metadata } from 'next'
 import { GymTimer } from '@/components/timer/GymTimer'
 
 export const metadata: Metadata = {
-  title: 'BJJ Timer | Favorite BJJ',
-  description: 'Trainingstimer für Brazilian Jiu-Jitsu — Runden, Pausen, Auswertung.',
+  title: 'Sporttimer | Favorite BJJ',
+  description: 'Trainingstimer für alle Kampfsportarten — BJJ, Boxing, Wrestling, MMA, HIIT und mehr.',
 }
 
 export default function TimerPage() {
