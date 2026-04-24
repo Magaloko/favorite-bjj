@@ -1,253 +1,220 @@
 'use client'
 
-import { Card, CardContent, CardHeader } from '@/components/ui/card'
-import { TimelineContent } from '@/components/ui/timeline-animation'
-import { VerticalCutReveal } from '@/components/ui/vertical-cut-reveal'
-import { cn } from '@/lib/utils'
 import NumberFlow from '@number-flow/react'
 import { Baby, CheckCheck, GraduationCap, Sparkles, Swords, type LucideIcon } from 'lucide-react'
-import { motion } from 'framer-motion'
 import Link from 'next/link'
-import { useRef, useState } from 'react'
-import { type PricingCategory, type PricingPlan, type PricingTier } from '@/lib/pricing'
+import { useState } from 'react'
+import { type PricingPlan, type PricingTier } from '@/lib/pricing'
 import { translations, type Lang } from '@/lib/i18n'
 
-const CATEGORY_ICONS: Record<PricingCategory, LucideIcon> = {
-  students: GraduationCap,
-  adults: Swords,
-  kids: Baby,
+const C = {
+  crimson: '#dc2626', chalk: '#f5f5f0', muted: '#9a9a96',
+  dim: '#6b6b68', ink: '#0a0a0a', border: 'rgba(245,245,240,0.08)',
+}
+
+const CATEGORY_ICONS: Record<string, LucideIcon> = {
+  students: GraduationCap, adults: Swords, kids: Baby,
 }
 
 type Duration = 12 | 6 | 3 | 1
-
 const DURATIONS: Duration[] = [12, 6, 3, 1]
 
-function DurationSwitch({
-  selected,
-  onChange,
-  className,
-  durationLabels,
-  save30Label,
-}: {
-  selected: Duration
-  onChange: (d: Duration) => void
-  className?: string
-  durationLabels: Record<Duration, string>
-  save30Label: string
-}) {
-  return (
-    <div className={cn('flex justify-center', className)}>
-      <div className="relative z-10 mx-auto flex w-fit rounded-xl border border-border bg-card p-1">
-        {DURATIONS.map((d) => (
-          <button
-            key={d}
-            onClick={() => onChange(d)}
-            className={cn(
-              'relative z-10 h-11 cursor-pointer rounded-lg px-4 text-sm font-semibold transition-colors sm:px-6',
-              selected === d ? 'text-primary-foreground' : 'text-muted-foreground hover:text-foreground',
-            )}
-          >
-            {selected === d && (
-              <motion.span
-                layoutId="duration-switch"
-                className="absolute left-0 top-0 h-11 w-full rounded-lg bg-primary shadow-sm"
-                transition={{ type: 'spring', stiffness: 500, damping: 30 }}
-              />
-            )}
-            <span className="relative">
-              {durationLabels[d]}
-              {d === 12 && (
-                <span className="ml-2 hidden rounded-full bg-primary/10 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-primary sm:inline">
-                  {save30Label}
-                </span>
-              )}
-            </span>
-          </button>
-        ))}
-      </div>
-    </div>
-  )
-}
-
 function tierFor(plan: PricingPlan, duration: Duration): PricingTier {
-  return plan.tiers.find((t) => t.durationMonths === duration) ?? plan.tiers[0]
+  return plan.tiers.find(t => t.durationMonths === duration) ?? plan.tiers[0]
 }
 
-interface LandingPricingProps { plans: PricingPlan[]; lang: Lang }
+interface Props { plans: PricingPlan[]; lang: Lang }
 
-export function LandingPricing({ plans: PRICING_PLANS, lang }: LandingPricingProps) {
+export function LandingPricing({ plans, lang }: Props) {
   const [duration, setDuration] = useState<Duration>(12)
-  const pricingRef = useRef<HTMLDivElement>(null)
   const tp = translations[lang].public.pricing
 
   const DURATION_LABELS: Record<Duration, string> = {
-    12: tp.duration12,
-    6: tp.duration6,
-    3: tp.duration3,
-    1: tp.duration1,
-  }
-
-  const revealVariants = {
-    visible: (i: number) => ({
-      y: 0,
-      opacity: 1,
-      filter: 'blur(0px)',
-      transition: { delay: i * 0.15, duration: 0.5 },
-    }),
-    hidden: { filter: 'blur(10px)', y: -20, opacity: 0 },
+    12: tp.duration12, 6: tp.duration6, 3: tp.duration3, 1: tp.duration1,
   }
 
   return (
-    <section id="preise" ref={pricingRef} className="relative mx-auto max-w-7xl px-4 py-20">
-      <article className="mb-6 max-w-2xl space-y-4 text-left">
-        <h2 className="mb-4 text-4xl font-black text-foreground md:text-6xl">
-          <VerticalCutReveal
-            splitBy="words"
-            staggerDuration={0.12}
-            staggerFrom="first"
-            reverse
-            containerClassName="justify-start"
-            transition={{ type: 'spring', stiffness: 250, damping: 40, delay: 0 }}
-          >
+    <section id="preise" style={{ background: C.ink, padding: '80px 0' }}>
+      <div style={{ maxWidth: 1280, margin: '0 auto', padding: '0 24px' }}>
+
+        {/* Header */}
+        <div style={{ marginBottom: 48 }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 12 }}>
+            <span style={{ width: 18, height: 2, background: C.crimson }} />
+            <span style={{ fontFamily: 'var(--f-mono)', fontSize: 10, letterSpacing: '0.22em', textTransform: 'uppercase', color: C.muted, fontWeight: 600 }}>
+              Mitgliedschaft
+            </span>
+          </div>
+          <h2 style={{
+            fontFamily: 'var(--f-display)', fontSize: 'clamp(36px, 5vw, 64px)',
+            fontWeight: 900, color: C.chalk, textTransform: 'uppercase',
+            letterSpacing: '-0.02em', lineHeight: 0.9, margin: 0,
+          }}>
             {tp.heading}
-          </VerticalCutReveal>
-        </h2>
+          </h2>
+          <p style={{ fontFamily: 'var(--f-serif)', fontSize: 16, color: C.muted, marginTop: 16, maxWidth: 560, lineHeight: 1.6, fontStyle: 'italic' }}>
+            {tp.subtitle}
+          </p>
+        </div>
 
-        <TimelineContent
-          as="p"
-          animationNum={0}
-          timelineRef={pricingRef}
-          customVariants={revealVariants}
-          className="w-full text-sm text-muted-foreground md:text-base"
-        >
-          {tp.subtitle}
-        </TimelineContent>
-      </article>
-
-      <TimelineContent
-        as="div"
-        animationNum={1}
-        timelineRef={pricingRef}
-        customVariants={revealVariants}
-        className="mb-8 flex justify-center"
-      >
-        <DurationSwitch selected={duration} onChange={setDuration} durationLabels={DURATION_LABELS} save30Label={tp.save30} />
-      </TimelineContent>
-
-      <div className="grid gap-4 py-6 md:grid-cols-3">
-        {PRICING_PLANS.map((plan, index) => {
-          const tier = tierFor(plan, duration)
-          const isPopular = plan.category === 'adults'
-          const Icon = CATEGORY_ICONS[plan.category]
-          return (
-            <TimelineContent
-              key={plan.category}
-              as="div"
-              animationNum={2 + index}
-              timelineRef={pricingRef}
-              customVariants={revealVariants}
+        {/* Duration toggle */}
+        <div style={{ display: 'flex', gap: 0, marginBottom: 40, border: `1px solid ${C.border}`, width: 'fit-content' }}>
+          {DURATIONS.map(d => (
+            <button
+              key={d}
+              onClick={() => setDuration(d)}
+              style={{
+                padding: '10px 20px', fontFamily: 'var(--f-mono)', fontSize: 10,
+                fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.14em',
+                background: duration === d ? C.crimson : 'transparent',
+                color: duration === d ? C.chalk : C.dim,
+                border: 'none', cursor: 'pointer', transition: 'all 0.15s',
+                display: 'flex', alignItems: 'center', gap: 8,
+              }}
             >
-              <Card
-                className={cn(
-                  'relative h-full border',
-                  isPopular ? 'border-primary/60 bg-primary/[0.03] ring-1 ring-primary/30' : 'border-border bg-card',
-                )}
+              {DURATION_LABELS[d]}
+              {d === 12 && (
+                <span style={{
+                  fontFamily: 'var(--f-mono)', fontSize: 8, fontWeight: 700, letterSpacing: '0.1em',
+                  padding: '1px 6px',
+                  background: duration === 12 ? 'rgba(245,245,240,0.2)' : 'rgba(220,38,38,0.15)',
+                  color: duration === 12 ? C.chalk : C.crimson,
+                }}>
+                  {tp.save30}
+                </span>
+              )}
+            </button>
+          ))}
+        </div>
+
+        {/* Pricing cards */}
+        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))', gap: 1, background: C.border }}>
+          {plans.map(plan => {
+            const tier = tierFor(plan, duration)
+            const isPopular = plan.category === 'adults'
+            const Icon = CATEGORY_ICONS[plan.category] ?? Swords
+            return (
+              <div
+                key={plan.category}
+                style={{
+                  background: isPopular ? 'rgba(220,38,38,0.05)' : C.ink,
+                  padding: '32px 28px',
+                  display: 'flex', flexDirection: 'column',
+                  borderTop: isPopular ? `2px solid ${C.crimson}` : `2px solid transparent`,
+                  position: 'relative',
+                }}
               >
-                <CardHeader className="text-left">
-                  <div className="flex items-start justify-between">
-                    <div>
-                      <Icon className="mb-2 h-8 w-8 text-primary" strokeWidth={1.5} aria-hidden="true" />
-                      <h3 className="text-2xl font-black text-foreground md:text-3xl">{plan.titleDe}</h3>
-                      {plan.subtitleDe && (
-                        <p className="mt-1 text-xs text-muted-foreground">{plan.subtitleDe}</p>
-                      )}
+                {isPopular && (
+                  <div style={{
+                    position: 'absolute', top: 16, right: 16,
+                    fontFamily: 'var(--f-mono)', fontSize: 8, fontWeight: 700,
+                    letterSpacing: '0.14em', textTransform: 'uppercase',
+                    background: C.crimson, color: C.chalk, padding: '3px 10px',
+                  }}>
+                    {tp.popular}
+                  </div>
+                )}
+
+                <Icon size={24} color={isPopular ? C.crimson : C.muted} strokeWidth={1.5} style={{ marginBottom: 16 }} />
+
+                <div style={{ fontFamily: 'var(--f-display)', fontSize: 28, fontWeight: 900, color: C.chalk, textTransform: 'uppercase', letterSpacing: '-0.01em', marginBottom: 4 }}>
+                  {plan.titleDe}
+                </div>
+                {plan.subtitleDe && (
+                  <div style={{ fontFamily: 'var(--f-mono)', fontSize: 9, color: C.dim, letterSpacing: '0.1em', textTransform: 'uppercase', marginBottom: 24 }}>
+                    {plan.subtitleDe}
+                  </div>
+                )}
+
+                {/* Price */}
+                <div style={{ display: 'flex', alignItems: 'baseline', gap: 8, marginBottom: 4 }}>
+                  <span style={{ fontFamily: 'var(--f-mono)', fontSize: 48, fontWeight: 900, color: C.chalk, letterSpacing: '-0.04em', lineHeight: 1 }}>
+                    <NumberFlow value={tier.pricePerMonth} format={{ style: 'currency', currency: 'EUR', maximumFractionDigits: 0 }} />
+                  </span>
+                  <span style={{ fontFamily: 'var(--f-mono)', fontSize: 10, color: C.dim, textTransform: 'uppercase', letterSpacing: '0.1em' }}>
+                    {tp.perMonth}
+                  </span>
+                </div>
+                {tier.totalPrice !== null && (
+                  <div style={{ fontFamily: 'var(--f-mono)', fontSize: 10, color: C.dim, marginBottom: 28 }}>
+                    {tp.total}{' '}
+                    <NumberFlow value={tier.totalPrice} format={{ style: 'currency', currency: 'EUR', maximumFractionDigits: 0 }} />
+                    {duration === 12 && (
+                      <span style={{ color: C.crimson, fontWeight: 700, marginLeft: 8 }}>· {tp.save30}</span>
+                    )}
+                  </div>
+                )}
+
+                {/* CTA */}
+                <Link
+                  href="/trial"
+                  style={{
+                    display: 'block', textAlign: 'center',
+                    padding: '14px 0', marginBottom: 28,
+                    fontFamily: 'var(--f-mono)', fontSize: 11, fontWeight: 700,
+                    textTransform: 'uppercase', letterSpacing: '0.18em',
+                    textDecoration: 'none',
+                    background: isPopular ? C.crimson : 'transparent',
+                    color: isPopular ? C.chalk : C.chalk,
+                    border: isPopular ? 'none' : `1px solid rgba(245,245,240,0.25)`,
+                    transition: 'opacity 0.15s',
+                  }}
+                >
+                  {tp.bookTrial}
+                </Link>
+
+                {/* All durations comparison */}
+                <div style={{ borderTop: `1px solid ${C.border}`, paddingTop: 20 }}>
+                  <div style={{ fontFamily: 'var(--f-mono)', fontSize: 8, textTransform: 'uppercase', letterSpacing: '0.14em', color: C.dim, marginBottom: 12 }}>
+                    {tp.allDurations}
+                  </div>
+                  <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
+                    {plan.tiers.map(t => (
+                      <div
+                        key={t.durationMonths}
+                        style={{
+                          display: 'flex', alignItems: 'center', justifyContent: 'space-between',
+                          fontFamily: 'var(--f-mono)', fontSize: 11,
+                          color: t.durationMonths === duration ? C.chalk : C.dim,
+                          fontWeight: t.durationMonths === duration ? 700 : 400,
+                        }}
+                      >
+                        <span style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
+                          {t.durationMonths === duration && <CheckCheck size={12} color={C.crimson} />}
+                          {DURATION_LABELS[t.durationMonths as Duration]}
+                        </span>
+                        <span>{t.pricePerMonth}{tp.perMonthAbbr}</span>
+                      </div>
+                    ))}
+                  </div>
+                  {plan.noteDe && (
+                    <div style={{
+                      display: 'flex', alignItems: 'flex-start', gap: 8,
+                      marginTop: 16, padding: '10px 12px',
+                      background: 'rgba(245,245,240,0.03)',
+                      border: `1px solid ${C.border}`,
+                    }}>
+                      <Sparkles size={12} color={C.crimson} strokeWidth={2} style={{ flexShrink: 0, marginTop: 1 }} />
+                      <span style={{ fontFamily: 'var(--f-mono)', fontSize: 9, color: C.muted, lineHeight: 1.5 }}>{plan.noteDe}</span>
                     </div>
-                    {isPopular && (
-                      <span className="rounded-full bg-primary px-3 py-1 text-xs font-bold text-primary-foreground">
-                        {tp.popular}
-                      </span>
-                    )}
-                  </div>
-
-                  <div className="mt-6 flex items-baseline">
-                    <span className="text-5xl font-black text-foreground">
-                      <NumberFlow
-                        value={tier.pricePerMonth}
-                        format={{ style: 'currency', currency: 'EUR', maximumFractionDigits: 0 }}
-                      />
-                    </span>
-                    <span className="ml-2 text-sm text-muted-foreground">{tp.perMonth}</span>
-                  </div>
-                  {tier.totalPrice !== null && (
-                    <p className="mt-1 font-mono text-xs text-muted-foreground">
-                      {tp.total} <NumberFlow
-                        value={tier.totalPrice}
-                        format={{ style: 'currency', currency: 'EUR', maximumFractionDigits: 0 }}
-                      />
-                      {duration === 12 && <span className="ml-2 font-sans font-bold text-primary">· {tp.save30}</span>}
-                    </p>
                   )}
-                </CardHeader>
+                </div>
+              </div>
+            )
+          })}
+        </div>
 
-                <CardContent>
-                  <Link
-                    href="/trial"
-                    className={cn(
-                      'mb-6 block rounded-lg py-3 text-center text-sm font-bold uppercase tracking-wider transition-opacity hover:opacity-90',
-                      isPopular
-                        ? 'bg-primary text-primary-foreground shadow-sm'
-                        : 'border border-border bg-foreground text-background',
-                    )}
-                  >
-                    {tp.bookTrial}
-                  </Link>
-
-                  <div className="space-y-3 border-t border-border pt-4">
-                    <p className="text-xs font-bold uppercase tracking-widest text-muted-foreground">{tp.allDurations}</p>
-                    <ul className="space-y-1.5">
-                      {plan.tiers.map((t) => (
-                        <li
-                          key={t.durationMonths}
-                          className={cn(
-                            'flex items-center justify-between text-sm',
-                            t.durationMonths === duration ? 'font-bold text-foreground' : 'text-muted-foreground',
-                          )}
-                        >
-                          <span className="flex items-center gap-2">
-                            {t.durationMonths === duration && (
-                              <CheckCheck size={14} className="text-primary" />
-                            )}
-                            {DURATION_LABELS[t.durationMonths as Duration]}
-                          </span>
-                          <span className="font-mono">{t.pricePerMonth}{tp.perMonthAbbr}</span>
-                        </li>
-                      ))}
-                    </ul>
-                    {plan.noteDe && (
-                      <p className="mt-3 flex items-center gap-2 rounded-md bg-muted/40 px-3 py-2 text-xs text-muted-foreground">
-                        <Sparkles className="h-3.5 w-3.5 flex-shrink-0 text-primary" strokeWidth={2} aria-hidden="true" />
-                        <span>{plan.noteDe}</span>
-                      </p>
-                    )}
-                  </div>
-                </CardContent>
-              </Card>
-            </TimelineContent>
-          )
-        })}
+        {/* Full overview link */}
+        <div style={{ textAlign: 'center', marginTop: 28 }}>
+          <Link href="/preise" style={{
+            fontFamily: 'var(--f-mono)', fontSize: 10, fontWeight: 700,
+            textTransform: 'uppercase', letterSpacing: '0.18em',
+            color: C.crimson, textDecoration: 'none',
+          }}>
+            {tp.fullOverview} →
+          </Link>
+        </div>
       </div>
-
-      <TimelineContent
-        as="div"
-        animationNum={5}
-        timelineRef={pricingRef}
-        customVariants={revealVariants}
-        className="mt-6 text-center"
-      >
-        <Link href="/preise" className="text-sm font-bold text-primary hover:underline">
-          {tp.fullOverview}
-        </Link>
-      </TimelineContent>
     </section>
   )
 }
