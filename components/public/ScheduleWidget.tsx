@@ -66,7 +66,6 @@ function ClassCard({ cls, levelLabels }: { cls: PublicSession; levelLabels: Reco
   return (
     <div style={{
       position: 'relative',
-      borderLeft: `3px solid ${accent}`,
       background: 'rgba(245,245,240,0.02)',
       borderTop: `1px solid ${C.border}`,
       borderRight: `1px solid ${C.border}`,
