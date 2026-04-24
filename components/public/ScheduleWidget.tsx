@@ -2,7 +2,6 @@
 
 import { useState, useTransition } from 'react'
 import { ChevronLeft, ChevronRight, CalendarDays } from 'lucide-react'
-import { cn } from '@/lib/utils/cn'
 import { translations, type Lang } from '@/lib/i18n'
 import { getWeekScheduleAction } from '@/app/actions/schedule'
 
@@ -19,8 +18,8 @@ export interface PublicSession {
 export interface PublicDaySchedule {
   dayLabel: string
   dayShort: string
-  dateLabel: string   // e.g. "27.04"
-  isoDate: string     // e.g. "2026-04-27"
+  dateLabel: string
+  isoDate: string
   sessions: PublicSession[]
 }
 
@@ -29,48 +28,22 @@ interface Props {
   lang: Lang
 }
 
-const LEVEL_BAR: Record<PublicSession['level'], string> = {
-  beginner: 'bg-border',
-  all:      'bg-primary',
-  advanced: 'bg-blue-500',
-  kids:     'bg-yellow-400',
+// AXIS colour tokens
+const C = {
+  crimson: '#dc2626',
+  chalk:   '#f5f5f0',
+  muted:   '#9a9a96',
+  dim:     '#6b6b68',
+  ink:     '#0a0a0a',
+  border:  'rgba(245,245,240,0.08)',
+  borderHover: 'rgba(245,245,240,0.2)',
 }
 
-const LEVEL_TEXT: Record<PublicSession['level'], string> = {
-  beginner: 'text-muted-foreground',
-  all:      'text-primary',
-  advanced: 'text-blue-400',
-  kids:     'text-yellow-400',
-}
-
-function ClassCard({ cls, levelLabels }: { cls: PublicSession; levelLabels: Record<PublicSession['level'], string> }) {
-  return (
-    <div className="relative overflow-hidden border border-border bg-card p-3 transition-colors hover:border-primary/50 hover:bg-muted">
-      <div className={cn('absolute left-0 top-0 h-full w-1', LEVEL_BAR[cls.level])} />
-      <div className="pl-3">
-        <div className="flex items-start justify-between gap-2">
-          <p className="text-sm font-black leading-tight text-foreground">{cls.name}</p>
-          <span className={cn(
-            'shrink-0 rounded px-1.5 py-0.5 text-[10px] font-bold tracking-wider',
-            cls.gi
-              ? 'bg-primary/10 text-primary'
-              : 'border border-border bg-muted text-muted-foreground'
-          )}>
-            {cls.gi ? 'GI' : 'NO-GI'}
-          </span>
-        </div>
-        <p className="mt-1 font-mono text-xs font-bold text-foreground">
-          {cls.time} – {cls.endTime}
-        </p>
-        <p className={cn('mt-0.5 text-[10px] font-semibold uppercase tracking-wider', LEVEL_TEXT[cls.level])}>
-          {levelLabels[cls.level]}
-        </p>
-        <p className="mt-1.5 truncate text-[10px] text-muted-foreground">
-          👤 {cls.trainer}
-        </p>
-      </div>
-    </div>
-  )
+const LEVEL_COLOR: Record<PublicSession['level'], string> = {
+  beginner: C.dim,
+  all:      C.crimson,
+  advanced: '#3b82f6',
+  kids:     '#f59e0b',
 }
 
 function shiftWeek(isoDate: string, weeks: number): string {
@@ -88,6 +61,43 @@ function fmtWeekRange(start?: string, end?: string): string {
   return `${sStr} – ${eStr}`
 }
 
+function ClassCard({ cls, levelLabels }: { cls: PublicSession; levelLabels: Record<PublicSession['level'], string> }) {
+  const accent = LEVEL_COLOR[cls.level]
+  return (
+    <div style={{
+      position: 'relative',
+      borderLeft: `3px solid ${accent}`,
+      background: 'rgba(245,245,240,0.02)',
+      border: `1px solid ${C.border}`,
+      borderLeft: `3px solid ${accent}`,
+      padding: '10px 12px',
+      transition: 'border-color 0.15s',
+    }}>
+      <div style={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', gap: 8, marginBottom: 4 }}>
+        <span style={{ fontFamily: 'var(--f-display)', fontSize: 13, fontWeight: 900, textTransform: 'uppercase', color: C.chalk, lineHeight: 1.2 }}>
+          {cls.name}
+        </span>
+        <span style={{
+          fontFamily: 'var(--f-mono)', fontSize: 8, fontWeight: 700, letterSpacing: '0.1em',
+          padding: '2px 6px', border: `1px solid ${cls.gi ? C.crimson : C.border}`,
+          color: cls.gi ? C.crimson : C.dim, whiteSpace: 'nowrap', flexShrink: 0,
+        }}>
+          {cls.gi ? 'GI' : 'NO-GI'}
+        </span>
+      </div>
+      <div style={{ fontFamily: 'var(--f-mono)', fontSize: 11, fontWeight: 700, color: C.chalk, marginBottom: 2 }}>
+        {cls.time} – {cls.endTime}
+      </div>
+      <div style={{ fontFamily: 'var(--f-mono)', fontSize: 9, fontWeight: 700, letterSpacing: '0.1em', textTransform: 'uppercase', color: accent, marginBottom: 4 }}>
+        {levelLabels[cls.level]}
+      </div>
+      <div style={{ fontFamily: 'var(--f-mono)', fontSize: 9, color: C.dim }}>
+        {cls.trainer}
+      </div>
+    </div>
+  )
+}
+
 export function ScheduleWidget({ schedule: initialSchedule, lang }: Props) {
   const [schedule, setSchedule] = useState(initialSchedule)
   const [activeDay, setActiveDay] = useState(0)
@@ -102,9 +112,8 @@ export function ScheduleWidget({ schedule: initialSchedule, lang }: Props) {
   }
 
   const weekStart = schedule[0]?.isoDate
-  const weekEnd = schedule[schedule.length - 1]?.isoDate
-  const initialStart = initialSchedule[0]?.isoDate
-  const isCurrentWeek = weekStart === initialStart
+  const weekEnd   = schedule[schedule.length - 1]?.isoDate
+  const isCurrentWeek = weekStart === initialSchedule[0]?.isoDate
 
   function loadWeek(direction: -1 | 1) {
     if (!weekStart) return
@@ -118,62 +127,76 @@ export function ScheduleWidget({ schedule: initialSchedule, lang }: Props) {
 
   function goToCurrentWeek() {
     startTransition(async () => {
-      const today = new Date().toISOString().slice(0, 10)
-      const data = await getWeekScheduleAction(today)
+      const data = await getWeekScheduleAction(new Date().toISOString().slice(0, 10))
       setSchedule(data)
       setActiveDay(0)
     })
   }
 
+  const navBtn: React.CSSProperties = {
+    display: 'flex', alignItems: 'center', justifyContent: 'center',
+    width: 36, height: 36,
+    border: `1px solid ${C.border}`,
+    background: 'transparent', color: C.muted, cursor: 'pointer',
+    transition: 'all 0.15s',
+  }
+
   return (
-    <section id="trainingsplan" className="bg-background py-16 sm:py-24">
-      <div className="mx-auto max-w-7xl px-4 sm:px-6">
-        <div className="mb-8 flex flex-wrap items-end justify-between gap-4">
+    <section
+      id="trainingsplan"
+      style={{ background: C.ink, padding: '80px 0', opacity: isPending ? 0.6 : 1, transition: 'opacity 0.2s' }}
+    >
+      <div style={{ maxWidth: 1280, margin: '0 auto', padding: '0 24px' }}>
+
+        {/* Section header */}
+        <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'flex-end', justifyContent: 'space-between', gap: 20, marginBottom: 40 }}>
           <div>
-            <p className="mb-1 text-xs font-bold uppercase tracking-[0.3em] text-primary">
-              {ts.eyebrow}
-            </p>
-            <h2 className="text-3xl font-black text-foreground sm:text-4xl">
+            <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 12 }}>
+              <span style={{ width: 18, height: 2, background: C.crimson, flexShrink: 0 }} />
+              <span style={{ fontFamily: 'var(--f-mono)', fontSize: 10, letterSpacing: '0.22em', textTransform: 'uppercase', color: C.muted, fontWeight: 600 }}>
+                {ts.eyebrow}
+              </span>
+            </div>
+            <h2 style={{
+              fontFamily: 'var(--f-display)', fontSize: 'clamp(36px, 5vw, 64px)',
+              fontWeight: 900, color: C.chalk, textTransform: 'uppercase',
+              letterSpacing: '-0.02em', lineHeight: 0.9, margin: 0,
+            }}>
               {ts.heading}
             </h2>
           </div>
 
           {/* Week navigation */}
-          <div className="flex items-center gap-2">
-            <button
-              type="button"
-              onClick={() => loadWeek(-1)}
-              disabled={isPending}
-              aria-label="Vorherige Woche"
-              className="flex h-9 w-9 items-center justify-center border border-border bg-card text-muted-foreground transition-colors hover:border-primary hover:text-primary disabled:opacity-40"
-            >
+          <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+            <button style={navBtn} onClick={() => loadWeek(-1)} disabled={isPending} aria-label="Vorherige Woche">
               <ChevronLeft size={16} />
             </button>
-            <div className="min-w-[180px] border border-border bg-card px-4 py-2 text-center">
-              <div className="font-mono text-[9px] uppercase tracking-widest text-muted-foreground">
-                {isCurrentWeek ? 'Diese Woche' : 'KW-Übersicht'}
+            <div style={{
+              border: `1px solid ${C.border}`, padding: '8px 16px',
+              minWidth: 170, textAlign: 'center',
+            }}>
+              <div style={{ fontFamily: 'var(--f-mono)', fontSize: 8, letterSpacing: '0.18em', textTransform: 'uppercase', color: C.dim, marginBottom: 2 }}>
+                {isCurrentWeek ? 'Diese Woche' : 'Woche'}
               </div>
-              <div className="font-mono text-xs font-bold text-foreground">
+              <div style={{ fontFamily: 'var(--f-mono)', fontSize: 12, fontWeight: 700, color: C.chalk }}>
                 {fmtWeekRange(weekStart, weekEnd)}
               </div>
             </div>
-            <button
-              type="button"
-              onClick={() => loadWeek(1)}
-              disabled={isPending}
-              aria-label="Nächste Woche"
-              className="flex h-9 w-9 items-center justify-center border border-border bg-card text-muted-foreground transition-colors hover:border-primary hover:text-primary disabled:opacity-40"
-            >
+            <button style={navBtn} onClick={() => loadWeek(1)} disabled={isPending} aria-label="Nächste Woche">
               <ChevronRight size={16} />
             </button>
             {!isCurrentWeek && (
               <button
-                type="button"
                 onClick={goToCurrentWeek}
                 disabled={isPending}
-                aria-label="Zur aktuellen Woche"
-                title="Zur aktuellen Woche"
-                className="flex h-9 items-center gap-1.5 border border-primary bg-transparent px-3 font-mono text-[10px] font-bold uppercase tracking-widest text-primary transition-colors hover:bg-primary hover:text-primary-foreground disabled:opacity-40"
+                style={{
+                  display: 'flex', alignItems: 'center', gap: 6,
+                  height: 36, padding: '0 12px',
+                  border: `1px solid ${C.crimson}`, background: 'transparent',
+                  color: C.crimson, fontFamily: 'var(--f-mono)', fontSize: 9,
+                  fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.14em',
+                  cursor: 'pointer',
+                }}
               >
                 <CalendarDays size={12} />
                 Heute
@@ -182,61 +205,70 @@ export function ScheduleWidget({ schedule: initialSchedule, lang }: Props) {
           </div>
         </div>
 
-        {/* Desktop: full 7-column week grid */}
-        <div className="hidden md:block">
-          <div className="grid grid-cols-7 gap-3">
-            {schedule.map(day => (
-              <div key={day.isoDate}>
-                <div className="mb-3 border-b-2 border-primary pb-2 text-center">
-                  <p className="text-xs font-black uppercase tracking-widest text-primary">{day.dayShort}</p>
-                  <p className="mt-0.5 text-[10px] text-muted-foreground">{day.dayLabel}</p>
-                  <p className="mt-0.5 font-mono text-[10px] font-bold text-foreground">{day.dateLabel}</p>
+        {/* Desktop: 7-column grid */}
+        <div className="hidden md:grid" style={{ gridTemplateColumns: 'repeat(7, 1fr)', gap: 1, background: C.border }}>
+          {schedule.map((day, di) => (
+            <div key={day.isoDate} style={{ background: C.ink, padding: '0 1px' }}>
+              {/* Day header */}
+              <div style={{
+                borderBottom: `2px solid ${C.crimson}`,
+                padding: '10px 0 8px', marginBottom: 10, textAlign: 'center',
+              }}>
+                <div style={{ fontFamily: 'var(--f-mono)', fontSize: 10, fontWeight: 900, letterSpacing: '0.18em', textTransform: 'uppercase', color: C.crimson }}>
+                  {day.dayShort}
                 </div>
-                {day.sessions.length === 0 ? (
-                  <div className="flex h-20 items-center justify-center text-[10px] uppercase tracking-wider text-muted-foreground/40">
-                    {ts.noTraining}
-                  </div>
-                ) : (
-                  <div className="flex flex-col gap-2">
-                    {day.sessions.map(cls => (
-                      <ClassCard key={`${cls.id}`} cls={cls} levelLabels={LEVEL_LABELS} />
-                    ))}
-                  </div>
-                )}
+                <div style={{ fontFamily: 'var(--f-mono)', fontSize: 9, color: C.dim, marginTop: 2 }}>
+                  {day.dateLabel}
+                </div>
               </div>
-            ))}
-          </div>
+              {day.sessions.length === 0 ? (
+                <div style={{ height: 60, display: 'flex', alignItems: 'center', justifyContent: 'center', fontFamily: 'var(--f-mono)', fontSize: 8, letterSpacing: '0.12em', textTransform: 'uppercase', color: C.dim, opacity: 0.4 }}>
+                  {ts.noTraining}
+                </div>
+              ) : (
+                <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
+                  {day.sessions.map(cls => (
+                    <ClassCard key={cls.id} cls={cls} levelLabels={LEVEL_LABELS} />
+                  ))}
+                </div>
+              )}
+            </div>
+          ))}
         </div>
 
-        {/* Mobile: tab per day */}
+        {/* Mobile: day tabs */}
         <div className="md:hidden">
-          <div className="mb-5 flex gap-1.5 overflow-x-auto pb-1">
+          <div style={{ display: 'flex', gap: 4, overflowX: 'auto', paddingBottom: 4, marginBottom: 20 }}>
             {schedule.map((d, i) => (
               <button
                 key={d.isoDate}
                 onClick={() => setActiveDay(i)}
-                className={cn(
-                  'min-w-[52px] shrink-0 px-3 py-2 text-xs font-black uppercase tracking-wider transition-all',
-                  activeDay === i
-                    ? 'bg-primary text-primary-foreground'
-                    : 'bg-card text-muted-foreground hover:text-foreground'
-                )}
+                style={{
+                  flexShrink: 0, minWidth: 52, padding: '8px 12px',
+                  border: `1px solid ${i === activeDay ? C.crimson : C.border}`,
+                  background: i === activeDay ? C.crimson : 'transparent',
+                  color: i === activeDay ? C.chalk : C.muted,
+                  fontFamily: 'var(--f-mono)', cursor: 'pointer',
+                  textAlign: 'center', transition: 'all 0.15s',
+                }}
               >
-                <div>{d.dayShort}</div>
-                <div className="mt-0.5 font-mono text-[10px] opacity-80">{d.dateLabel}</div>
+                <div style={{ fontSize: 10, fontWeight: 900, letterSpacing: '0.12em', textTransform: 'uppercase' }}>{d.dayShort}</div>
+                <div style={{ fontSize: 9, marginTop: 2, opacity: 0.8 }}>{d.dateLabel}</div>
               </button>
             ))}
           </div>
-          <p className="mb-3 text-sm font-bold uppercase tracking-widest text-foreground">
+
+          <div style={{ fontFamily: 'var(--f-display)', fontSize: 20, fontWeight: 900, textTransform: 'uppercase', color: C.chalk, letterSpacing: '-0.01em', marginBottom: 16 }}>
             {schedule[activeDay]?.dayLabel}
-            <span className="ml-2 font-mono text-xs font-normal text-muted-foreground">
+            <span style={{ fontFamily: 'var(--f-mono)', fontSize: 12, fontWeight: 400, color: C.muted, marginLeft: 10 }}>
               {schedule[activeDay]?.dateLabel}
             </span>
-          </p>
+          </div>
+
           {(schedule[activeDay]?.sessions.length ?? 0) === 0 ? (
-            <p className="text-sm text-muted-foreground">{ts.noTrainingDay}</p>
+            <p style={{ fontFamily: 'var(--f-mono)', fontSize: 12, color: C.dim }}>{ts.noTrainingDay}</p>
           ) : (
-            <div className="flex flex-col gap-2">
+            <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
               {schedule[activeDay]?.sessions.map(cls => (
                 <ClassCard key={cls.id} cls={cls} levelLabels={LEVEL_LABELS} />
               ))}
@@ -245,17 +277,19 @@ export function ScheduleWidget({ schedule: initialSchedule, lang }: Props) {
         </div>
 
         {/* Legend */}
-        <div className="mt-8 flex flex-wrap gap-4">
+        <div style={{ marginTop: 32, display: 'flex', flexWrap: 'wrap', gap: '8px 24px', borderTop: `1px solid ${C.border}`, paddingTop: 20 }}>
           {(Object.keys(LEVEL_LABELS) as PublicSession['level'][]).map(level => (
-            <div key={level} className="flex items-center gap-2">
-              <div className={cn('h-3 w-1 rounded-full', LEVEL_BAR[level])} />
-              <span className="text-xs text-muted-foreground">{LEVEL_LABELS[level]}</span>
+            <div key={level} style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+              <div style={{ width: 3, height: 12, background: LEVEL_COLOR[level] }} />
+              <span style={{ fontFamily: 'var(--f-mono)', fontSize: 9, textTransform: 'uppercase', letterSpacing: '0.12em', color: C.muted }}>
+                {LEVEL_LABELS[level]}
+              </span>
             </div>
           ))}
+          <span style={{ fontFamily: 'var(--f-mono)', fontSize: 9, color: C.dim, marginLeft: 'auto' }}>
+            {ts.footnote}
+          </span>
         </div>
-        <p className="mt-3 text-xs text-muted-foreground">
-          {ts.footnote}
-        </p>
       </div>
     </section>
   )
