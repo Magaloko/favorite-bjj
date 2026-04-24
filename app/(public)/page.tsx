@@ -66,7 +66,7 @@ export default async function HomePage() {
       <Hero slides={slides} lang={lang} heroTagline={gs?.hero_tagline} heroStrip={gs?.hero_strip} />
       <StatsBar />
       <ScheduleWidget schedule={schedule} lang={lang} />
-      <ProgramsGrid lang={lang} />
+      <ProgramsGrid />
       <CoachSection lang={lang} />
       <LandingPricing plans={pricingPlans} lang={lang} />
       <TournamentSection lang={lang} />

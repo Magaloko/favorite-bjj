@@ -4,10 +4,10 @@ import { ProgramsGrid } from '../ProgramsGrid'
 
 describe('ProgramsGrid', () => {
   it('renders all 4 program cards', () => {
-    render(<ProgramsGrid lang="de" />)
-    expect(screen.getByText('Fundamentals')).toBeInTheDocument()
-    expect(screen.getByText(/all levels gi/i)).toBeInTheDocument()
-    expect(screen.getByText(/no-gi/i)).toBeInTheDocument()
-    expect(screen.getByText(/kids bjj/i)).toBeInTheDocument()
+    render(<ProgramsGrid />)
+    expect(screen.getByText('Gi')).toBeInTheDocument()
+    expect(screen.getByText('No-Gi')).toBeInTheDocument()
+    expect(screen.getByText('Wrestling')).toBeInTheDocument()
+    expect(screen.getByText('Kids')).toBeInTheDocument()
   })
 })

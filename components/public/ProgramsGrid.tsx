@@ -1,11 +1,6 @@
 'use client'
 
-import type { Lang } from '@/lib/i18n'
 import { BeltBar } from '@/components/design/BeltBar'
-
-interface ProgramsGridProps {
-  lang: Lang
-}
 
 const PROGRAMS = [
   {
@@ -38,7 +33,7 @@ const PROGRAMS = [
   },
 ]
 
-export function ProgramsGrid({ lang: _lang }: ProgramsGridProps) {
+export function ProgramsGrid() {
   return (
     <section id="programme" style={{ background: '#0a0a0a', padding: '80px 0' }}>
       {/* Section header */}

@@ -28,7 +28,7 @@ export default async function ProgrammePage() {
         </p>
       </div>
 
-      <ProgramsGrid lang={lang} />
+      <ProgramsGrid />
 
       <div className="mx-auto max-w-7xl px-4 pb-16 sm:px-6">
         <div className="border border-border bg-card p-8 text-center">

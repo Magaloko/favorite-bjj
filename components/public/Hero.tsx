@@ -12,20 +12,21 @@ function formatTime(date: Date) {
 
 interface HeroProps {
   slides: HeroSlide[]
-  lang: Lang
+  lang?: Lang
   heroTagline?: string | null
   heroStrip?: string | null
 }
 
-export function Hero({ slides, lang: _lang, heroTagline, heroStrip }: HeroProps) {
+export function Hero({ slides, heroTagline, heroStrip }: HeroProps) {
   const [time, setTime] = useState('')
   const [current, setCurrent] = useState(0)
   const [paused, setPaused] = useState(false)
 
   useEffect(() => {
-    setTime(formatTime(new Date()))
-    const interval = setInterval(() => setTime(formatTime(new Date())), 30000)
-    return () => clearInterval(interval)
+    const update = () => setTime(formatTime(new Date()))
+    const timeoutId = setTimeout(update, 0)
+    const interval = setInterval(update, 30000)
+    return () => { clearTimeout(timeoutId); clearInterval(interval) }
   }, [])
 
   const next = useCallback(() => setCurrent(c => (c + 1) % Math.max(slides.length, 1)), [slides.length])
