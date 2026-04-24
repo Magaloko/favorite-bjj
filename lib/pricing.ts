@@ -32,7 +32,7 @@ export async function getPricingPlans(): Promise<PricingPlan[]> {
     const supabase = await createClient()
     const { data } = await supabase
       .from('pricing_plans')
-      .select('category, duration_months, price_per_month, total_price, highlighted')
+      .select('category, duration_months, price_per_month, total_price, highlighted, active')
       .order('category')
       .order('duration_months', { ascending: false })
 
@@ -40,6 +40,7 @@ export async function getPricingPlans(): Promise<PricingPlan[]> {
 
     const byCategory = new Map<PricingCategory, PricingTier[]>()
     for (const row of data) {
+      if (row.active === false) continue  // skip deactivated rows
       const tiers = byCategory.get(row.category) ?? []
       tiers.push({
         durationMonths: row.duration_months as 1 | 3 | 6 | 12,

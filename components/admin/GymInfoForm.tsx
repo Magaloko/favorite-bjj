@@ -23,6 +23,8 @@ export function GymInfoForm({ initial, lang }: Props) {
     public_transport: (initial as unknown as { public_transport?: string | null }).public_transport ?? '',
     parking_info:     (initial as unknown as { parking_info?: string | null }).parking_info ?? '',
     map_embed_url:    (initial as unknown as { map_embed_url?: string | null }).map_embed_url ?? '',
+    hero_tagline:     (initial as unknown as { hero_tagline?: string | null }).hero_tagline ?? '',
+    hero_strip:       (initial as unknown as { hero_strip?: string | null }).hero_strip ?? '',
   })
   const [error, setError] = useState<string | null>(null)
   const [success, setSuccess] = useState(false)
@@ -84,6 +86,22 @@ export function GymInfoForm({ initial, lang }: Props) {
         <div className="sm:col-span-2">
           <label className={label}>{tg.website}</label>
           <input className={input} value={form.website} onChange={e => setForm({ ...form, website: e.target.value })} />
+        </div>
+
+        <div className="sm:col-span-2 mt-4 border-t border-border pt-4">
+          <p className="mb-2 text-xs font-bold uppercase tracking-widest text-muted-foreground">Hero-Text (Landing Page)</p>
+        </div>
+        <div className="sm:col-span-2">
+          <label className={label}>Motto / Tagline (linke Leiste)</label>
+          <input className={input} value={form.hero_tagline}
+                 onChange={e => setForm({ ...form, hero_tagline: e.target.value })}
+                 placeholder="A ARTE SUAVE" />
+        </div>
+        <div className="sm:col-span-2">
+          <label className={label}>Zusatzinfo (linke Leiste, darunter)</label>
+          <input className={input} value={form.hero_strip}
+                 onChange={e => setForm({ ...form, hero_strip: e.target.value })}
+                 placeholder="EST. 2014 · WIEN · 2. BEZIRK" />
         </div>
 
         <div className="sm:col-span-2 mt-4 border-t border-border pt-4">

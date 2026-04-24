@@ -15,6 +15,34 @@ const updateSchema = z.object({
 
 export type PricingUpdate = z.infer<typeof updateSchema>
 
+export async function togglePricingCategory(
+  category: 'students' | 'adults' | 'kids',
+  active: boolean,
+): Promise<{ success?: true; error?: string }> {
+  const auth = await assertOwner()
+  if ('error' in auth) return { error: auth.error }
+
+  const supabase = await createClient()
+  const { error } = await supabase
+    .from('pricing_plans')
+    .update({ active })
+    .eq('category', category)
+
+  if (error) return { error: `Fehler: ${error.message}` }
+
+  await logAudit({
+    action: 'pricing.category_toggled',
+    targetType: 'pricing_plan',
+    targetId: category,
+    meta: { active },
+  })
+
+  revalidatePath('/')
+  revalidatePath('/preise')
+  revalidatePath('/admin/einstellungen')
+  return { success: true }
+}
+
 export async function updatePricingPlan(
   data: PricingUpdate,
 ): Promise<{ success?: true; error?: string }> {

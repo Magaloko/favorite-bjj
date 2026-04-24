@@ -53,7 +53,7 @@ function getBusinessItems(lang: Lang): NavItem[] {
   const n = translations[lang].admin.nav
   return [
     { key: 'admin-berichte',  href: '/admin/berichte',  label: n.berichte,  Icon: FileText },
-    { key: 'admin-broadcast', href: '/admin/broadcast', label: 'Broadcast', Icon: Megaphone },
+    { key: 'admin-broadcast', href: '/admin/broadcast', label: 'Benachrichtigungen', Icon: Megaphone },
   ]
 }
 
@@ -66,13 +66,14 @@ function getContentItems(lang: Lang): NavItem[] {
   ]
 }
 
-// Gym + Einstellungen + Audit merged into one section
+// Gym + Einstellungen + Audit + Menu anpassen merged into one section
 function getEinstellungenItems(lang: Lang): NavItem[] {
   const n = translations[lang].admin.nav
   return [
-    { key: 'admin-gym',           href: '/admin/gym',           label: n.gym,           Icon: Building2 },
-    { key: 'admin-einstellungen', href: '/admin/einstellungen', label: n.einstellungen, Icon: Settings },
-    { key: 'admin-audit',         href: '/admin/audit',         label: n.audit,         Icon: ScrollText },
+    { key: 'admin-gym',           href: '/admin/gym',                label: n.gym,           Icon: Building2 },
+    { key: 'admin-einstellungen', href: '/admin/einstellungen',      label: n.einstellungen, Icon: Settings },
+    { key: 'admin-audit',         href: '/admin/audit',              label: n.audit,         Icon: ScrollText },
+    { key: 'admin-menu',          href: '/admin/einstellungen/menu', label: 'Menu anpassen', Icon: SlidersHorizontal },
   ]
 }
 
@@ -191,23 +192,11 @@ function SidebarContent({
               <SidebarLink key={key} {...item} active={isActive(item.href)} />
             ))}
 
-            {/* Merged Einstellungen section: Gym + Einstellungen + Audit */}
-            <SectionLabel label="Einstellungen" />
+            {/* Settings section */}
+            <SectionLabel label="System" />
             {einstellungenItems.map(({ key, ...item }) => (
               <SidebarLink key={key} {...item} active={isActive(item.href)} />
             ))}
-            <Link
-              href="/admin/einstellungen/menu"
-              className={cn(
-                'flex items-center gap-3 px-3 py-2.5 text-sm font-medium transition-colors',
-                isActive('/admin/einstellungen/menu')
-                  ? 'bg-primary/10 text-primary'
-                  : 'text-muted-foreground hover:bg-muted hover:text-foreground',
-              )}
-            >
-              <SlidersHorizontal size={16} />
-              Menu anpassen
-            </Link>
           </>
         )}
 
@@ -323,7 +312,7 @@ function MoreSheet({ role, pathname, onClose, onLogout, currentLang }: MoreSheet
     ? [...getContentItems(currentLang), ...getEinstellungenItems(currentLang), ...(role === 'developer' ? getDeveloperItems() : [])]
     : [
         ...getMitgliederItems(currentLang).filter(i => i.key !== 'admin-mitglieder'),
-        ...getBusinessItems(currentLang),
+        ...getBusinessItems(currentLang).filter(i => i.key !== 'admin-berichte'),
         ...getContentItems(currentLang),
         ...getEinstellungenItems(currentLang),
         ...(role === 'developer' ? getDeveloperItems() : []),

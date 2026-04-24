@@ -75,11 +75,11 @@ export const de = {
     nav: {
       dashboard: 'Dashboard',
       checkin: 'Check-In',
-      klassen: 'Training',
+      klassen: 'Sportarten',
       mitglieder: 'Mitglieder',
       guertel: 'Gürtel',
       leads: 'Leads',
-      einstellungen: 'Einstellungen',
+      einstellungen: 'Konfiguration',
       turniere: 'Turniere',
       berichte: 'Berichte',
       audit: 'Audit-Log',

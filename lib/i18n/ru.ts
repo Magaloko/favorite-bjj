@@ -75,11 +75,11 @@ export const ru = {
     nav: {
       dashboard: 'Панель',
       checkin: 'Регистрация',
-      klassen: 'Занятия',
+      klassen: 'Виды спорта',
       mitglieder: 'Участники',
       guertel: 'Ранги',
       leads: 'Заявки',
-      einstellungen: 'Настройки',
+      einstellungen: 'Конфигурация',
       turniere: 'Турниры',
       berichte: 'Отчёты',
       audit: 'Журнал',
