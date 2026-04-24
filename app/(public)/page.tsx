@@ -10,6 +10,7 @@ import { TrialCTA } from '@/components/public/TrialCTA'
 import { BlogSection } from '@/components/public/BlogSection'
 import { TournamentSection } from '@/components/public/TournamentSection'
 import { DirectionsSection } from '@/components/public/DirectionsSection'
+import { QuizSection } from '@/components/public/QuizSection'
 import { getPricingPlans } from '@/lib/pricing'
 import { getWeekSchedule } from '@/lib/schedule'
 import { getActiveHeroSlides } from '@/app/actions/hero-slides'
@@ -41,7 +42,7 @@ export default async function HomePage() {
     getActiveHeroSlides(),
     (supabase as any)
       .from('gym_settings')
-      .select('address_line1, address_line2, postal_code, city, public_transport, parking_info, map_embed_url')
+      .select('address_line1, address_line2, postal_code, city, public_transport, parking_info, map_embed_url, hero_tagline, hero_strip')
       .eq('id', 1)
       .single(),
   ])
@@ -54,19 +55,22 @@ export default async function HomePage() {
     public_transport: string | null
     parking_info: string | null
     map_embed_url: string | null
+    hero_tagline: string | null
+    hero_strip: string | null
   } | null
 
   const fullAddress = gs?.address_line1 ?? gymConfig.address
 
   return (
     <>
-      <Hero slides={slides} lang={lang} />
+      <Hero slides={slides} lang={lang} heroTagline={gs?.hero_tagline} heroStrip={gs?.hero_strip} />
       <StatsBar />
       <ScheduleWidget schedule={schedule} lang={lang} />
-      <ProgramsGrid lang={lang} />
+      <ProgramsGrid />
       <CoachSection lang={lang} />
       <LandingPricing plans={pricingPlans} lang={lang} />
       <TournamentSection lang={lang} />
+      <QuizSection />
       <DirectionsSection
         address={fullAddress}
         postalCode={gs?.postal_code ?? undefined}

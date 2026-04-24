@@ -22,6 +22,8 @@ export interface GymInfoUpdate {
   public_transport?: string | null
   parking_info?: string | null
   map_embed_url?: string | null
+  hero_tagline?: string | null
+  hero_strip?: string | null
 }
 
 export async function updateGymInfo(data: GymInfoUpdate): Promise<{ success?: true; error?: string }> {
@@ -44,6 +46,8 @@ export async function updateGymInfo(data: GymInfoUpdate): Promise<{ success?: tr
     public_transport: data.public_transport?.trim() || null,
     parking_info: data.parking_info?.trim() || null,
     map_embed_url: data.map_embed_url?.trim() || null,
+    hero_tagline: data.hero_tagline?.trim() || null,
+    hero_strip: data.hero_strip?.trim() || null,
     updated_at: new Date().toISOString(),
   }).eq('id', 1)
   if (error) {

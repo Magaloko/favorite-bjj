@@ -1,7 +1,7 @@
 'use client'
 
 import { useState, useTransition } from 'react'
-import { updatePricingPlan } from '@/app/actions/pricing'
+import { updatePricingPlan, togglePricingCategory } from '@/app/actions/pricing'
 import { translations, type Lang } from '@/lib/i18n'
 
 interface Plan {
@@ -11,6 +11,7 @@ interface Plan {
   price_per_month: number
   total_price: number | null
   highlighted: boolean
+  active: boolean
 }
 
 interface Props { plans: Plan[]; lang: Lang }
@@ -19,6 +20,7 @@ export function PricingEditor({ plans: initialPlans, lang }: Props) {
   const tex = translations[lang].admin.einstellungenExtra
   const [plans, setPlans] = useState(initialPlans)
   const [pendingId, setPendingId] = useState<string | null>(null)
+  const [togglePending, setTogglePending] = useState<string | null>(null)
   const [message, setMessage] = useState<{ type: 'success' | 'error'; text: string } | null>(null)
   const [isPending, startTransition] = useTransition()
 
@@ -30,6 +32,23 @@ export function PricingEditor({ plans: initialPlans, lang }: Props) {
 
   function updateLocal(id: string, patch: Partial<Plan>) {
     setPlans(prev => prev.map(p => p.id === id ? { ...p, ...patch } : p))
+  }
+
+  function handleToggleCategory(cat: 'students' | 'adults' | 'kids') {
+    const catPlans = plans.filter(p => p.category === cat)
+    const currentlyActive = catPlans.some(p => p.active)
+    const newActive = !currentlyActive
+    setTogglePending(cat)
+    setMessage(null)
+    togglePricingCategory(cat, newActive).then(result => {
+      if (result.error) {
+        setMessage({ type: 'error', text: result.error })
+      } else {
+        setPlans(prev => prev.map(p => p.category === cat ? { ...p, active: newActive } : p))
+        setMessage({ type: 'success', text: newActive ? `${CATEGORY_LABELS[cat]} aktiviert` : `${CATEGORY_LABELS[cat]} deaktiviert` })
+      }
+      setTogglePending(null)
+    })
   }
 
   function handleSave(plan: Plan) {
@@ -74,11 +93,26 @@ export function PricingEditor({ plans: initialPlans, lang }: Props) {
       )}
 
       <div className="space-y-6">
-        {(['students', 'adults', 'kids'] as const).map(cat => (
+        {(['students', 'adults', 'kids'] as const).map(cat => {
+          const isCatActive = plans.filter(p => p.category === cat).some(p => p.active)
+          return (
           <div key={cat}>
-            <p className="mb-2 text-xs font-bold uppercase tracking-widest text-foreground">
-              {CATEGORY_LABELS[cat]}
-            </p>
+            <div className="mb-2 flex items-center justify-between">
+              <p className={`text-xs font-bold uppercase tracking-widest ${isCatActive ? 'text-foreground' : 'text-muted-foreground line-through'}`}>
+                {CATEGORY_LABELS[cat]}
+              </p>
+              <button
+                onClick={() => handleToggleCategory(cat)}
+                disabled={togglePending === cat}
+                className={`text-[10px] font-bold uppercase tracking-wider px-2 py-1 border transition-colors disabled:opacity-50 ${
+                  isCatActive
+                    ? 'border-destructive text-destructive hover:bg-destructive/10'
+                    : 'border-primary text-primary hover:bg-primary/10'
+                }`}
+              >
+                {togglePending === cat ? '...' : isCatActive ? 'Deaktivieren' : 'Aktivieren'}
+              </button>
+            </div>
             <div className="overflow-x-auto">
               <table className="w-full text-sm">
                 <thead>
@@ -136,7 +170,7 @@ export function PricingEditor({ plans: initialPlans, lang }: Props) {
               </table>
             </div>
           </div>
-        ))}
+        )})}
       </div>
     </div>
   )

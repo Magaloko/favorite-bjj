@@ -2,6 +2,8 @@
 'use client'
 
 import { useState } from 'react'
+import Link from 'next/link'
+import { Lock } from 'lucide-react'
 import { formatTime } from '@/lib/utils/dates'
 import { bookClass, cancelBooking } from '@/app/actions/bookings'
 import { translations, type Lang } from '@/lib/i18n'
@@ -25,9 +27,10 @@ interface Props {
   userBooking: UserBooking | null
   confirmedCount: number
   lang?: Lang
+  hasActiveSubscription?: boolean
 }
 
-export function ClassSlot({ session, userBooking, confirmedCount, lang = 'de' }: Props) {
+export function ClassSlot({ session, userBooking, confirmedCount, lang = 'de', hasActiveSubscription = true }: Props) {
   const t = translations[lang].classSlot
   const [pending, setPending] = useState(false)
   const [booking, setBooking] = useState<UserBooking | null>(userBooking)
@@ -101,7 +104,16 @@ export function ClassSlot({ session, userBooking, confirmedCount, lang = 'de' }:
       </div>
 
       <div className="ml-4 flex-shrink-0">
-        {booking?.status === 'confirmed' || booking?.status === 'waitlisted' ? (
+        {!hasActiveSubscription ? (
+          <Link
+            href="/dashboard"
+            title={t.noSubscriptionHint}
+            className="flex items-center gap-1.5 border border-border px-3 py-1.5 text-xs font-bold uppercase tracking-wider text-muted-foreground opacity-60"
+          >
+            <Lock size={11} />
+            {t.noSubscription}
+          </Link>
+        ) : booking?.status === 'confirmed' || booking?.status === 'waitlisted' ? (
           <button
             onClick={handleCancel}
             disabled={pending || booking.id === 'pending'}

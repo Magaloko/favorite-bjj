@@ -246,6 +246,11 @@ export interface Database {
           house_rules: string | null
           cancellation_policy: string | null
           pricing_info: string | null
+          public_transport: string | null
+          parking_info: string | null
+          map_embed_url: string | null
+          hero_tagline: string | null
+          hero_strip: string | null
           updated_at: string
         }
         Insert: Partial<Database['public']['Tables']['gym_settings']['Row']>
@@ -314,6 +319,7 @@ export interface Database {
           price_per_month: number
           total_price: number | null
           highlighted: boolean
+          active: boolean
           updated_at: string
         }
         Insert: {
@@ -323,6 +329,7 @@ export interface Database {
           price_per_month: number
           total_price?: number | null
           highlighted?: boolean
+          active?: boolean
           updated_at?: string
         }
         Update: Partial<Database['public']['Tables']['pricing_plans']['Insert']>

@@ -10,15 +10,23 @@ function formatTime(date: Date) {
   return date.toLocaleTimeString('de-AT', { hour: '2-digit', minute: '2-digit' })
 }
 
-export function Hero({ slides, lang: _lang }: { slides: HeroSlide[]; lang: Lang }) {
+interface HeroProps {
+  slides: HeroSlide[]
+  lang?: Lang
+  heroTagline?: string | null
+  heroStrip?: string | null
+}
+
+export function Hero({ slides, heroTagline, heroStrip }: HeroProps) {
   const [time, setTime] = useState('')
   const [current, setCurrent] = useState(0)
   const [paused, setPaused] = useState(false)
 
   useEffect(() => {
-    setTime(formatTime(new Date()))
-    const interval = setInterval(() => setTime(formatTime(new Date())), 30000)
-    return () => clearInterval(interval)
+    const update = () => setTime(formatTime(new Date()))
+    const timeoutId = setTimeout(update, 0)
+    const interval = setInterval(update, 30000)
+    return () => { clearTimeout(timeoutId); clearInterval(interval) }
   }, [])
 
   const next = useCallback(() => setCurrent(c => (c + 1) % Math.max(slides.length, 1)), [slides.length])
@@ -37,7 +45,7 @@ export function Hero({ slides, lang: _lang }: { slides: HeroSlide[]; lang: Lang 
         minHeight: '100svh',
         display: 'flex',
         flexDirection: 'column',
-        justifyContent: 'flex-end',
+        justifyContent: 'center',
         overflow: 'hidden',
         padding: '0 0 60px',
       }}
@@ -77,11 +85,11 @@ export function Hero({ slides, lang: _lang }: { slides: HeroSlide[]; lang: Lang 
         writingMode: 'vertical-rl',
         textOrientation: 'mixed',
       }}>
-        <span style={{ fontFamily: 'var(--f-mono)', fontSize: 9, letterSpacing: '0.18em', textTransform: 'uppercase', color: '#6b6b68' }}>
-          EST. 2014 · WIEN · 2. BEZIRK
+        <span style={{ fontFamily: 'var(--f-mono)', fontSize: 9, letterSpacing: '0.18em', textTransform: 'uppercase', color: '#8c8c89' }}>
+          {heroStrip ?? 'EST. 2014 · WIEN · 2. BEZIRK'}
         </span>
         <span style={{ fontFamily: 'var(--f-mono)', fontSize: 9, letterSpacing: '0.18em', textTransform: 'uppercase', color: '#dc2626' }}>
-          A ARTE SUAVE
+          {heroTagline ?? 'A ARTE SUAVE'}
         </span>
       </div>
 
@@ -118,7 +126,7 @@ export function Hero({ slides, lang: _lang }: { slides: HeroSlide[]; lang: Lang 
         <div style={{ height: 3, background: 'rgba(245,245,240,0.1)', position: 'relative' }}>
           <div style={{ height: '100%', width: '72%', background: '#dc2626' }} />
         </div>
-        <div style={{ fontFamily: 'var(--f-mono)', fontSize: 9, color: '#6b6b68', marginTop: 4 }}>
+        <div style={{ fontFamily: 'var(--f-mono)', fontSize: 9, color: '#8c8c89', marginTop: 4 }}>
           18 / 25 Plätze
         </div>
       </div>
@@ -186,7 +194,7 @@ export function Hero({ slides, lang: _lang }: { slides: HeroSlide[]; lang: Lang 
               textTransform: 'uppercase',
               letterSpacing: '0.18em',
               textDecoration: 'none',
-              border: '1px solid rgba(245,245,240,0.4)',
+              border: '1px solid rgba(245,245,240,0.7)',
             }}
           >
             Stundenplan

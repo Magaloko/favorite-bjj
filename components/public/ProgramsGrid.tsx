@@ -1,9 +1,6 @@
-import type { Lang } from '@/lib/i18n'
-import { BeltBar } from '@/components/design/BeltBar'
+'use client'
 
-interface ProgramsGridProps {
-  lang: Lang
-}
+import { BeltBar } from '@/components/design/BeltBar'
 
 const PROGRAMS = [
   {
@@ -36,7 +33,7 @@ const PROGRAMS = [
   },
 ]
 
-export function ProgramsGrid({ lang: _lang }: ProgramsGridProps) {
+export function ProgramsGrid() {
   return (
     <section id="programme" style={{ background: '#0a0a0a', padding: '80px 0' }}>
       {/* Section header */}
@@ -60,16 +57,10 @@ export function ProgramsGrid({ lang: _lang }: ProgramsGridProps) {
         </h2>
       </div>
 
-      {/* 4-column grid */}
+      {/* Responsive grid: 1 col mobile → 2 col tablet → 4 col desktop */}
       <div
-        style={{
-          maxWidth: 1280,
-          margin: '0 auto',
-          padding: '0 24px',
-          display: 'grid',
-          gridTemplateColumns: 'repeat(4, 1fr)',
-          gap: 2,
-        }}
+        className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4"
+        style={{ maxWidth: 1280, margin: '0 auto', padding: '0 24px', gap: 2 }}
       >
         {PROGRAMS.map(prog => (
           <div
@@ -97,7 +88,7 @@ export function ProgramsGrid({ lang: _lang }: ProgramsGridProps) {
             <div style={{
               fontFamily: 'var(--f-mono)',
               fontSize: 10,
-              color: '#6b6b68',
+              color: '#8c8c89',
               letterSpacing: '0.14em',
               marginBottom: 16,
             }}>
@@ -107,7 +98,7 @@ export function ProgramsGrid({ lang: _lang }: ProgramsGridProps) {
             {/* Giant class name */}
             <div style={{
               fontFamily: 'var(--f-display)',
-              fontSize: 72,
+              fontSize: 'clamp(48px, 8vw, 72px)',
               fontWeight: 900,
               color: '#f5f5f0',
               textTransform: 'uppercase',
@@ -138,12 +129,16 @@ export function ProgramsGrid({ lang: _lang }: ProgramsGridProps) {
             {/* Sessions per week */}
             <div style={{
               fontFamily: 'var(--f-mono)',
-              fontSize: 10,
-              color: '#dc2626',
-              letterSpacing: '0.1em',
+              fontSize: 11,
+              color: '#f5f5f0',
+              letterSpacing: '0.08em',
               textTransform: 'uppercase',
+              display: 'flex',
+              alignItems: 'center',
+              gap: 8,
             }}>
-              {prog.sessions} Klassen/Woche →
+              <span style={{ color: '#dc2626', fontWeight: 700, fontSize: 16 }}>{prog.sessions}×</span>
+              <span style={{ color: '#9a9a96' }}>Klassen / Woche</span>
             </div>
           </div>
         ))}

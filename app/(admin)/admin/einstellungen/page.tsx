@@ -28,7 +28,7 @@ export default async function EinstellungenPage() {
     supabase.from('class_types').select('id, name, description, level, gi, image_url').order('name'),
     supabase.from('profiles').select('id, full_name, role').eq('role', 'coach').order('full_name'),
     supabase.from('profiles').select('id, full_name, role').eq('role', 'member').order('full_name'),
-    supabase.from('pricing_plans').select('id, category, duration_months, price_per_month, total_price, highlighted').order('category').order('duration_months', { ascending: false }),
+    supabase.from('pricing_plans').select('id, category, duration_months, price_per_month, total_price, highlighted, active').order('category').order('duration_months', { ascending: false }),
   ])
 
   const types = (classTypesResult.data ?? []) as {
@@ -57,6 +57,7 @@ export default async function EinstellungenPage() {
           price_per_month: Number(p.price_per_month),
           total_price: p.total_price !== null ? Number(p.total_price) : null,
           highlighted: p.highlighted,
+          active: p.active ?? true,
         }))} lang={lang} />
       </div>
 
