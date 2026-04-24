@@ -92,7 +92,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
                                                   gtag('js', new Date());
                                                             gtag('config', 'G-2629W64F4R');
                                                                     `}
-                  </Script>Script>
+                  </Script>
                 <body
                           className={`${archivoNarrow.variable} ${archivo.variable} ${jetbrainsMono.variable} ${newsreader.variable}`}
                           data-theme={dark ? 'dark' : 'light'}
@@ -101,8 +101,8 @@ export default async function RootLayout({ children }: { children: React.ReactNo
                   {children}
                         <Script id="register-sw" strategy="afterInteractive">
                           {`if ('serviceWorker' in navigator) { navigator.serviceWorker.register('/sw.js').catch(console.error); }`}
-                        </Script>Script>
-                </body>body>
-          </html>html>
+                        </Script>
+                </body>
+          </html>
         )
-}</Script>
+}
