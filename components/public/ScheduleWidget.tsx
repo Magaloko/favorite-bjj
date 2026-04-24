@@ -243,6 +243,7 @@ export function ScheduleWidget({ schedule: initialSchedule, lang }: Props) {
             {schedule.map((d, i) => (
               <button
                 key={d.isoDate}
+                aria-label={d.dayShort}
                 onClick={() => setActiveDay(i)}
                 style={{
                   flexShrink: 0, minWidth: 52, padding: '8px 12px',

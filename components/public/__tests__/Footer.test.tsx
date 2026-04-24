@@ -44,7 +44,7 @@ describe('Footer', () => {
   it('renders gym address from settings', async () => {
     const ui = await Footer({ lang: 'de' })
     render(ui)
-    expect(screen.getByText(/strindberggasse/i)).toBeInTheDocument()
+    expect(screen.getByText(/johannagasse/i)).toBeInTheDocument()
   })
 
   it('renders Kontakt link pointing to /kontakt', async () => {

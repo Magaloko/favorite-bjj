@@ -5,7 +5,7 @@ import { TrialCTA } from '../TrialCTA'
 describe('TrialCTA', () => {
   it('renders the CTA headline', () => {
     render(<TrialCTA lang="de" />)
-    expect(screen.getByText(/1 woche kostenlos/i)).toBeInTheDocument()
+    expect(screen.getByText(/erste woche gratis/i)).toBeInTheDocument()
   })
 
   it('renders a link to /trial', () => {
