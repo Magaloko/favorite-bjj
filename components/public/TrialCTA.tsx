@@ -1,46 +1,64 @@
 import Link from 'next/link'
 import { translations, type Lang } from '@/lib/i18n'
 
-interface TrialCTAProps {
-  lang: Lang
+const C = {
+  crimson: '#dc2626', chalk: '#f5f5f0', muted: '#9a9a96',
+  dim: '#6b6b68', border: 'rgba(245,245,240,0.15)',
 }
 
-export function TrialCTA({ lang }: TrialCTAProps) {
+export function TrialCTA({ lang }: { lang: Lang }) {
   const t = translations[lang].public.trialCta
   return (
-    <section className="relative overflow-hidden bg-primary py-24 sm:py-32">
-      <div className="relative z-10 mx-auto max-w-3xl px-4 text-center sm:px-6">
-        <p className="mb-5 text-xs font-black uppercase tracking-[0.5em] text-primary-foreground/60">
-          {t.eyebrow}
-        </p>
+    <section style={{ background: C.crimson, padding: '80px 0', position: 'relative', overflow: 'hidden' }}>
+      {/* Subtle texture grid */}
+      <div style={{
+        position: 'absolute', inset: 0, pointerEvents: 'none',
+        backgroundImage: 'linear-gradient(rgba(245,245,240,0.03) 1px, transparent 1px), linear-gradient(90deg, rgba(245,245,240,0.03) 1px, transparent 1px)',
+        backgroundSize: '48px 48px',
+      }} />
 
-        <h2 className="mb-6 text-5xl font-black leading-none tracking-tight text-primary-foreground sm:text-6xl lg:text-7xl">
+      <div style={{ position: 'relative', maxWidth: 720, margin: '0 auto', padding: '0 24px', textAlign: 'center' }}>
+        <div style={{ fontFamily: 'var(--f-mono)', fontSize: 9, fontWeight: 700, letterSpacing: '0.5em', textTransform: 'uppercase', color: 'rgba(245,245,240,0.5)', marginBottom: 20 }}>
+          {t.eyebrow}
+        </div>
+
+        <h2 style={{
+          fontFamily: 'var(--f-display)', fontSize: 'clamp(48px, 10vw, 96px)',
+          fontWeight: 900, color: C.chalk, textTransform: 'uppercase',
+          letterSpacing: '-0.03em', lineHeight: 0.88, margin: '0 0 24px',
+        }}>
           {t.heading}
         </h2>
 
-        <p className="mb-2 text-xl font-bold text-primary-foreground">
+        <p style={{ fontFamily: 'var(--f-display)', fontSize: 'clamp(16px, 2.5vw, 22px)', fontWeight: 700, color: C.chalk, textTransform: 'uppercase', marginBottom: 8 }}>
           {t.subtext}
         </p>
-        <p className="mb-10 text-sm text-primary-foreground/70">
+        <p style={{ fontFamily: 'var(--f-mono)', fontSize: 12, color: 'rgba(245,245,240,0.65)', lineHeight: 1.6, marginBottom: 36 }}>
           {t.descriptive}
         </p>
 
-        <div className="mx-auto mb-10 flex max-w-xs items-center gap-4">
-          <span className="h-px flex-1 bg-primary-foreground/20" />
-          <span className="text-xs font-black uppercase tracking-widest text-primary-foreground/50">
+        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 16, maxWidth: 320, margin: '0 auto 36px' }}>
+          <span style={{ flex: 1, height: 1, background: C.border }} />
+          <span style={{ fontFamily: 'var(--f-mono)', fontSize: 8, fontWeight: 700, letterSpacing: '0.4em', textTransform: 'uppercase', color: 'rgba(245,245,240,0.4)', whiteSpace: 'nowrap' }}>
             {t.levelsWelcome}
           </span>
-          <span className="h-px flex-1 bg-primary-foreground/20" />
+          <span style={{ flex: 1, height: 1, background: C.border }} />
         </div>
 
         <Link
           href="/trial"
-          className="inline-block bg-primary-foreground px-14 py-5 text-sm font-black tracking-widest text-primary shadow-2xl transition-all hover:scale-105 hover:shadow-primary-foreground/20 active:scale-100"
+          style={{
+            display: 'inline-block', background: C.chalk,
+            padding: '18px 48px',
+            fontFamily: 'var(--f-mono)', fontSize: 11, fontWeight: 700,
+            textTransform: 'uppercase', letterSpacing: '0.22em',
+            color: C.crimson, textDecoration: 'none',
+          }}
         >
           {t.button}
         </Link>
 
-        <p className="mt-8 text-xs text-primary-foreground/40">
+        <p style={{ fontFamily: 'var(--f-mono)', fontSize: 9, color: 'rgba(245,245,240,0.35)', marginTop: 24, letterSpacing: '0.08em' }}>
           Johannagasse 29-35/15/R02, 1040 Wien · @favorite.jiujitsu.academy
         </p>
       </div>

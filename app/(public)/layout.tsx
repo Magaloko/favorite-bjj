@@ -13,7 +13,7 @@ export default async function PublicLayout({ children }: { children: React.React
   return (
     <>
       <NavBar currentLang={lang} enabledPages={enabledPages} />
-      <main className="pt-20">{children}</main>
+      <main style={{ paddingTop: 64 }}>{children}</main>
       <Footer lang={lang} />
       <CookieBanner lang={lang} />
     </>

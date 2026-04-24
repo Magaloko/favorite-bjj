@@ -4,51 +4,63 @@ import { useEffect, useState } from 'react'
 import Link from 'next/link'
 import { translations, type Lang } from '@/lib/i18n'
 
-const STORAGE_KEY = 'axis-cookie-consent'
-
-interface CookieBannerProps {
-  lang: Lang
+const C = {
+  crimson: '#dc2626', chalk: '#f5f5f0', muted: '#9a9a96',
+  dim: '#6b6b68', ink: '#0a0a0a', border: 'rgba(245,245,240,0.1)',
 }
 
-export function CookieBanner({ lang }: CookieBannerProps) {
+const STORAGE_KEY = 'axis-cookie-consent'
+
+export function CookieBanner({ lang }: { lang: Lang }) {
   const [visible, setVisible] = useState(false)
   const t = translations[lang].public.cookies
 
   useEffect(() => {
-    const saved = typeof window !== 'undefined' ? localStorage.getItem(STORAGE_KEY) : null
-    if (!saved) setVisible(true)
+    if (!localStorage.getItem(STORAGE_KEY)) setVisible(true)
   }, [])
 
-  function accept() {
-    localStorage.setItem(STORAGE_KEY, 'accepted')
-    setVisible(false)
-  }
-
-  function dismiss() {
-    localStorage.setItem(STORAGE_KEY, 'dismissed')
-    setVisible(false)
-  }
+  function accept() { localStorage.setItem(STORAGE_KEY, 'accepted'); setVisible(false) }
+  function dismiss() { localStorage.setItem(STORAGE_KEY, 'dismissed'); setVisible(false) }
 
   if (!visible) return null
 
   return (
-    <div className="fixed bottom-0 left-0 right-0 z-50 border-t-2 border-primary bg-card p-4 shadow-2xl sm:p-5">
-      <div className="mx-auto flex max-w-5xl flex-col items-start gap-4 sm:flex-row sm:items-center sm:justify-between">
-        <p className="text-xs text-foreground sm:text-sm">
-          {t.text}
-          {' '}
-          <Link href="/impressum" className="underline hover:text-primary">{t.privacy}</Link>
+    <div style={{
+      position: 'fixed', bottom: 0, left: 0, right: 0, zIndex: 50,
+      background: '#0d0d0c',
+      borderTop: `2px solid ${C.crimson}`,
+      padding: '16px 20px',
+    }}>
+      <div style={{
+        maxWidth: 1280, margin: '0 auto',
+        display: 'flex', flexWrap: 'wrap', alignItems: 'center',
+        justifyContent: 'space-between', gap: 16,
+      }}>
+        <p style={{ fontFamily: 'var(--f-mono)', fontSize: 11, color: C.muted, lineHeight: 1.5, flex: 1, minWidth: 240 }}>
+          {t.text}{' '}
+          <Link href="/impressum" style={{ color: C.chalk, textDecoration: 'underline' }}>{t.privacy}</Link>
         </p>
-        <div className="flex w-full gap-2 sm:w-auto">
+        <div style={{ display: 'flex', gap: 10, flexShrink: 0 }}>
           <button
             onClick={dismiss}
-            className="flex-1 border border-border px-4 py-2 text-xs font-bold uppercase tracking-wider text-muted-foreground hover:text-foreground sm:flex-initial"
+            style={{
+              padding: '12px 20px', border: `1px solid ${C.border}`,
+              background: 'transparent',
+              fontFamily: 'var(--f-mono)', fontSize: 10, fontWeight: 700,
+              textTransform: 'uppercase', letterSpacing: '0.14em', color: C.muted,
+              cursor: 'pointer', minWidth: 80,
+            }}
           >
             {t.ok}
           </button>
           <button
             onClick={accept}
-            className="flex-1 bg-primary px-4 py-2 text-xs font-bold uppercase tracking-wider text-primary-foreground hover:opacity-90 sm:flex-initial"
+            style={{
+              padding: '12px 20px', background: C.crimson, border: 'none',
+              fontFamily: 'var(--f-mono)', fontSize: 10, fontWeight: 700,
+              textTransform: 'uppercase', letterSpacing: '0.14em', color: C.chalk,
+              cursor: 'pointer', minWidth: 80,
+            }}
           >
             {t.accept}
           </button>

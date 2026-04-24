@@ -5,11 +5,15 @@ import Image from 'next/image'
 import { usePathname } from 'next/navigation'
 import { useEffect, useState } from 'react'
 import { Menu, X, LogIn } from 'lucide-react'
-import { cn } from '@/lib/utils/cn'
 import { LanguageSwitcher } from '@/components/LanguageSwitcher'
 import { translations, type Lang } from '@/lib/i18n'
 import gymConfig from '@/gym.config'
 import type { NavPageKey } from '@/lib/nav-pages'
+
+const C = {
+  crimson: '#dc2626', chalk: '#f5f5f0', muted: '#9a9a96',
+  dim: '#6b6b68', ink: '#0a0a0a', border: 'rgba(245,245,240,0.08)',
+}
 
 function getNavLinks(lang: Lang, enabledPages?: Set<NavPageKey>) {
   const t = translations[lang].public.navbar
@@ -20,17 +24,9 @@ function getNavLinks(lang: Lang, enabledPages?: Set<NavPageKey>) {
     { href: '/preise',        label: t.preise,        key: 'preise'        as NavPageKey },
     { href: '/kontakt',       label: t.kontakt,       key: 'kontakt'       as NavPageKey },
   ]
-
-  // Insert blog if both gymConfig and enabledPages allow it
   const blogEnabled = enabledPages ? enabledPages.has('blog') : gymConfig.features.blog
-  if (blogEnabled) {
-    links.splice(4, 0, { href: '/blog', label: t.blog, key: 'blog' as NavPageKey })
-  }
-
-  // Filter by enabled pages (if provided from DB)
-  if (enabledPages) {
-    return links.filter(link => enabledPages.has(link.key))
-  }
+  if (blogEnabled) links.splice(4, 0, { href: '/blog', label: t.blog, key: 'blog' as NavPageKey })
+  if (enabledPages) return links.filter(link => enabledPages.has(link.key))
   return links
 }
 
@@ -41,7 +37,6 @@ function isActive(pathname: string, href: string) {
 
 interface NavBarProps {
   currentLang: Lang
-  /** Set of enabled page keys from the nav_pages DB table. If undefined, falls back to gymConfig. */
   enabledPages?: Set<NavPageKey>
 }
 
@@ -64,110 +59,167 @@ export function NavBar({ currentLang, enabledPages }: NavBarProps) {
 
   return (
     <>
-      <nav className="fixed top-0 z-50 w-full border-b border-white/10 bg-black backdrop-blur-md">
-        <div className="mx-auto flex max-w-7xl items-center justify-between gap-4 px-4 py-3 sm:px-6">
-          <Link href="/" aria-label={t.ariaHome} className="shrink-0">
+      {/* Top bar */}
+      <nav style={{
+        position: 'fixed', top: 0, left: 0, right: 0, zIndex: 50,
+        background: 'rgba(10,10,10,0.92)',
+        backdropFilter: 'blur(12px)',
+        borderBottom: `1px solid ${C.border}`,
+      }}>
+        <div style={{
+          maxWidth: 1280, margin: '0 auto',
+          display: 'flex', alignItems: 'center', justifyContent: 'space-between',
+          padding: '0 20px', height: 64,
+        }}>
+          {/* Logo */}
+          <Link href="/" aria-label={t.ariaHome} style={{ flexShrink: 0, lineHeight: 0 }}>
             <Image
               src={gymConfig.logo}
               alt={gymConfig.name}
               width={160}
-              height={48}
+              height={44}
               priority
-              className="h-10 w-auto object-contain sm:h-12"
+              style={{ height: 40, width: 'auto', objectFit: 'contain' }}
             />
           </Link>
 
-          <div className="hidden items-center gap-6 lg:gap-8 md:flex">
+          {/* Desktop links */}
+          <div className="hidden md:flex" style={{ alignItems: 'center', gap: 32 }}>
             {navLinks.map(link => {
               const active = isActive(pathname, link.href)
               return (
                 <Link
                   key={link.href}
                   href={link.href}
-                  className={cn(
-                    'relative text-sm transition-colors',
-                    active
-                      ? 'font-semibold text-white'
-                      : 'text-white/70 hover:text-white'
-                  )}
+                  style={{
+                    position: 'relative',
+                    fontFamily: 'var(--f-mono)', fontSize: 11, fontWeight: active ? 700 : 400,
+                    letterSpacing: '0.1em', textTransform: 'uppercase',
+                    color: active ? C.chalk : C.muted,
+                    textDecoration: 'none',
+                    paddingBottom: 4,
+                  }}
                 >
                   {link.label}
                   {active && (
-                    <span
-                      aria-hidden
-                      className="absolute -bottom-[18px] left-0 right-0 h-[2px] bg-primary"
-                    />
+                    <span style={{
+                      position: 'absolute', bottom: -20, left: 0, right: 0,
+                      height: 2, background: C.crimson,
+                    }} />
                   )}
                 </Link>
               )
             })}
           </div>
 
-          <div className="hidden items-center gap-3 md:flex">
+          {/* Desktop actions */}
+          <div className="hidden md:flex" style={{ alignItems: 'center', gap: 10 }}>
             <LanguageSwitcher currentLang={currentLang} />
             {!isPublicOnly && (
               <Link
                 href="/login"
-                className="flex items-center gap-1.5 border border-white/30 px-4 py-2 text-sm font-bold tracking-wide text-white transition-colors hover:bg-white/10"
+                style={{
+                  display: 'flex', alignItems: 'center', gap: 6,
+                  border: `1px solid ${C.border}`, padding: '10px 16px',
+                  fontFamily: 'var(--f-mono)', fontSize: 10, fontWeight: 700,
+                  textTransform: 'uppercase', letterSpacing: '0.14em',
+                  color: C.chalk, textDecoration: 'none', height: 40,
+                }}
               >
-                <LogIn size={15} />
+                <LogIn size={13} />
                 {t.login}
               </Link>
             )}
             <Link
               href="/trial"
-              className="bg-primary px-5 py-2 text-sm font-black tracking-widest text-primary-foreground transition-colors hover:bg-primary/90"
+              style={{
+                display: 'inline-flex', alignItems: 'center', justifyContent: 'center',
+                background: C.crimson, padding: '10px 20px', height: 40,
+                fontFamily: 'var(--f-mono)', fontSize: 10, fontWeight: 700,
+                textTransform: 'uppercase', letterSpacing: '0.18em',
+                color: C.chalk, textDecoration: 'none',
+              }}
             >
               {t.trialCta}
             </Link>
           </div>
 
+          {/* Mobile hamburger */}
           <button
-            className="text-white md:hidden"
+            className="md:hidden"
             onClick={() => setOpen(v => !v)}
             aria-label={open ? t.ariaCloseMenu : t.ariaOpenMenu}
             aria-expanded={open}
+            style={{
+              display: 'flex', alignItems: 'center', justifyContent: 'center',
+              width: 44, height: 44, background: 'none', border: 'none',
+              color: C.chalk, cursor: 'pointer', flexShrink: 0,
+            }}
           >
-            {open ? <X size={26} /> : <Menu size={26} />}
+            {open ? <X size={24} /> : <Menu size={24} />}
           </button>
         </div>
       </nav>
 
-      {/* Mobile drawer + backdrop */}
+      {/* Backdrop */}
       <div
-        className={cn(
-          'fixed inset-0 z-40 bg-black/40 backdrop-blur-sm transition-opacity md:hidden',
-          open ? 'opacity-100' : 'pointer-events-none opacity-0'
-        )}
         onClick={() => setOpen(false)}
         aria-hidden="true"
+        className="md:hidden"
+        style={{
+          position: 'fixed', inset: 0, zIndex: 40,
+          background: 'rgba(0,0,0,0.5)',
+          backdropFilter: 'blur(4px)',
+          opacity: open ? 1 : 0,
+          pointerEvents: open ? 'auto' : 'none',
+          transition: 'opacity 0.2s',
+        }}
       />
+
+      {/* Mobile drawer */}
       <aside
-        className={cn(
-          'fixed right-0 top-0 z-50 h-full w-[82%] max-w-sm bg-black shadow-2xl transition-transform duration-300 md:hidden',
-          open ? 'translate-x-0' : 'translate-x-full'
-        )}
         aria-hidden={!open}
         aria-label={t.ariaMainMenu}
+        className="md:hidden"
+        style={{
+          position: 'fixed', top: 0, right: 0, bottom: 0, zIndex: 50,
+          width: '80%', maxWidth: 320,
+          background: '#0d0d0c',
+          borderLeft: `1px solid ${C.border}`,
+          transform: open ? 'translateX(0)' : 'translateX(100%)',
+          transition: 'transform 0.28s cubic-bezier(0.4,0,0.2,1)',
+          display: 'flex', flexDirection: 'column',
+          overflowY: 'auto',
+        }}
       >
-        <div className="flex items-center justify-between border-b border-white/10 px-5 py-4">
+        {/* Drawer header */}
+        <div style={{
+          display: 'flex', alignItems: 'center', justifyContent: 'space-between',
+          borderBottom: `1px solid ${C.border}`, padding: '0 20px', height: 64,
+          flexShrink: 0,
+        }}>
           <Image
             src={gymConfig.logo}
             alt={gymConfig.name}
             width={140}
-            height={40}
-            className="h-9 w-auto object-contain"
+            height={36}
+            style={{ height: 36, width: 'auto', objectFit: 'contain' }}
           />
           <button
             onClick={() => setOpen(false)}
             aria-label={t.ariaCloseMenu}
-            className="text-white"
+            style={{
+              display: 'flex', alignItems: 'center', justifyContent: 'center',
+              width: 44, height: 44, background: 'none', border: 'none',
+              color: C.chalk, cursor: 'pointer',
+            }}
           >
-            <X size={26} />
+            <X size={22} />
           </button>
         </div>
 
-        <div className="flex flex-col px-5 py-6">
+        {/* Drawer links */}
+        <div style={{ flex: 1, padding: '8px 0' }}>
           {navLinks.map(link => {
             const active = isActive(pathname, link.href)
             return (
@@ -175,38 +227,53 @@ export function NavBar({ currentLang, enabledPages }: NavBarProps) {
                 key={link.href}
                 href={link.href}
                 onClick={() => setOpen(false)}
-                className={cn(
-                  'border-b border-white/10 py-4 text-base transition-colors',
-                  active
-                    ? 'font-bold text-primary'
-                    : 'text-white hover:text-primary'
-                )}
+                style={{
+                  display: 'block', padding: '18px 24px',
+                  borderBottom: `1px solid ${C.border}`,
+                  fontFamily: 'var(--f-mono)', fontSize: 12, fontWeight: active ? 700 : 400,
+                  letterSpacing: '0.12em', textTransform: 'uppercase',
+                  color: active ? C.crimson : C.chalk,
+                  textDecoration: 'none',
+                }}
               >
                 {link.label}
               </Link>
             )
           })}
+        </div>
 
+        {/* Drawer bottom actions */}
+        <div style={{ padding: '20px 20px 32px', flexShrink: 0, display: 'flex', flexDirection: 'column', gap: 10 }}>
           {!isPublicOnly && (
             <Link
               href="/login"
               onClick={() => setOpen(false)}
-              className="mt-4 flex items-center justify-center gap-2 border border-white/30 py-3 text-sm font-bold text-white transition-colors hover:bg-white/10"
+              style={{
+                display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8,
+                border: `1px solid ${C.border}`, padding: '14px 0',
+                fontFamily: 'var(--f-mono)', fontSize: 11, fontWeight: 700,
+                textTransform: 'uppercase', letterSpacing: '0.14em',
+                color: C.chalk, textDecoration: 'none',
+              }}
             >
-              <LogIn size={16} />
+              <LogIn size={14} />
               {t.login}
             </Link>
           )}
-
           <Link
             href="/trial"
             onClick={() => setOpen(false)}
-            className="mt-4 bg-primary px-5 py-3 text-center text-sm font-black tracking-widest text-primary-foreground transition-colors hover:bg-primary/90"
+            style={{
+              display: 'block', textAlign: 'center', padding: '16px 0',
+              background: C.crimson,
+              fontFamily: 'var(--f-mono)', fontSize: 11, fontWeight: 700,
+              textTransform: 'uppercase', letterSpacing: '0.18em',
+              color: C.chalk, textDecoration: 'none',
+            }}
           >
             {t.trialCta}
           </Link>
-
-          <div className="mt-6 border-t border-white/10 pt-4">
+          <div style={{ marginTop: 8 }}>
             <LanguageSwitcher currentLang={currentLang} variant="full" />
           </div>
         </div>
