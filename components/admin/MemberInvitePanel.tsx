@@ -24,7 +24,7 @@ export function MemberInvitePanel({ profileId, initialCode }: Props) {
       margin: 2,
       color: { dark: '#000000', light: '#ffffff' },
     })
-  }, [code, url])
+  }, [code])
 
   async function handleRegenerate() {
     setLoading(true)
