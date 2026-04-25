@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { generateInviteCode } from '@/app/actions/member-invite'
+import { generateInviteCode } from '@/lib/utils/invite-code'
 
 describe('generateInviteCode', () => {
   it('returns code matching FBJJ-XXXX format', () => {

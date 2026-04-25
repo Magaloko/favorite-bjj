@@ -3,15 +3,7 @@
 import { createServiceRoleClient } from '@/lib/supabase/service'
 import { assertOwner } from '@/lib/auth'
 import { revalidatePath } from 'next/cache'
-
-export function generateInviteCode(): string {
-  const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'
-  let code = 'FBJJ-'
-  for (let i = 0; i < 4; i++) {
-    code += chars[Math.floor(Math.random() * chars.length)]
-  }
-  return code
-}
+import { generateInviteCode } from '@/lib/utils/invite-code'
 
 export async function createMemberWithInvite(
   fullName: string
