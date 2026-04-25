@@ -28,6 +28,8 @@ import { getMyCompetitions } from '@/app/actions/competitions'
 import { getEnabledModules } from '@/lib/dashboard-modules'
 import { Flame } from 'lucide-react'
 import type { Metadata } from 'next'
+import { TournamentHistory } from '@/components/members/TournamentHistory'
+import { getMyTournaments } from '@/app/actions/tournament-participants'
 
 export const metadata: Metadata = { title: 'Dashboard' }
 
@@ -62,6 +64,7 @@ export default async function DashboardPage() {
     leaderboardEntries,
     trainingPartners,
     competitions,
+    myTournaments,
   ] = await Promise.all([
     supabase
       .from('class_sessions')
@@ -103,6 +106,7 @@ export default async function DashboardPage() {
     getLeaderboard(),
     getTrainingPartners(),
     getMyCompetitions(),
+    getMyTournaments(),
   ])
 
   const latestAtt = latestAttendance?.[0] ?? null
@@ -143,6 +147,10 @@ export default async function DashboardPage() {
   const onPace = weeklyAvg >= WEEKLY_GOAL * 0.8
 
   const m = modules // shorthand: m.has('key') controls visibility
+
+  const tournamentCount = myTournaments.length
+  const podiumCount = myTournaments.filter(t => t.placement_confirmed && t.placement != null && t.placement <= 3).length
+  const goldCount = myTournaments.filter(t => t.placement_confirmed && t.placement === 1).length
 
   return (
     <div className="p-4 sm:p-6 lg:p-8">
@@ -279,6 +287,36 @@ export default async function DashboardPage() {
           </div>
         )}
       </div>
+
+      {/* ── Tournament history ── */}
+      {myTournaments.length > 0 && (
+        <div className="mt-8">
+          <div className="mb-4 flex items-center gap-2">
+            <span className="h-0.5 w-4 bg-primary" />
+            <span className="font-mono text-[10px] font-semibold uppercase tracking-[0.18em] text-muted-foreground">
+              Meine Turniere
+            </span>
+          </div>
+
+          {/* Stats row */}
+          <div className="mb-6 grid grid-cols-3 gap-px bg-border">
+            <div className="bg-card p-5">
+              <p className="font-mono text-[10px] font-bold uppercase tracking-widest text-muted-foreground">Turniere</p>
+              <p className="mt-2 font-mono text-3xl font-black tracking-tight text-foreground">{tournamentCount}</p>
+            </div>
+            <div className="bg-card p-5">
+              <p className="font-mono text-[10px] font-bold uppercase tracking-widest text-muted-foreground">Podest</p>
+              <p className="mt-2 font-mono text-3xl font-black tracking-tight text-foreground">{podiumCount}</p>
+            </div>
+            <div className="bg-card p-5">
+              <p className="font-mono text-[10px] font-bold uppercase tracking-widest text-muted-foreground">Gold</p>
+              <p className="mt-2 font-mono text-3xl font-black tracking-tight text-primary">{goldCount}</p>
+            </div>
+          </div>
+
+          <TournamentHistory tournaments={myTournaments} />
+        </div>
+      )}
     </div>
   )
 }
