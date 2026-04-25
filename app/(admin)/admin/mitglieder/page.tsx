@@ -39,7 +39,7 @@ export default async function MitgliederPage() {
   const memberIds = (profilesData ?? []).map(p => p.id)
 
   // Step 2: parallel supplementary queries, each isolated so one failure doesn't nuke the list
-  const [ranksResult, beltsResult, attendancesResult] = await Promise.all([
+  const [ranksResult, beltsResult, attendancesResult, subscriptionsResult] = await Promise.all([
     memberIds.length > 0
       ? supabase
           .from('profile_ranks')
@@ -58,11 +58,19 @@ export default async function MitgliederPage() {
           .in('profile_id', memberIds)
           .order('checked_in_at', { ascending: false })
       : Promise.resolve({ data: [], error: null }),
+    memberIds.length > 0
+      ? supabase
+          .from('subscriptions')
+          .select('profile_id, status')
+          .in('profile_id', memberIds)
+          .in('status', ['active', 'paused'])
+      : Promise.resolve({ data: [], error: null }),
   ])
 
   if (ranksResult.error) console.error('[mitglieder] ranks error:', ranksResult.error)
   if (beltsResult.error) console.error('[mitglieder] belts error:', beltsResult.error)
   if (attendancesResult.error) console.error('[mitglieder] attendances error:', attendancesResult.error)
+  if (subscriptionsResult.error) console.error('[mitglieder] subscriptions error:', subscriptionsResult.error)
 
   // Build: latest rank per profile
   const latestRankByProfile = new Map<string, { name: string; stripes: number; color_hex: string | null }>()
@@ -75,6 +83,14 @@ export default async function MitgliederPage() {
         stripes: belt.stripes,
         color_hex: belt.color_hex,
       })
+    }
+  }
+
+  // Subscription status per profile (first active/paused wins)
+  const subStatusById = new Map<string, string>()
+  for (const sub of subscriptionsResult.data ?? []) {
+    if (!subStatusById.has(sub.profile_id)) {
+      subStatusById.set(sub.profile_id, sub.status)
     }
   }
 
@@ -110,7 +126,7 @@ export default async function MitgliederPage() {
         <h1 className="text-2xl font-black text-foreground">Mitglieder</h1>
         <p className="text-xs text-muted-foreground">{members.length} Mitglied{members.length !== 1 ? 'er' : ''}</p>
       </div>
-      <MemberTable members={members} belts={belts} viewerRole={viewerRole} lang={lang} />
+      <MemberTable members={members} belts={belts} viewerRole={viewerRole} lang={lang} subscriptionStatusById={subStatusById} />
     </div>
   )
 }

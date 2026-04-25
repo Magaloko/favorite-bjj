@@ -23,9 +23,10 @@ interface Props {
   belts: Belt[]
   viewerRole: 'coach' | 'owner'
   lang: Lang
+  subscriptionStatusById?: Map<string, string>
 }
 
-export function MemberTable({ members, belts, viewerRole, lang }: Props) {
+export function MemberTable({ members, belts, viewerRole, lang, subscriptionStatusById }: Props) {
   const [search, setSearch] = useState('')
   const [beltFilter, setBeltFilter] = useState('')
   const [roleFilter, setRoleFilter] = useState<'all' | 'member' | 'coach' | 'owner'>('all')
@@ -134,13 +135,33 @@ export function MemberTable({ members, belts, viewerRole, lang }: Props) {
               >
                 <td className="py-3 pr-4 font-semibold text-foreground">
                   <div className="flex items-center gap-2">
-                    <span>{member.full_name ?? '—'}</span>
+                    <a
+                      href={`/admin/mitglieder/${member.id}`}
+                      className="font-bold hover:text-primary"
+                      onClick={e => e.stopPropagation()}
+                    >
+                      {member.full_name ?? '—'}
+                    </a>
                     {member.role === 'coach' && (
                       <span className="rounded bg-blue-100 px-1.5 py-0.5 text-[10px] font-bold uppercase text-blue-700 dark:bg-blue-950/30 dark:text-blue-300">Coach</span>
                     )}
                     {member.role === 'owner' && (
                       <span className="rounded bg-primary/10 px-1.5 py-0.5 text-[10px] font-bold uppercase text-primary">Owner</span>
                     )}
+                    {subscriptionStatusById && (() => {
+                      const status = subscriptionStatusById.get(member.id)
+                      if (!status) return null
+                      const colors: Record<string, string> = {
+                        active: 'bg-green-500/15 text-green-700 dark:text-green-400',
+                        paused: 'bg-yellow-500/15 text-yellow-700 dark:text-yellow-400',
+                      }
+                      const labels: Record<string, string> = { active: 'Aktiv', paused: 'Pausiert' }
+                      return (
+                        <span className={`ml-2 rounded px-1.5 py-0.5 text-[10px] font-bold uppercase ${colors[status] ?? ''}`}>
+                          {labels[status] ?? status}
+                        </span>
+                      )
+                    })()}
                   </div>
                 </td>
                 <td className="py-3 pr-4">
