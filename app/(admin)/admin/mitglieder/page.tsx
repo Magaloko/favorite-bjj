@@ -3,6 +3,7 @@ import { createClient } from '@/lib/supabase/server'
 import { redirect } from 'next/navigation'
 import { cookies } from 'next/headers'
 import { MemberTable } from '@/components/admin/MemberTable'
+import { CreateMemberDialog } from '@/components/admin/CreateMemberDialog'
 import { resolveLang } from '@/lib/i18n/resolve-lang'
 import { requireOwnerOrRedirect } from '@/lib/auth/require-owner'
 import type { Metadata } from 'next'
@@ -124,7 +125,10 @@ export default async function MitgliederPage() {
     <div className="p-6 sm:p-8">
       <div className="mb-6 flex items-baseline justify-between">
         <h1 className="text-2xl font-black text-foreground">Mitglieder</h1>
-        <p className="text-xs text-muted-foreground">{members.length} Mitglied{members.length !== 1 ? 'er' : ''}</p>
+        <div className="flex items-center gap-4">
+          <p className="text-xs text-muted-foreground">{members.length} Mitglied{members.length !== 1 ? 'er' : ''}</p>
+          <CreateMemberDialog />
+        </div>
       </div>
       <MemberTable members={members} belts={belts} viewerRole={viewerRole} lang={lang} subscriptionStatusById={subStatusById} />
     </div>

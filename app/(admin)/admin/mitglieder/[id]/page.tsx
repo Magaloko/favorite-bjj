@@ -3,6 +3,7 @@ import { redirect, notFound } from 'next/navigation'
 import { requireOwnerOrRedirect } from '@/lib/auth/require-owner'
 import { getSubscriptionsForMember } from '@/app/actions/subscriptions'
 import { SubscriptionPanel } from '@/components/admin/SubscriptionPanel'
+import { MemberInvitePanel } from '@/components/admin/MemberInvitePanel'
 import type { Metadata } from 'next'
 
 export const metadata: Metadata = { title: 'Mitglied | Admin' }
@@ -18,7 +19,7 @@ export default async function MitgliedDetailPage({ params }: { params: Promise<{
   const [{ data: profile }, subscriptions] = await Promise.all([
     supabase
       .from('profiles')
-      .select('id, full_name, email, phone, role, date_of_birth, created_at')
+      .select('id, full_name, email, phone, role, date_of_birth, created_at, invite_code')
       .eq('id', id)
       .single(),
     getSubscriptionsForMember(id),
@@ -54,6 +55,7 @@ export default async function MitgliedDetailPage({ params }: { params: Promise<{
       </div>
 
       <SubscriptionPanel profileId={id} subscriptions={subscriptions} />
+      <MemberInvitePanel profileId={id} initialCode={profile.invite_code ?? null} />
     </div>
   )
 }
