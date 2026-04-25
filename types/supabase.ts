@@ -23,8 +23,32 @@ export interface Database {
         Relationships: []
       }
       class_types: {
-        Row: { id: string; name: string; description: string | null; level: 'beginner' | 'all' | 'advanced' | 'kids'; gi: boolean; image_url: string | null }
-        Insert: { id?: string; name: string; description?: string | null; level?: 'beginner' | 'all' | 'advanced' | 'kids'; gi?: boolean; image_url?: string | null }
+        Row: {
+          id: string
+          name: string
+          description: string | null
+          level: 'beginner' | 'all' | 'advanced' | 'kids'
+          gi: boolean
+          image_url: string | null
+          value_proposition: string | null
+          benefits: string[]
+          sessions_per_week: number | null
+          sort_order: number
+          discipline: 'bjj' | 'wrestle_jitsu' | 'kids_bjj'
+        }
+        Insert: {
+          id?: string
+          name: string
+          description?: string | null
+          level?: 'beginner' | 'all' | 'advanced' | 'kids'
+          gi?: boolean
+          image_url?: string | null
+          value_proposition?: string | null
+          benefits?: string[]
+          sessions_per_week?: number | null
+          sort_order?: number
+          discipline?: 'bjj' | 'wrestle_jitsu' | 'kids_bjj'
+        }
         Update: Partial<Database['public']['Tables']['class_types']['Insert']>
         Relationships: []
       }
