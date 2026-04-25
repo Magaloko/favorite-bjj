@@ -8,9 +8,26 @@ export interface Database {
           id: string; full_name: string; email: string; phone: string | null
           date_of_birth: string | null; role: 'member' | 'coach' | 'owner'
           avatar_url: string | null; language: 'de' | 'en' | 'ru'; created_at: string
+          invite_code: string | null
+          telegram_handle: string | null
+          whatsapp: string | null
         }
-        Insert: Omit<Database['public']['Tables']['profiles']['Row'], 'created_at'>
-        Update: Partial<Database['public']['Tables']['profiles']['Insert']>
+        Insert: {
+          id: string; full_name: string; email: string; phone?: string | null
+          date_of_birth?: string | null; role?: 'member' | 'coach' | 'owner'
+          avatar_url?: string | null; language?: 'de' | 'en' | 'ru'
+          invite_code?: string | null
+          telegram_handle?: string | null
+          whatsapp?: string | null
+        }
+        Update: {
+          id?: string; full_name?: string; email?: string; phone?: string | null
+          date_of_birth?: string | null; role?: 'member' | 'coach' | 'owner'
+          avatar_url?: string | null; language?: 'de' | 'en' | 'ru'
+          invite_code?: string | null
+          telegram_handle?: string | null
+          whatsapp?: string | null
+        }
         Relationships: []
       }
       belt_ranks: {
@@ -976,6 +993,51 @@ export interface Database {
             referencedColumns: ["id"]
           }
         ]
+      }
+      tournament_participants: {
+        Row: {
+          id: string
+          tournament_id: string
+          profile_id: string
+          weight_class: string | null
+          division: string | null
+          placement: number | null
+          placement_source: 'admin' | 'member' | null
+          placement_confirmed: boolean
+          confirmed_by: string | null
+          confirmed_at: string | null
+          notes: string | null
+          registered_at: string
+        }
+        Insert: {
+          id?: string
+          tournament_id: string
+          profile_id: string
+          weight_class?: string | null
+          division?: string | null
+          placement?: number | null
+          placement_source?: 'admin' | 'member' | null
+          placement_confirmed?: boolean
+          confirmed_by?: string | null
+          confirmed_at?: string | null
+          notes?: string | null
+          registered_at?: string
+        }
+        Update: {
+          id?: string
+          tournament_id?: string
+          profile_id?: string
+          weight_class?: string | null
+          division?: string | null
+          placement?: number | null
+          placement_source?: 'admin' | 'member' | null
+          placement_confirmed?: boolean
+          confirmed_by?: string | null
+          confirmed_at?: string | null
+          notes?: string | null
+          registered_at?: string
+        }
+        Relationships: []
       }
       tournament_registrations: {
         Row: {
