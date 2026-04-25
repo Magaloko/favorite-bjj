@@ -8,6 +8,7 @@ import { ProgramsGrid } from '@/components/public/ProgramsGrid'
 import { LandingPricing } from '@/components/public/LandingPricing'
 import { TrialCTA } from '@/components/public/TrialCTA'
 import { BlogSection } from '@/components/public/BlogSection'
+import { InstagramSection } from '@/components/public/InstagramSection'
 import { TournamentSection } from '@/components/public/TournamentSection'
 import { DirectionsSection } from '@/components/public/DirectionsSection'
 import { QuizSection } from '@/components/public/QuizSection'
@@ -80,6 +81,7 @@ export default async function HomePage() {
         mapEmbedUrl={gs?.map_embed_url ?? undefined}
       />
       <BlogSection />
+      <InstagramSection />
       <TrialCTA lang={lang} />
     </>
   )

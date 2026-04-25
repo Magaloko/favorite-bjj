@@ -1,4 +1,5 @@
 import { cookies } from 'next/headers'
+import Script from 'next/script'
 import { NavBar } from '@/components/public/NavBar'
 import { Footer } from '@/components/public/Footer'
 import { CookieBanner } from '@/components/public/CookieBanner'
@@ -16,6 +17,7 @@ export default async function PublicLayout({ children }: { children: React.React
       <main style={{ paddingTop: 64 }}>{children}</main>
       <Footer lang={lang} />
       <CookieBanner lang={lang} />
+      <Script src="https://www.instagram.com/embed.js" strategy="lazyOnload" />
     </>
   )
 }
