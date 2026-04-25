@@ -281,10 +281,30 @@ export async function deleteTrainingGroup(groupId: string): Promise<{ success?: 
   return { success: true }
 }
 
+// ── Auth helper: owner always, coach only for their own group ─
+
+async function assertGroupManager(groupId: string): Promise<{ userId: string; role: string } | { error: string }> {
+  const check = await assertStaff()
+  if ('error' in check) return check
+  if (check.role === 'owner' || check.role === 'developer') return check
+
+  const supabase = await createClient()
+  const { data: group } = await (supabase as any)
+    .from('training_groups')
+    .select('coach_id')
+    .eq('id', groupId)
+    .single()
+
+  if (!group || group.coach_id !== check.userId) {
+    return { error: 'Keine Berechtigung für diese Gruppe' }
+  }
+  return check
+}
+
 // ── Add / remove group member ────────────────────────────────
 
 export async function addGroupMember(groupId: string, profileId: string): Promise<{ success?: true; error?: string }> {
-  const check = await assertOwner()
+  const check = await assertGroupManager(groupId)
   if ('error' in check) return { error: check.error }
 
   const supabase = await createClient()
@@ -297,7 +317,7 @@ export async function addGroupMember(groupId: string, profileId: string): Promis
 }
 
 export async function removeGroupMember(groupId: string, profileId: string): Promise<{ success?: true; error?: string }> {
-  const check = await assertOwner()
+  const check = await assertGroupManager(groupId)
   if ('error' in check) return { error: check.error }
 
   const supabase = await createClient()
