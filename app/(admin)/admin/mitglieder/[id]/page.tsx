@@ -4,6 +4,8 @@ import { requireOwnerOrRedirect } from '@/lib/auth/require-owner'
 import { getSubscriptionsForMember } from '@/app/actions/subscriptions'
 import { SubscriptionPanel } from '@/components/admin/SubscriptionPanel'
 import { MemberInvitePanel } from '@/components/admin/MemberInvitePanel'
+import { PendingPlacementsPanel } from '@/components/admin/PendingPlacementsPanel'
+import { getPendingPlacementsForMember } from '@/app/actions/tournament-participants'
 import type { Metadata } from 'next'
 
 export const metadata: Metadata = { title: 'Mitglied | Admin' }
@@ -16,13 +18,14 @@ export default async function MitgliedDetailPage({ params }: { params: Promise<{
   if (!user) redirect('/login')
   await requireOwnerOrRedirect()
 
-  const [{ data: profile }, subscriptions] = await Promise.all([
+  const [{ data: profile }, subscriptions, pendingPlacements] = await Promise.all([
     supabase
       .from('profiles')
       .select('id, full_name, email, phone, role, date_of_birth, created_at, invite_code')
       .eq('id', id)
       .single(),
     getSubscriptionsForMember(id),
+    getPendingPlacementsForMember(id),
   ])
 
   if (!profile) notFound()
@@ -56,6 +59,7 @@ export default async function MitgliedDetailPage({ params }: { params: Promise<{
 
       <SubscriptionPanel profileId={id} subscriptions={subscriptions} />
       <MemberInvitePanel profileId={id} initialCode={profile.invite_code ?? null} />
+      <PendingPlacementsPanel pending={pendingPlacements} />
     </div>
   )
 }
