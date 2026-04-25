@@ -13,7 +13,7 @@ function formatDate(iso: string): string {
 }
 
 export function TournamentCard({ tournament, lang }: { tournament: TournamentPublic; index: number; lang: Lang }) {
-  const { name, date, endDate, location, type, description, approvedParticipants } = tournament
+  const { name, date, endDate, location, type, description, external_url, approvedParticipants } = tournament
   const tt = translations[lang].public.tournaments
 
   return (
@@ -48,6 +48,28 @@ export function TournamentCard({ tournament, lang }: { tournament: TournamentPub
         <p style={{ fontFamily: 'var(--f-mono)', fontSize: 12, color: C.muted, lineHeight: 1.6, marginBottom: 16 }}>
           {description}
         </p>
+      )}
+
+      {external_url && (
+        <a
+          href={external_url}
+          target="_blank"
+          rel="noopener noreferrer"
+          style={{
+            display: 'inline-block',
+            marginTop: 12,
+            background: '#dc2626',
+            color: '#f5f5f0',
+            fontFamily: 'var(--f-mono)',
+            fontSize: 10,
+            letterSpacing: '0.14em',
+            textTransform: 'uppercase',
+            padding: '8px 16px',
+            textDecoration: 'none',
+          }}
+        >
+          Jetzt anmelden →
+        </a>
       )}
 
       {approvedParticipants.length > 0 && (

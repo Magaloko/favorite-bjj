@@ -23,6 +23,7 @@ export function TournamentForm({ initial, onClose, lang }: Props) {
     type: (initial?.type ?? 'external') as 'internal' | 'external',
     description: initial?.description ?? '',
     registration_deadline: initial?.registration_deadline ?? '',
+    external_url: initial?.external_url ?? '',
   })
   const [error, setError] = useState<string | null>(null)
   const [isPending, startTransition] = useTransition()
@@ -39,6 +40,7 @@ export function TournamentForm({ initial, onClose, lang }: Props) {
         type: form.type,
         description: form.description || null,
         registration_deadline: form.registration_deadline || null,
+        external_url: form.external_url || null,
       }
       const result = initial?.id
         ? await updateTournament(initial.id, payload)
@@ -97,6 +99,13 @@ export function TournamentForm({ initial, onClose, lang }: Props) {
           <input type="date" className="w-full border border-border bg-background p-2 text-sm"
                  value={form.registration_deadline ?? ''}
                  onChange={e => setForm({ ...form, registration_deadline: e.target.value })} />
+        </div>
+        <div>
+          <label className="mb-1 block text-xs text-muted-foreground">Externe Anmeldung (Link)</label>
+          <input type="url" className="w-full border border-border bg-background p-2 text-sm"
+                 placeholder="https://tatamybjj.smoothcomp.com/..."
+                 value={form.external_url ?? ''}
+                 onChange={e => setForm({ ...form, external_url: e.target.value })} />
         </div>
         <div className="flex gap-2 pt-2">
           <button onClick={save} disabled={isPending}

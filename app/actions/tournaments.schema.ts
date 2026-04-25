@@ -8,6 +8,7 @@ export const tournamentInputSchema = z.object({
   type: z.enum(['internal', 'external']),
   description: z.string().max(2000).optional().nullable(),
   registration_deadline: z.string().optional().nullable(),
+  external_url: z.string().url().nullish(),
 })
 
 export type TournamentInput = z.infer<typeof tournamentInputSchema>

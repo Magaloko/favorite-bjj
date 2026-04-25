@@ -949,6 +949,7 @@ export interface Database {
           registration_deadline: string | null
           coach_id: string | null
           status: 'pending_approval' | 'approved' | 'cancelled'
+          external_url: string | null
           created_at: string
         }
         Insert: {
@@ -962,6 +963,7 @@ export interface Database {
           registration_deadline?: string | null
           coach_id?: string | null
           status?: 'pending_approval' | 'approved' | 'cancelled'
+          external_url?: string | null
           created_at?: string
         }
         Update: Partial<Database['public']['Tables']['tournaments']['Insert']>

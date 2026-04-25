@@ -8,6 +8,7 @@ export interface TournamentPublic {
   location: string
   type: 'internal' | 'external'
   description: string | null
+  external_url: string | null
   approvedParticipants: { name: string; avatarUrl: string | null }[]
 }
 
@@ -18,7 +19,7 @@ export async function getPublicTournaments(): Promise<TournamentPublic[]> {
   const { data, error } = await supabase
     .from('tournaments')
     .select(`
-      id, name, date, end_date, location, type, description,
+      id, name, date, end_date, location, type, description, external_url,
       tournament_registrations(
         status,
         profiles(full_name, avatar_url)
@@ -55,6 +56,7 @@ export async function getPublicTournaments(): Promise<TournamentPublic[]> {
       location: t.location,
       type: t.type as 'internal' | 'external',
       description: t.description,
+      external_url: t.external_url ?? null,
       approvedParticipants,
     }
   })

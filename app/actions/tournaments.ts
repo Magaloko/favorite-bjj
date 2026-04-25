@@ -15,6 +15,7 @@ export interface Tournament {
   type: 'internal' | 'external'
   description: string | null
   registration_deadline: string | null
+  external_url: string | null
   coach_id: string | null
   status: 'pending_approval' | 'approved' | 'cancelled'
   created_at: string
@@ -55,6 +56,7 @@ export async function createTournament(
       type: parsed.data.type,
       description: parsed.data.description?.trim() || null,
       registration_deadline: parsed.data.registration_deadline || null,
+      external_url: parsed.data.external_url ?? null,
       coach_id: user.id,
       status,
     })
@@ -94,6 +96,7 @@ export async function updateTournament(
       type: parsed.data.type,
       description: parsed.data.description?.trim() || null,
       registration_deadline: parsed.data.registration_deadline || null,
+      external_url: parsed.data.external_url ?? null,
     })
     .eq('id', id)
 
