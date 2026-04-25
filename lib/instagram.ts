@@ -21,7 +21,7 @@ export function parseInstagramEmbed(raw: string): ParsedInstagramEmbed | null {
   const content_type: 'post' | 'reel' = /\/(reel|tv)\//.test(permalink) ? 'reel' : 'post'
 
   // Strip <script> tags — embed.js is loaded globally
-  const embed_html = raw.replace(/<script\b[^<]*(?:(?!<\/script>)<[^<]*)*<\/script>/gi, '').trim()
+  const embed_html = raw.replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi, '').trim()
 
   return { embed_html, permalink, content_type }
 }
