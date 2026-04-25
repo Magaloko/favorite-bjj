@@ -1,7 +1,7 @@
 import type { MetadataRoute } from 'next'
 import { getAllSlugs } from '@/lib/blog'
 
-const SITE_URL = 'https://axisjj.vercel.app'
+const SITE_URL = 'https://www.favbjj.at'
 
 const STATIC_ROUTES: Array<{ path: string; priority: number; changeFrequency: MetadataRoute.Sitemap[number]['changeFrequency'] }> = [
   { path: '',           priority: 1.0, changeFrequency: 'weekly' },

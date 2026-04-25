@@ -32,7 +32,7 @@ async function sendCredentialsEmail(name: string, email: string, password: strin
   }
   const loginUrl = process.env.NEXT_PUBLIC_SITE_URL
     ? `${process.env.NEXT_PUBLIC_SITE_URL}/login`
-    : 'https://axisjj.vercel.app/login'
+    : 'https://www.favbjj.at/login'
 
   const html = `
     <div style="font-family:sans-serif;max-width:600px;margin:0 auto;color:#111">

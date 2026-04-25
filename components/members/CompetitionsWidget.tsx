@@ -170,7 +170,7 @@ export function CompetitionsWidget({ initial }: Props) {
                   <div className="flex gap-2 text-[10px]">
                     <ShareButton
                       text={`${c.placement ? `${c.placement} bei ` : 'Teilnahme: '}${c.name}${c.location ? ` (${c.location})` : ''} — Favorite Brazilian Jiu-Jitsu Academy`}
-                      url="https://axisjj.vercel.app"
+                      url="https://www.favbjj.at"
                     />
                     <button onClick={() => startEdit(c)} className="text-muted-foreground hover:text-foreground">Bearbeiten</button>
                     <button onClick={() => handleDelete(c.id)} className="text-destructive hover:opacity-70">Löschen</button>

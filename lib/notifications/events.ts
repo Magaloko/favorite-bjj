@@ -476,7 +476,7 @@ export function formatEvent(event: NotificationEvent, now?: Date): FormattedNoti
             '2. Wir fixieren gemeinsam deinen ersten Termin',
             '3. Komm einfach in Trainingskleidung — Matten-Equipment kannst du bei uns leihen',
             '',
-            'Trainingszeiten: axisjj.vercel.app/#trainingsplan',
+            'Trainingszeiten: www.favbjj.at/#trainingsplan',
             'Ort: Johannagasse 29-35/15/R02, 1040 Wien',
             'Kontakt: info@favorite-jiujitsu.at',
             '',
@@ -505,14 +505,14 @@ export function formatEvent(event: NotificationEvent, now?: Date): FormattedNoti
             <div style="background:#f5f5f5;border-left:3px solid #e63946;padding:16px 20px;margin:20px 0;font-size:14px">
               <p style="margin:0 0 8px"><strong>Ort:</strong> Johannagasse 29-35/15/R02, 1040 Wien</p>
               <p style="margin:0 0 8px"><strong>Kontakt:</strong> info@favorite-jiujitsu.at</p>
-              <p style="margin:0"><strong>Trainingszeiten:</strong> <a href="https://axisjj.vercel.app/#trainingsplan" style="color:#e63946">axisjj.vercel.app</a></p>
+              <p style="margin:0"><strong>Trainingszeiten:</strong> <a href="https://www.favbjj.at/#trainingsplan" style="color:#e63946">favbjj.at</a></p>
             </div>
 
             <p>Bis bald auf der Matte!</p>
             <p style="color:#999;font-size:13px;margin-top:32px">Dein Favorite-Team</p>
           </div>
           <div style="margin-top:32px;padding:16px 32px;background:#f5f5f5;font-size:11px;color:#999;text-align:center">
-            Du hast diese E-Mail erhalten weil du dich auf axisjj.vercel.app/trial angemeldet hast.
+            Du hast diese E-Mail erhalten weil du dich auf favbjj.at/trial angemeldet hast.
           </div>
         </div>`,
         telegramMarkdown: `*${escapeMdV2(title)}*\n${escapeMdV2('An: ' + fullName)}`,
