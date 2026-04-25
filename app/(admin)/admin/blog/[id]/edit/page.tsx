@@ -1,6 +1,7 @@
 import { isOwnerLevel } from '@/lib/auth/roles'
 import { notFound, redirect } from 'next/navigation'
 import { createClient } from '@/lib/supabase/server'
+import { requireOwnerOrRedirect } from '@/lib/auth/require-owner'
 import { BlogPostForm } from '@/components/admin/BlogPostForm'
 import { updatePost, getPostById } from '@/app/actions/blog-admin'
 import type { Metadata } from 'next'
@@ -13,6 +14,7 @@ export default async function EditBlogPostPage({ params }: Props) {
   const supabase = await createClient()
   const { data: { user } } = await supabase.auth.getUser()
   if (!user) redirect('/login')
+  await requireOwnerOrRedirect()
   const { data: profile } = await supabase.from('profiles').select('role').eq('id', user.id).single()
   if (!isOwnerLevel(profile?.role)) redirect('/admin/dashboard')
 

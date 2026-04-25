@@ -1,6 +1,7 @@
 import { redirect } from 'next/navigation'
 import { createClient } from '@/lib/supabase/server'
 import { isStaffLevel } from '@/lib/auth/roles'
+import { requireOwnerOrRedirect } from '@/lib/auth/require-owner'
 import { getNavPreferences, saveNavPreferences } from '@/app/actions/nav-preferences'
 import { NavEditor, type EditorCategory } from '@/components/nav/NavEditor'
 import type { NavPrefs } from '@/lib/nav/types'
@@ -61,6 +62,7 @@ export default async function AdminMenuPage() {
   const supabase = await createClient()
   const { data: { user } } = await supabase.auth.getUser()
   if (!user) redirect('/login')
+  await requireOwnerOrRedirect()
 
   const { data: profile } = await supabase
     .from('profiles')

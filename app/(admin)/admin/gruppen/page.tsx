@@ -1,6 +1,7 @@
 // app/(admin)/admin/gruppen/page.tsx
 import { createClient } from '@/lib/supabase/server'
 import { redirect } from 'next/navigation'
+import { requireOwnerOrRedirect } from '@/lib/auth/require-owner'
 import Link from 'next/link'
 import { getTrainingGroups, getCoachFillStats } from '@/app/actions/training-groups'
 import { Users, Plus, BarChart2, TrendingUp } from 'lucide-react'
@@ -12,6 +13,7 @@ export default async function GruppenPage() {
   const supabase = await createClient()
   const { data: { user } } = await supabase.auth.getUser()
   if (!user) redirect('/login')
+  await requireOwnerOrRedirect()
 
   const { data: profile } = await supabase
     .from('profiles').select('role').eq('id', user.id).single()

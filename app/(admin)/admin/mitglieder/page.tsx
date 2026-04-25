@@ -4,6 +4,7 @@ import { redirect } from 'next/navigation'
 import { cookies } from 'next/headers'
 import { MemberTable } from '@/components/admin/MemberTable'
 import { resolveLang } from '@/lib/i18n/resolve-lang'
+import { requireOwnerOrRedirect } from '@/lib/auth/require-owner'
 import type { Metadata } from 'next'
 
 export const metadata: Metadata = { title: 'Mitglieder | Admin' }
@@ -12,6 +13,7 @@ export default async function MitgliederPage() {
   const supabase = await createClient()
   const { data: { user } } = await supabase.auth.getUser()
   if (!user) redirect('/login')
+  await requireOwnerOrRedirect()
 
   const { data: callerProfile } = await supabase
     .from('profiles')

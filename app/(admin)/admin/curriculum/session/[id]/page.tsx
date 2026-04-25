@@ -2,6 +2,7 @@ import { isOwnerLevel } from '@/lib/auth/roles'
 import Link from 'next/link'
 import { redirect, notFound } from 'next/navigation'
 import { createClient } from '@/lib/supabase/server'
+import { requireOwnerOrRedirect } from '@/lib/auth/require-owner'
 import { SessionDetailEditor } from '@/components/admin/SessionDetailEditor'
 import type { Metadata } from 'next'
 
@@ -17,6 +18,7 @@ export default async function SessionDetailPage({ params }: Props) {
 
   const { data: { user } } = await supabase.auth.getUser()
   if (!user) redirect('/login')
+  await requireOwnerOrRedirect()
   const { data: profile } = await supabase.from('profiles').select('role').eq('id', user.id).single()
   if (!isOwnerLevel(profile?.role)) redirect('/admin/dashboard')
 

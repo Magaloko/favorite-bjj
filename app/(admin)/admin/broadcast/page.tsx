@@ -1,6 +1,7 @@
 // app/(admin)/admin/broadcast/page.tsx
 import { createClient } from '@/lib/supabase/server'
 import { redirect } from 'next/navigation'
+import { requireOwnerOrRedirect } from '@/lib/auth/require-owner'
 import Link from 'next/link'
 import { listBroadcasts } from '@/app/actions/broadcast'
 import { listDiscountCodes } from '@/app/actions/discount-codes'
@@ -13,6 +14,7 @@ export default async function BroadcastPage() {
   const supabase = await createClient()
   const { data: { user } } = await supabase.auth.getUser()
   if (!user) redirect('/login')
+  await requireOwnerOrRedirect()
 
   const { data: profile } = await supabase
     .from('profiles').select('role').eq('id', user.id).single()

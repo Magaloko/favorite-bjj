@@ -1,12 +1,14 @@
 import { ReportGenerator } from '@/components/admin/ReportGenerator'
 import { assertStaff } from '@/lib/auth'
 import { redirect } from 'next/navigation'
+import { requireOwnerOrRedirect } from '@/lib/auth/require-owner'
 
 export const metadata = { title: 'Bericht generieren | Admin' }
 
 export default async function NewReportPage() {
   const auth = await assertStaff()
   if ('error' in auth) redirect('/login')
+  await requireOwnerOrRedirect()
 
   return (
     <div className="max-w-3xl p-6">

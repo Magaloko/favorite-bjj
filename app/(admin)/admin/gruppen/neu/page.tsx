@@ -1,6 +1,7 @@
 // app/(admin)/admin/gruppen/neu/page.tsx
 import { createClient } from '@/lib/supabase/server'
 import { redirect } from 'next/navigation'
+import { requireOwnerOrRedirect } from '@/lib/auth/require-owner'
 import { CreateGroupForm } from '@/components/admin/groups/CreateGroupForm'
 import type { Metadata } from 'next'
 
@@ -10,6 +11,7 @@ export default async function NeueGruppePage() {
   const supabase = await createClient()
   const { data: { user } } = await supabase.auth.getUser()
   if (!user) redirect('/login')
+  await requireOwnerOrRedirect()
 
   const { data: profile } = await supabase
     .from('profiles').select('role').eq('id', user.id).single()

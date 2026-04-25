@@ -2,6 +2,7 @@ import { isOwnerLevel } from '@/lib/auth/roles'
 import Link from 'next/link'
 import { redirect } from 'next/navigation'
 import { createClient } from '@/lib/supabase/server'
+import { requireOwnerOrRedirect } from '@/lib/auth/require-owner'
 import { CurriculumForm } from '@/components/admin/CurriculumForm'
 import type { Metadata } from 'next'
 
@@ -11,6 +12,7 @@ export default async function NewCurriculumPage() {
   const supabase = await createClient()
   const { data: { user } } = await supabase.auth.getUser()
   if (!user) redirect('/login')
+  await requireOwnerOrRedirect()
   const { data: profile } = await supabase.from('profiles').select('role').eq('id', user.id).single()
   if (!isOwnerLevel(profile?.role)) redirect('/admin/dashboard')
 

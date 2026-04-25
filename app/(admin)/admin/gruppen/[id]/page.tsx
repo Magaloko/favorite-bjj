@@ -1,6 +1,7 @@
 // app/(admin)/admin/gruppen/[id]/page.tsx
 import { createClient } from '@/lib/supabase/server'
 import { redirect, notFound } from 'next/navigation'
+import { requireOwnerOrRedirect } from '@/lib/auth/require-owner'
 import { getGroupStats } from '@/app/actions/training-groups'
 import { getSparringRecords } from '@/app/actions/sparring'
 import { GroupDetailClient } from '@/components/admin/groups/GroupDetailClient'
@@ -16,6 +17,7 @@ export default async function GroupDetailPage({ params }: Props) {
   const supabase = await createClient()
   const { data: { user } } = await supabase.auth.getUser()
   if (!user) redirect('/login')
+  await requireOwnerOrRedirect()
 
   const { data: profile } = await supabase
     .from('profiles').select('role').eq('id', user.id).single()

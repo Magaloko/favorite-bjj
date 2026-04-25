@@ -1,6 +1,7 @@
 import { isOwnerLevel } from '@/lib/auth/roles'
 import { createClient } from '@/lib/supabase/server'
 import { redirect } from 'next/navigation'
+import { requireOwnerOrRedirect } from '@/lib/auth/require-owner'
 import { cookies } from 'next/headers'
 import { getGymSettings } from '@/lib/gym-settings'
 import { GymInfoForm } from '@/components/admin/GymInfoForm'
@@ -16,6 +17,7 @@ export default async function AdminGymPage() {
   const supabase = await createClient()
   const { data: { user } } = await supabase.auth.getUser()
   if (!user) redirect('/login')
+  await requireOwnerOrRedirect()
   const { data: profile } = await supabase.from('profiles').select('role, language').eq('id', user.id).single()
   if (!isOwnerLevel(profile?.role)) redirect('/admin/dashboard')
 
