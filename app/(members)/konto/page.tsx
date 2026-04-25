@@ -10,6 +10,7 @@ import { PoliciesSection } from '@/components/members/PoliciesSection'
 import { BotLinkCard } from '@/components/members/BotLinkCard'
 import { DataPrivacySection } from '@/components/members/DataPrivacySection'
 import { getGymSettings } from '@/lib/gym-settings'
+import { ContactLinksCard } from '@/components/members/ContactLinksCard'
 import type { Metadata } from 'next'
 
 export const metadata: Metadata = { title: 'Konto' }
@@ -36,7 +37,7 @@ export default async function KontoPage() {
   const [{ data: profile }, { data: documents }] = await Promise.all([
     supabase
       .from('profiles')
-      .select('full_name, phone, date_of_birth, language')
+      .select('full_name, phone, date_of_birth, language, telegram_handle, whatsapp')
       .eq('id', user.id)
       .single(),
     supabase
@@ -116,6 +117,19 @@ export default async function KontoPage() {
         </section>
 
         <BotLinkCard isLinked={isLinked} telegramUsername={telegramUsername} />
+
+        {/* Contact links */}
+        <section>
+          <p className="mb-4 text-xs font-bold uppercase tracking-widest text-muted-foreground">
+            Kontakt & Verknüpfungen
+          </p>
+          <ContactLinksCard
+            initialTelegram={(profile as any)?.telegram_handle ?? null}
+            initialWhatsapp={(profile as any)?.whatsapp ?? null}
+            currentEmail={user.email ?? null}
+            isInternalEmail={user.email?.endsWith('@fbjj.internal') ?? false}
+          />
+        </section>
 
         <PoliciesSection settings={gym} />
 
