@@ -20,13 +20,14 @@ export async function createMemberWithInvite(
   if ('error' in auth) return { error: 'Keine Berechtigung' }
   if (!fullName.trim()) return { error: 'Name erforderlich' }
 
+  const name = fullName.trim()
   const admin = createServiceRoleClient()
   const inviteCode = generateInviteCode()
 
   const { data: authUser, error: createError } = await admin.auth.admin.createUser({
     email: `member-${crypto.randomUUID()}@fbjj.internal`,
     email_confirm: true,
-    user_metadata: { full_name: fullName.trim() },
+    user_metadata: { full_name: name },
   })
   if (createError || !authUser.user) {
     return { error: createError?.message ?? 'Auth-User konnte nicht erstellt werden' }
@@ -38,14 +39,15 @@ export async function createMemberWithInvite(
     .from('profiles')
     .insert({
       id: profileId,
-      full_name: fullName.trim(),
+      full_name: name,
       role: 'member',
       email: authUser.user.email!,
       invite_code: inviteCode,
     })
 
   if (profileError) {
-    await admin.auth.admin.deleteUser(profileId)
+    const { error: deleteError } = await admin.auth.admin.deleteUser(profileId)
+    if (deleteError) console.error('[createMemberWithInvite] rollback failed for', profileId, deleteError.message)
     return { error: profileError.message }
   }
 
@@ -62,12 +64,14 @@ export async function regenerateInviteCode(
   const admin = createServiceRoleClient()
   const newCode = generateInviteCode()
 
-  const { error } = await (admin as any)
+  const { data, error } = await (admin as any)
     .from('profiles')
     .update({ invite_code: newCode })
     .eq('id', profileId)
+    .select('id')
+    .single()
 
-  if (error) return { error: error.message }
+  if (error || !data) return { error: 'Profil nicht gefunden' }
   revalidatePath(`/admin/mitglieder/${profileId}`)
   return { success: true, inviteCode: newCode }
 }
