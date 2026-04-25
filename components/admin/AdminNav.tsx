@@ -7,6 +7,7 @@ import {
   ClipboardList, Settings, LogOut, Building2, ScrollText,
   BookOpen, MonitorPlay, FileText, GraduationCap, MoreHorizontal, X, Trophy,
   UsersRound, FileUp, Megaphone, Code2, Palette, BarChart3, SlidersHorizontal, Timer,
+  Camera,
 } from 'lucide-react'
 import { useState, useEffect } from 'react'
 import { cn } from '@/lib/utils/cn'
@@ -61,6 +62,7 @@ function getContentItems(lang: Lang): NavItem[] {
   const n = translations[lang].admin.nav
   return [
     { key: 'admin-blog',       href: '/admin/blog',       label: n.blog,       Icon: BookOpen },
+    { key: 'admin-instagram',  href: '/admin/instagram',  label: 'Instagram',  Icon: Camera },
     { key: 'admin-curriculum', href: '/admin/curriculum', label: n.curriculum, Icon: GraduationCap },
     { key: 'admin-hero',       href: '/admin/hero',       label: n.hero,       Icon: MonitorPlay },
   ]
