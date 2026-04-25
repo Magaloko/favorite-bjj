@@ -34,6 +34,10 @@ export async function upsertSession(
   const supabase = await createClient()
   const isNew = !data.id
 
+  const sessionStatus: 'pending_approval' | 'approved' = (auth.role === 'owner' || auth.role === 'developer')
+    ? 'approved'
+    : 'pending_approval'
+
   const { data: session, error } = await supabase
     .from('class_sessions')
     .upsert({
@@ -44,6 +48,7 @@ export async function upsertSession(
       ends_at: parsed.data.ends_at,
       capacity: parsed.data.capacity,
       location: parsed.data.location,
+      status: sessionStatus,
     })
     .select()
     .single()
@@ -182,6 +187,10 @@ export async function createRecurringSessions(
   const auth = await assertStaff()
   if ('error' in auth) return { error: auth.error }
 
+  const sessionStatus: 'pending_approval' | 'approved' = (auth.role === 'owner' || auth.role === 'developer')
+    ? 'approved'
+    : 'pending_approval'
+
   const supabase = await createClient()
 
   // Generate all target dates between start_date and end_date on matching weekdays
@@ -205,6 +214,7 @@ export async function createRecurringSessions(
     capacity:      parsed.data.capacity,
     location:      parsed.data.location,
     recurring_group_id: groupId,
+    status: sessionStatus,
   }))
 
   const { error } = await supabase.from('class_sessions').insert(rows)
