@@ -241,6 +241,7 @@ export default async function AdminDashboardPage() {
       subtitle: data.promotionsReady!.slice(0, 2).map(p => `${p.memberName} → ${p.nextBelt}`).join(' · '),
       color: '#a855f7',
       href: '/admin/guertel',
+      key: 'promotions',
     },
     missingCount > 0 && {
       icon: '⏳',
@@ -248,6 +249,7 @@ export default async function AdminDashboardPage() {
       subtitle: data.todayAttendance!.missing.slice(0, 3).map(m => m.memberName).join(' · '),
       color: '#f59e0b',
       href: '/admin/checkin',
+      key: 'checkins',
     },
     (data.pendingTournamentPlacements ?? 0) > 0 && {
       icon: '🏆',
@@ -255,6 +257,8 @@ export default async function AdminDashboardPage() {
       subtitle: 'Vom Mitglied eingetragen – wartet auf Bestätigung',
       color: '#3b82f6',
       href: '/admin/mitglieder',
+      key: 'tournament',
+      linkLabel: 'Bestätigen →',
     },
     (() => {
       const open = (data.leadsByStatus?.totals.new ?? 0) + (data.leadsByStatus?.totals.contacted ?? 0)
@@ -264,6 +268,7 @@ export default async function AdminDashboardPage() {
         subtitle: `${data.leadsByStatus?.totals.new ?? 0} neu · ${data.leadsByStatus?.totals.contacted ?? 0} kontaktiert`,
         color: '#22c55e',
         href: '/admin/leads',
+        key: 'leads',
       }
     })(),
     (data.newMembersThisWeek ?? 0) > 0 && {
@@ -272,6 +277,7 @@ export default async function AdminDashboardPage() {
       subtitle: '',
       color: '#6b7280',
       href: '/admin/mitglieder',
+      key: 'new-members',
     },
     (data.pendingSessionApprovals ?? 0) > 0 && {
       icon: '📋',
@@ -279,8 +285,9 @@ export default async function AdminDashboardPage() {
       subtitle: '',
       color: '#6b7280',
       href: '/admin/klassen',
+      key: 'sessions',
     },
-  ].filter(Boolean) as { icon: string; label: string; subtitle: string; color: string; href: string }[]
+  ].filter(Boolean) as { icon: string; label: string; subtitle: string; color: string; href: string; key: string; linkLabel?: string }[]
 
   return (
     <div className="p-6 sm:p-8">

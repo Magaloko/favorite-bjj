@@ -4,6 +4,8 @@ interface ActionItem {
   subtitle: string
   color: string
   href: string
+  key: string
+  linkLabel?: string
 }
 
 interface Props {
@@ -42,7 +44,7 @@ export function ActionItemsList({ items }: Props) {
   return (
     <div>
       {items.map(item => (
-        <div key={item.href + item.label} style={rowStyle(item.color)}>
+        <div key={item.key} style={rowStyle(item.color)}>
           <div>
             <div style={{ fontFamily: 'var(--f-mono)', fontSize: 11, fontWeight: 700, color: '#f5f5f0' }}>
               {item.icon} {item.label}
@@ -52,7 +54,7 @@ export function ActionItemsList({ items }: Props) {
             </div>
           </div>
           <a href={item.href} style={linkStyle(item.color)}>
-            Ansehen →
+            {item.linkLabel ?? 'Ansehen →'}
           </a>
         </div>
       ))}
