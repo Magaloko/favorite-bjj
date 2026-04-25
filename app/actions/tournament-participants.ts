@@ -65,12 +65,15 @@ export async function updateParticipant(
     payload.confirmed_at = isPlaced ? new Date().toISOString() : null
   }
 
-  const { error } = await (admin as any)
+  const { data, error } = await (admin as any)
     .from('tournament_participants')
     .update(payload)
     .eq('id', id)
+    .select('tournament_id')
+    .single()
 
   if (error) return { error: error.message }
+  if (data?.tournament_id) revalidatePath(`/admin/turniere/${data.tournament_id}`)
   return { success: true }
 }
 
@@ -79,12 +82,20 @@ export async function removeParticipant(id: string): Promise<{ success: true } |
   if ('error' in auth) return { error: 'Keine Berechtigung' }
 
   const admin = createServiceRoleClient()
+
+  const { data: row } = await (admin as any)
+    .from('tournament_participants')
+    .select('tournament_id')
+    .eq('id', id)
+    .single()
+
   const { error } = await (admin as any)
     .from('tournament_participants')
     .delete()
     .eq('id', id)
 
   if (error) return { error: error.message }
+  if (row?.tournament_id) revalidatePath(`/admin/turniere/${row.tournament_id}`)
   return { success: true }
 }
 
@@ -117,6 +128,7 @@ export async function submitMemberPlacement(
     .eq('id', participantId)
 
   if (error) return { error: error.message }
+  revalidatePath('/dashboard')
   return { success: true }
 }
 
@@ -127,6 +139,15 @@ export async function confirmPlacement(
   if ('error' in auth) return { error: 'Keine Berechtigung' }
 
   const admin = createServiceRoleClient()
+
+  const { data: existing } = await (admin as any)
+    .from('tournament_participants')
+    .select('placement_confirmed')
+    .eq('id', participantId)
+    .single()
+
+  if (!existing) return { error: 'Teilnehmer nicht gefunden' }
+
   const { error } = await (admin as any)
     .from('tournament_participants')
     .update({
@@ -137,6 +158,17 @@ export async function confirmPlacement(
     .eq('id', participantId)
 
   if (error) return { error: error.message }
+
+  const { data: row } = await (admin as any)
+    .from('tournament_participants')
+    .select('tournament_id, profile_id')
+    .eq('id', participantId)
+    .single()
+  if (row) {
+    revalidatePath(`/admin/turniere/${row.tournament_id}`)
+    revalidatePath(`/admin/mitglieder/${row.profile_id}`)
+    revalidatePath('/dashboard')
+  }
   return { success: true }
 }
 
