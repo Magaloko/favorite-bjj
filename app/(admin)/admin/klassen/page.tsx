@@ -3,6 +3,8 @@ import { createClient } from '@/lib/supabase/server'
 import { redirect } from 'next/navigation'
 import { subMonths, addMonths } from 'date-fns'
 import { SessionCalendar } from '@/components/admin/SessionCalendar'
+import { isOwnerLevel } from '@/lib/auth/roles'
+import { ScheduleApprovalQueue, type PendingSession } from '@/components/admin/ScheduleApprovalQueue'
 import type { Metadata } from 'next'
 
 export const metadata: Metadata = { title: 'Training | Admin' }
@@ -12,16 +14,23 @@ export default async function KlassenPage() {
   const { data: { user } } = await supabase.auth.getUser()
   if (!user) redirect('/login')
 
+  const { data: callerProfile } = await supabase
+    .from('profiles')
+    .select('role')
+    .eq('id', user.id)
+    .single()
+  const callerIsOwner = isOwnerLevel(callerProfile?.role)
+
   // Fetch a wide range (±2 months around today) so Day/Week/Month/Quarter views
   // all work without re-fetching. Client filters this down per view.
   const rangeStart = subMonths(new Date(), 2)
   const rangeEnd = addMonths(new Date(), 2)
 
-  const [sessionsResult, classTypesResult, coachesResult] = await Promise.all([
+  const [sessionsResult, classTypesResult, coachesResult, pendingResult] = await Promise.all([
     supabase
       .from('class_sessions')
       .select(`
-        id, starts_at, ends_at, cancelled, location, capacity, class_type_id, coach_id,
+        id, starts_at, ends_at, cancelled, location, capacity, class_type_id, coach_id, status,
         class_types(name),
         bookings(id, status),
         profiles!class_sessions_coach_id_fkey(full_name)
@@ -38,6 +47,18 @@ export default async function KlassenPage() {
       .select('id, full_name')
       .in('role', ['coach', 'owner'])
       .order('full_name', { ascending: true }),
+    callerIsOwner
+      ? supabase
+          .from('class_sessions')
+          .select(`
+            id, starts_at, ends_at,
+            class_types(name),
+            profiles!class_sessions_coach_id_fkey(full_name)
+          `)
+          .eq('status', 'pending_approval')
+          .eq('cancelled', false)
+          .order('starts_at', { ascending: true })
+      : Promise.resolve({ data: [] }),
   ])
 
   const sessions = (sessionsResult.data ?? []).map((s) => {
@@ -57,6 +78,7 @@ export default async function KlassenPage() {
       coach_name: coachProfile?.full_name ?? null,
       class_types: classType ? { name: classType.name } : null,
       confirmedCount,
+      status: s.status ?? 'approved',
     }
   })
 
@@ -70,9 +92,24 @@ export default async function KlassenPage() {
     name: c.full_name,
   }))
 
+  const pendingSessions: PendingSession[] = (pendingResult.data ?? []).map((s: any) => {
+    const ct = Array.isArray(s.class_types) ? s.class_types[0] : s.class_types
+    const cp = Array.isArray(s.profiles) ? s.profiles[0] : s.profiles
+    return {
+      id: s.id,
+      starts_at: s.starts_at,
+      ends_at: s.ends_at,
+      class_type_name: ct?.name ?? null,
+      coach_name: cp?.full_name ?? null,
+    }
+  })
+
   return (
     <div className="p-6 sm:p-8">
       <h1 className="mb-6 text-2xl font-black text-foreground">Training</h1>
+      {callerIsOwner && (
+        <ScheduleApprovalQueue sessions={pendingSessions} />
+      )}
       <SessionCalendar initialSessions={sessions} classTypes={classTypes} coaches={coaches} />
     </div>
   )
