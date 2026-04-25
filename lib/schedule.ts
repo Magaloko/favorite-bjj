@@ -72,6 +72,7 @@ export async function getWeekSchedule(weekOf?: string): Promise<PublicDaySchedul
       class_types(name, level, gi)
     `)
     .eq('cancelled', false)
+    .eq('status', 'approved')
     .gte('starts_at', queryStart.toISOString())
     .lte('starts_at', queryEnd.toISOString())
     .order('starts_at', { ascending: true })
