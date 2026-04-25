@@ -152,23 +152,6 @@ export async function Footer({ lang }: FooterProps) {
           </div>
         </div>
 
-        {/* Wordmark */}
-        <div style={{
-          borderTop: `1px solid ${C.border}`,
-          paddingTop: 24, paddingBottom: 0,
-          overflow: 'hidden',
-          lineHeight: 0.85,
-        }}>
-          <div style={{
-            fontFamily: 'var(--f-display)', fontWeight: 900, textTransform: 'uppercase',
-            letterSpacing: '-0.04em', color: 'rgba(245,245,240,0.04)',
-            fontSize: 'clamp(80px, 14vw, 180px)',
-            userSelect: 'none', pointerEvents: 'none',
-          }}>
-            {gymConfig.name}
-          </div>
-        </div>
-
       </div>
 
       {/* Bottom bar */}
