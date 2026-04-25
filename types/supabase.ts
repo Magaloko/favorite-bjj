@@ -1023,21 +1023,30 @@ export interface Database {
           notes?: string | null
           registered_at?: string
         }
-        Update: {
-          id?: string
-          tournament_id?: string
-          profile_id?: string
-          weight_class?: string | null
-          division?: string | null
-          placement?: number | null
-          placement_source?: 'admin' | 'member' | null
-          placement_confirmed?: boolean
-          confirmed_by?: string | null
-          confirmed_at?: string | null
-          notes?: string | null
-          registered_at?: string
-        }
-        Relationships: []
+        Update: Partial<Database['public']['Tables']['tournament_participants']['Insert']>
+        Relationships: [
+          {
+            foreignKeyName: "tournament_participants_tournament_id_fkey"
+            columns: ["tournament_id"]
+            isOneToOne: false
+            referencedRelation: "tournaments"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "tournament_participants_profile_id_fkey"
+            columns: ["profile_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "tournament_participants_confirmed_by_fkey"
+            columns: ["confirmed_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          }
+        ]
       }
       tournament_registrations: {
         Row: {
