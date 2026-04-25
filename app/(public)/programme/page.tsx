@@ -1,51 +1,110 @@
-import { cookies } from 'next/headers'
-import Link from 'next/link'
-import { ProgramsGrid } from '@/components/public/ProgramsGrid'
-import { resolveLang } from '@/lib/i18n/resolve-lang'
+import { createClient } from '@/lib/supabase/server'
+import { ProgrammeSection, type ProgrammeRow } from '@/components/public/ProgrammeSection'
 import type { Metadata } from 'next'
 
 export const metadata: Metadata = {
-  title: 'Programme | Favorite BJJ Vienna',
-  description:
-    'BJJ Programme bei Favorite Brazilian Jiu-Jitsu Academy: Fundamentals, Gi, No-Gi, Kids und Wettkampftraining. Für jede Stufe das passende Training.',
+  title: 'Programme | Favorite BJJ',
+  description: 'Gi, No-Gi, Wrestle Jitsu und Kids — alle Programme der Favorite BJJ Academy Wien.',
 }
 
 export default async function ProgrammePage() {
-  const rawLang = (await cookies()).get('lang')?.value
-  const lang = resolveLang(rawLang)
+  const supabase = await createClient()
+
+  const { data } = await supabase
+    .from('class_types')
+    .select('id, name, description, value_proposition, benefits, sessions_per_week, sort_order, discipline, gi, image_url')
+    .order('sort_order', { ascending: true })
+
+  const programmes: ProgrammeRow[] = (data ?? []).map(p => ({
+    id: p.id,
+    name: p.name,
+    description: p.description,
+    value_proposition: p.value_proposition,
+    benefits: Array.isArray(p.benefits) ? p.benefits : [],
+    sessions_per_week: p.sessions_per_week,
+    discipline: (p.discipline as ProgrammeRow['discipline']) ?? 'bjj',
+    gi: p.gi,
+    image_url: p.image_url,
+    sort_order: p.sort_order ?? 0,
+  }))
+
   return (
-    <div className="pt-20">
-      <div className="mx-auto max-w-7xl px-4 pt-10 sm:px-6">
-        <p className="mb-1 text-xs font-bold uppercase tracking-[0.3em] text-primary">
-          Programme · Classes
-        </p>
-        <h1 className="text-3xl font-black text-foreground sm:text-4xl">
-          UNSERE PROGRAMME
-        </h1>
-        <p className="mt-3 max-w-2xl text-sm text-muted-foreground">
-          Vom ersten Armbar bis zur Wettkampfvorbereitung — unsere Klassen decken jeden
-          Punkt deines Jiu-Jitsu-Wegs ab.
-        </p>
-      </div>
-
-      <ProgramsGrid />
-
-      <div className="mx-auto max-w-7xl px-4 pb-16 sm:px-6">
-        <div className="border border-border bg-card p-8 text-center">
-          <p className="mb-2 text-lg font-black text-foreground">
-            Welches Programm passt zu dir?
+    <main>
+      {/* Hero header */}
+      <section style={{ background: '#0a0a0a', padding: '80px 24px 64px' }}>
+        <div style={{ maxWidth: 1200, margin: '0 auto' }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: 12, marginBottom: 16 }}>
+            <div style={{ width: 18, height: 2, background: '#dc2626' }} />
+            <p style={{ fontFamily: 'var(--f-mono)', fontSize: 10, letterSpacing: '0.18em', textTransform: 'uppercase', color: '#dc2626', margin: 0 }}>
+              Programme · Classes
+            </p>
+          </div>
+          <h1 style={{
+            fontFamily: 'var(--f-display)',
+            fontWeight: 900,
+            fontSize: 'clamp(40px, 7vw, 96px)',
+            textTransform: 'uppercase',
+            letterSpacing: '-0.02em',
+            color: '#f5f5f0',
+            margin: '0 0 20px',
+            lineHeight: 1,
+          }}>
+            Unsere Programme
+          </h1>
+          <p style={{
+            fontFamily: 'var(--f-serif)',
+            fontStyle: 'italic',
+            fontSize: 18,
+            color: '#9a9a96',
+            maxWidth: 560,
+            lineHeight: 1.65,
+            margin: 0,
+          }}>
+            Vom ersten Armbar bis zur Wettkampfvorbereitung — unsere Klassen decken jeden Punkt deines Jiu-Jitsu-Wegs ab.
           </p>
-          <p className="mb-6 text-sm text-muted-foreground">
-            Finde es heraus — 1 Woche gratis trainieren, ganz ohne Verpflichtung.
-          </p>
-          <Link
-            href="/trial"
-            className="inline-block bg-primary px-8 py-3 text-sm font-bold uppercase tracking-wider text-primary-foreground transition-opacity hover:opacity-90"
-          >
-            Jetzt starten
-          </Link>
         </div>
-      </div>
-    </div>
+      </section>
+
+      {/* Programme sections */}
+      {programmes.map((programme, index) => (
+        <ProgrammeSection key={programme.id} programme={programme} index={index} />
+      ))}
+
+      {/* CTA footer */}
+      <section style={{ background: '#111110', padding: '80px 24px', borderTop: '1px solid rgba(245,245,240,0.06)' }}>
+        <div style={{ maxWidth: 1200, margin: '0 auto', textAlign: 'center' }}>
+          <p style={{ fontFamily: 'var(--f-mono)', fontSize: 10, letterSpacing: '0.18em', textTransform: 'uppercase', color: '#dc2626', marginBottom: 16 }}>
+            Erste Woche gratis
+          </p>
+          <h2 style={{
+            fontFamily: 'var(--f-display)',
+            fontWeight: 900,
+            fontSize: 'clamp(28px, 4vw, 52px)',
+            textTransform: 'uppercase',
+            color: '#f5f5f0',
+            margin: '0 0 24px',
+          }}>
+            Komm einfach vorbei
+          </h2>
+          <a
+            href="/trial"
+            style={{
+              display: 'inline-block',
+              background: '#dc2626',
+              color: '#f5f5f0',
+              fontFamily: 'var(--f-mono)',
+              fontSize: 11,
+              letterSpacing: '0.18em',
+              textTransform: 'uppercase',
+              padding: '16px 36px',
+              textDecoration: 'none',
+              fontWeight: 700,
+            }}
+          >
+            1 Woche Probetraining →
+          </a>
+        </div>
+      </section>
+    </main>
   )
 }
