@@ -15,6 +15,11 @@ export type ClassTypeData = {
   level: 'beginner' | 'all' | 'advanced' | 'kids'
   gi: boolean
   image_url?: string | null
+  value_proposition?: string | null
+  benefits?: string[]
+  sessions_per_week?: number | null
+  sort_order?: number
+  discipline?: 'bjj' | 'wrestle_jitsu' | 'kids_bjj'
 }
 
 export async function upsertClassType(data: ClassTypeData): Promise<{ success?: true; error?: string }> {
@@ -36,11 +41,17 @@ export async function upsertClassType(data: ClassTypeData): Promise<{ success?: 
     level: parsed.data.level,
     gi: parsed.data.gi,
     image_url: parsed.data.image_url ?? null,
+    value_proposition: parsed.data.value_proposition?.trim() || null,
+    benefits: parsed.data.benefits ?? [],
+    sessions_per_week: parsed.data.sessions_per_week ?? null,
+    sort_order: parsed.data.sort_order ?? 0,
+    discipline: parsed.data.discipline ?? 'bjj',
   })
   if (error) return { error: e.saveFailed }
 
   revalidatePath('/admin/einstellungen')
   revalidatePath('/admin/klassen')
+  revalidatePath('/programme')
 
   waitUntil(notify({
     type: 'classtype.upserted',
