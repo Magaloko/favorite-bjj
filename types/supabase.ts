@@ -33,8 +33,9 @@ export interface Database {
           id: string; class_type_id: string; coach_id: string | null
           starts_at: string; ends_at: string; capacity: number
           location: string; recurring_group_id: string | null; cancelled: boolean
+          status: string | null
         }
-        Insert: { id?: string; class_type_id: string; coach_id?: string | null; starts_at: string; ends_at: string; capacity?: number; location?: string; recurring_group_id?: string | null; cancelled?: boolean }
+        Insert: { id?: string; class_type_id: string; coach_id?: string | null; starts_at: string; ends_at: string; capacity?: number; location?: string; recurring_group_id?: string | null; cancelled?: boolean; status?: string | null }
         Update: Partial<Database['public']['Tables']['class_sessions']['Insert']>
         Relationships: [
           {
