@@ -1,13 +1,11 @@
-// app/(admin)/admin/dashboard/page.tsx
 import { createClient } from '@/lib/supabase/server'
 import { redirect } from 'next/navigation'
 import { getAdminDashboard } from '@/app/actions/admin'
 import { getCoachInsights } from '@/app/actions/coach-insights'
 import { AdminStatCard } from '@/components/admin/AdminStatCard'
-import { PromotionsWidget } from '@/components/admin/PromotionsWidget'
+import { ActionItemsList } from '@/components/admin/ActionItemsList'
 import { CoachTodaySchedule } from '@/components/admin/CoachTodaySchedule'
 import { MyStudentsWidget } from '@/components/admin/MyStudentsWidget'
-import { MissingCheckinsWidget } from '@/components/admin/MissingCheckinsWidget'
 import type { TodaySession } from '@/app/actions/admin'
 import type { Metadata } from 'next'
 
@@ -17,18 +15,17 @@ function formatTime(iso: string) {
   return new Date(iso).toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' })
 }
 
-interface NextClassCardProps {
-  session: {
-    class_types: { name: string } | null
-    starts_at: string
-    ends_at: string
-    confirmedCount: number
-    capacity: number
-  }
-  formatTime: (iso: string) => string
+function minutesUntil(iso: string): number {
+  return Math.round((new Date(iso).getTime() - Date.now()) / 60000)
 }
 
-function NextClassCard({ session, formatTime }: NextClassCardProps) {
+// ── Coach view (unchanged) ────────────────────────────────────────────────────
+
+interface CoachNextClassProps {
+  session: TodaySession
+}
+
+function CoachNextClassCard({ session }: CoachNextClassProps) {
   return (
     <div className="mb-6 border border-border bg-card p-6">
       <p className="mb-3 text-xs font-bold uppercase tracking-widest text-muted-foreground">
@@ -56,12 +53,7 @@ function NextClassCard({ session, formatTime }: NextClassCardProps) {
   )
 }
 
-interface TodayScheduleCardProps {
-  sessions: TodaySession[]
-  formatTime: (iso: string) => string
-}
-
-function TodayScheduleCard({ sessions, formatTime }: TodayScheduleCardProps) {
+function CoachTodayScheduleCard({ sessions }: { sessions: TodaySession[] }) {
   return (
     <div className="mb-6 border border-border bg-card p-6">
       <p className="mb-4 text-xs font-bold uppercase tracking-widest text-muted-foreground">
@@ -85,6 +77,113 @@ function TodayScheduleCard({ sessions, formatTime }: TodayScheduleCardProps) {
   )
 }
 
+// ── Owner: Hero card ──────────────────────────────────────────────────────────
+
+function OwnerHeroCard({ session }: { session: TodaySession }) {
+  const pct = session.capacity > 0
+    ? Math.min(100, Math.round((session.confirmedCount / session.capacity) * 100))
+    : 0
+  const mins = minutesUntil(session.starts_at)
+  const countdown = mins > 0 ? `in ${mins} Min.` : 'läuft gerade'
+
+  return (
+    <div style={{
+      background: '#111',
+      border: '1px solid #dc2626',
+      padding: '16px 20px',
+      marginBottom: 16,
+      display: 'flex',
+      justifyContent: 'space-between',
+      alignItems: 'center',
+      flexWrap: 'wrap',
+      gap: 12,
+    }}>
+      <div>
+        <div style={{ fontFamily: 'var(--f-mono)', fontSize: 9, color: '#dc2626', textTransform: 'uppercase', letterSpacing: '0.18em', marginBottom: 6 }}>
+          — Nächste Klasse
+        </div>
+        <div style={{ fontFamily: 'var(--f-display)', fontSize: 18, fontWeight: 900, color: '#f5f5f0', letterSpacing: '-0.01em' }}>
+          {session.class_types?.name ?? 'Session'}
+        </div>
+        <div style={{ fontFamily: 'var(--f-mono)', fontSize: 11, color: '#6b6b68', marginTop: 3 }}>
+          {formatTime(session.starts_at)} – {formatTime(session.ends_at)}
+          {session.location ? ` · ${session.location}` : ''} · {countdown}
+        </div>
+      </div>
+      <div style={{ display: 'flex', alignItems: 'center', gap: 20 }}>
+        <div style={{ textAlign: 'center' }}>
+          <div style={{ fontFamily: 'var(--f-mono)', fontSize: 28, fontWeight: 900, color: '#f5f5f0', lineHeight: 1 }}>
+            {session.confirmedCount}
+            <span style={{ fontSize: 14, color: '#6b6b68', fontWeight: 400 }}>/{session.capacity}</span>
+          </div>
+          <div style={{ fontFamily: 'var(--f-mono)', fontSize: 8, color: '#6b6b68', textTransform: 'uppercase', letterSpacing: '0.1em' }}>
+            Buchungen
+          </div>
+        </div>
+        <div style={{ width: 80 }}>
+          <div style={{ height: 4, background: '#222', borderRadius: 1 }}>
+            <div style={{ width: `${pct}%`, height: '100%', background: '#dc2626', borderRadius: 1 }} />
+          </div>
+          <div style={{ fontFamily: 'var(--f-mono)', fontSize: 8, color: '#6b6b68', marginTop: 4, textAlign: 'right' }}>{pct}%</div>
+        </div>
+        <a
+          href="/admin/checkin"
+          style={{ fontFamily: 'var(--f-mono)', fontSize: 9, color: '#dc2626', border: '1px solid rgba(220,38,38,.4)', padding: '8px 14px', textDecoration: 'none', textTransform: 'uppercase', letterSpacing: '0.12em', whiteSpace: 'nowrap' }}
+        >
+          Check-In →
+        </a>
+      </div>
+    </div>
+  )
+}
+
+// ── Owner: Today schedule (right column) ─────────────────────────────────────
+
+function OwnerTodaySchedule({ sessions, upcomingId }: { sessions: TodaySession[]; upcomingId: string | undefined }) {
+  const now = new Date()
+  return (
+    <div style={{ background: '#111', padding: 14 }}>
+      {sessions.length === 0 ? (
+        <p style={{ fontFamily: 'var(--f-mono)', fontSize: 11, color: '#6b6b68' }}>Keine Sessions heute.</p>
+      ) : (
+        sessions.map(s => {
+          const isPast = new Date(s.ends_at) < now
+          const isCurrent = s.id === upcomingId
+          return (
+            <div
+              key={s.id}
+              style={{
+                display: 'flex',
+                justifyContent: 'space-between',
+                padding: isCurrent ? '10px 10px' : '8px 0',
+                borderBottom: '1px solid #1a1a1a',
+                opacity: isPast ? 0.4 : 1,
+                background: isCurrent ? '#1a1a1a' : 'transparent',
+                borderLeft: isCurrent ? '2px solid #dc2626' : 'none',
+                margin: isCurrent ? '4px -14px' : 0,
+              }}
+            >
+              <div>
+                <div style={{ fontFamily: 'var(--f-mono)', fontSize: 11, color: '#f5f5f0', fontWeight: isCurrent ? 700 : 400 }}>
+                  {isCurrent ? '▶ ' : ''}{s.class_types?.name ?? 'Session'}
+                </div>
+                <div style={{ fontFamily: 'var(--f-mono)', fontSize: 9, color: '#6b6b68' }}>
+                  {formatTime(s.starts_at)} – {formatTime(s.ends_at)}
+                </div>
+              </div>
+              <div style={{ fontFamily: 'var(--f-mono)', fontSize: isCurrent ? 11 : 9, color: isCurrent ? '#dc2626' : '#6b6b68', fontWeight: isCurrent ? 700 : 400 }}>
+                {s.confirmedCount}/{s.capacity}
+              </div>
+            </div>
+          )
+        })
+      )}
+    </div>
+  )
+}
+
+// ── Page ─────────────────────────────────────────────────────────────────────
+
 export default async function AdminDashboardPage() {
   const supabase = await createClient()
   const { data: { user } } = await supabase.auth.getUser()
@@ -104,17 +203,14 @@ export default async function AdminDashboardPage() {
   }
 
   const role = data.role
-
   const now = new Date()
   const upcomingSession = data.todaySessions?.find(s => new Date(s.starts_at) > now)
 
-  // ── Coach view ──────────────────────────────────────────────────────────────
+  // ── Coach view (unchanged) ────────────────────────────────────────────────
   if (role === 'coach') {
     return (
       <div className="p-6 sm:p-8">
         <h1 className="mb-6 text-2xl font-black text-foreground">Dashboard</h1>
-
-        {/* Stat strip */}
         {coachInsights && !coachInsights.error && (
           <div className="mb-6 grid grid-cols-2 gap-4 lg:grid-cols-4">
             <AdminStatCard label="Klassen heute" value={coachInsights.sessionsTodayCount} highlight />
@@ -123,14 +219,8 @@ export default async function AdminDashboardPage() {
             <AdminStatCard label="Check-Ins heute" value={coachInsights.checkinsTodayCount} />
           </div>
         )}
-
-        {/* Next class */}
-        {upcomingSession && <NextClassCard session={upcomingSession} formatTime={formatTime} />}
-
-        {/* Today's schedule */}
-        <TodayScheduleCard sessions={data.todaySessions ?? []} formatTime={formatTime} />
-
-        {/* Coach schedule + students */}
+        {upcomingSession && <CoachNextClassCard session={upcomingSession} />}
+        <CoachTodayScheduleCard sessions={data.todaySessions ?? []} />
         {coachInsights && !coachInsights.error && (
           <div className="grid gap-6 lg:grid-cols-2">
             <CoachTodaySchedule sessions={coachInsights.todaySessions} />
@@ -141,38 +231,94 @@ export default async function AdminDashboardPage() {
     )
   }
 
-  // ── Owner view (coach layout with gym-wide data) ──────────────────────────
+  // ── Owner view — Action-First layout ─────────────────────────────────────
+  const missingCount = data.todayAttendance?.missing?.length ?? 0
+
+  const actionItems = [
+    (data.promotionsReady?.length ?? 0) > 0 && {
+      icon: '🥋',
+      label: `${data.promotionsReady!.length} Gürtel-Promotion${data.promotionsReady!.length > 1 ? 'en' : ''} bereit`,
+      subtitle: data.promotionsReady!.slice(0, 2).map(p => `${p.memberName} → ${p.nextBelt}`).join(' · '),
+      color: '#a855f7',
+      href: '/admin/guertel',
+    },
+    missingCount > 0 && {
+      icon: '⏳',
+      label: `${missingCount} Check-In${missingCount > 1 ? 's' : ''} fehlen`,
+      subtitle: data.todayAttendance!.missing.slice(0, 3).map(m => m.memberName).join(' · '),
+      color: '#f59e0b',
+      href: '/admin/checkin',
+    },
+    (data.pendingTournamentPlacements ?? 0) > 0 && {
+      icon: '🏆',
+      label: `${data.pendingTournamentPlacements} Turnier-Platzierung${data.pendingTournamentPlacements! > 1 ? 'en' : ''} ausstehend`,
+      subtitle: 'Vom Mitglied eingetragen – wartet auf Bestätigung',
+      color: '#3b82f6',
+      href: '/admin/mitglieder',
+    },
+    (() => {
+      const open = (data.leadsByStatus?.totals.new ?? 0) + (data.leadsByStatus?.totals.contacted ?? 0)
+      return open > 0 && {
+        icon: '📩',
+        label: `${open} offene Leads`,
+        subtitle: `${data.leadsByStatus?.totals.new ?? 0} neu · ${data.leadsByStatus?.totals.contacted ?? 0} kontaktiert`,
+        color: '#22c55e',
+        href: '/admin/leads',
+      }
+    })(),
+    (data.newMembersThisWeek ?? 0) > 0 && {
+      icon: '👤',
+      label: `${data.newMembersThisWeek} neue Mitglieder diese Woche`,
+      subtitle: '',
+      color: '#6b7280',
+      href: '/admin/mitglieder',
+    },
+    (data.pendingSessionApprovals ?? 0) > 0 && {
+      icon: '📋',
+      label: `${data.pendingSessionApprovals} Session${data.pendingSessionApprovals! > 1 ? 's' : ''} warten auf Genehmigung`,
+      subtitle: '',
+      color: '#6b7280',
+      href: '/admin/klassen',
+    },
+  ].filter(Boolean) as { icon: string; label: string; subtitle: string; color: string; href: string }[]
+
   return (
     <div className="p-6 sm:p-8">
       <h1 className="mb-6 text-2xl font-black text-foreground">Dashboard</h1>
 
-      {/* Stat strip: 4 gym-wide KPIs */}
-      <div className="mb-6 grid grid-cols-2 gap-4 lg:grid-cols-4">
-        <AdminStatCard label="Klassen heute" value={data.todaySessions?.length ?? 0} highlight />
+      {/* Hero: Nächste Klasse */}
+      {upcomingSession && <OwnerHeroCard session={upcomingSession} />}
+
+      {/* Stats strip */}
+      <div className="mb-6 grid grid-cols-2 gap-3 lg:grid-cols-4">
+        <AdminStatCard label="Klassen heute" value={data.todaySessions?.length ?? 0} accentColor="#dc2626" />
         <AdminStatCard label="Buchungen heute" value={data.bookingsToday} />
-        <AdminStatCard label="Alle Mitglieder" value={data.activeMembers ?? 0} />
-        <AdminStatCard label="Check-Ins heute" value={data.checkinsToday} />
+        <AdminStatCard label="Mitglieder" value={data.activeMembers ?? 0} />
+        <AdminStatCard label="Check-Ins heute" value={data.checkinsToday} accentColor="#22c55e" />
       </div>
 
-      {/* Next class */}
-      {upcomingSession && (
-        <NextClassCard session={upcomingSession} formatTime={formatTime} />
-      )}
-
-      {/* Today's attendance summary + schedule, side-by-side on wide screens */}
-      <div className="grid gap-6 lg:grid-cols-2">
-        <TodayScheduleCard sessions={data.todaySessions ?? []} formatTime={formatTime} />
-        {data.todayAttendance && data.todayAttendance.booked > 0 && (
-          <MissingCheckinsWidget summary={data.todayAttendance} />
-        )}
-      </div>
-
-      {/* Promotions ready */}
-      {data.promotionsReady && data.promotionsReady.length > 0 && (
-        <div className="mt-6">
-          <PromotionsWidget promotions={data.promotionsReady} />
+      {/* Action list + Today schedule */}
+      <div style={{ display: 'grid', gridTemplateColumns: '3fr 2fr', gap: 16, alignItems: 'start' }}>
+        <div>
+          <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 12 }}>
+            <div style={{ width: 14, height: 2, background: '#dc2626' }} />
+            <span style={{ fontFamily: 'var(--f-mono)', fontSize: 9, color: '#dc2626', textTransform: 'uppercase', letterSpacing: '0.18em' }}>
+              Aktionen
+            </span>
+          </div>
+          <ActionItemsList items={actionItems} />
         </div>
-      )}
+
+        <div>
+          <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 12 }}>
+            <div style={{ width: 14, height: 2, background: '#dc2626' }} />
+            <span style={{ fontFamily: 'var(--f-mono)', fontSize: 9, color: '#dc2626', textTransform: 'uppercase', letterSpacing: '0.18em' }}>
+              Heute
+            </span>
+          </div>
+          <OwnerTodaySchedule sessions={data.todaySessions ?? []} upcomingId={upcomingSession?.id} />
+        </div>
+      </div>
     </div>
   )
 }
