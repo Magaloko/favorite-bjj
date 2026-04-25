@@ -990,6 +990,36 @@ export interface Database {
           }
         ]
       }
+      instagram_posts: {
+        Row: {
+          id: string
+          embed_html: string
+          permalink: string
+          content_type: 'post' | 'reel'
+          title: string
+          description: string | null
+          category: string | null
+          is_featured: boolean
+          sort_order: number
+          published: boolean
+          created_at: string
+        }
+        Insert: {
+          id?: string
+          embed_html: string
+          permalink: string
+          content_type: 'post' | 'reel'
+          title: string
+          description?: string | null
+          category?: string | null
+          is_featured?: boolean
+          sort_order?: number
+          published?: boolean
+          created_at?: string
+        }
+        Update: Partial<Database['public']['Tables']['instagram_posts']['Insert']>
+        Relationships: []
+      }
     }
     Views: {
       public_coaches: {
