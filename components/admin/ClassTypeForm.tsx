@@ -13,6 +13,11 @@ export interface ClassTypeRow {
   level: 'beginner' | 'all' | 'advanced' | 'kids'
   gi: boolean
   image_url?: string | null
+  discipline?: 'bjj' | 'wrestle_jitsu' | 'kids_bjj'
+  value_proposition?: string | null
+  benefits?: string[]
+  sessions_per_week?: number | null
+  sort_order?: number
 }
 
 interface Props { initial?: ClassTypeRow; onClose: () => void; lang: Lang }
@@ -29,6 +34,18 @@ export function ClassTypeForm({ initial, onClose, lang }: Props) {
   const [imageError, setImageError] = useState<string | null>(null)
   const [isUploading, setIsUploading] = useState(false)
   const fileInputRef = useRef<HTMLInputElement>(null)
+
+  const [discipline, setDiscipline] = useState<'bjj' | 'wrestle_jitsu' | 'kids_bjj'>(
+    initial?.discipline ?? 'bjj'
+  )
+  const [valueProp, setValueProp] = useState(initial?.value_proposition ?? '')
+  const [benefits, setBenefits] = useState<string[]>(initial?.benefits ?? [])
+  const [sessionsPerWeek, setSessionsPerWeek] = useState<string>(
+    initial?.sessions_per_week?.toString() ?? ''
+  )
+  const [sortOrder, setSortOrder] = useState<string>(
+    initial?.sort_order?.toString() ?? '0'
+  )
 
   async function handleFileUpload(e: React.ChangeEvent<HTMLInputElement>) {
     const file = e.target.files?.[0]
@@ -53,6 +70,11 @@ export function ClassTypeForm({ initial, onClose, lang }: Props) {
         level: form.level,
         gi: form.gi,
         image_url: imageUrl || null,
+        discipline,
+        value_proposition: valueProp.trim() || null,
+        benefits: benefits.filter(b => b.trim() !== ''),
+        sessions_per_week: sessionsPerWeek ? parseInt(sessionsPerWeek, 10) : null,
+        sort_order: parseInt(sortOrder, 10) || 0,
       })
       if (result.error) { setError(result.error); return }
       router.refresh()
@@ -125,6 +147,98 @@ export function ClassTypeForm({ initial, onClose, lang }: Props) {
             onChange={handleFileUpload}
           />
         </div>
+        {/* Discipline */}
+        <div>
+          <label style={{ display: 'block', marginBottom: 4, fontSize: 11, fontFamily: 'var(--f-mono)', letterSpacing: '0.1em', textTransform: 'uppercase', color: '#9a9a96' }}>
+            Disziplin
+          </label>
+          <select
+            value={discipline}
+            onChange={e => setDiscipline(e.target.value as 'bjj' | 'wrestle_jitsu' | 'kids_bjj')}
+            style={{ width: '100%', background: '#111', border: '1px solid rgba(245,245,240,0.12)', color: '#f5f5f0', padding: '8px 12px', fontFamily: 'var(--f-mono)', fontSize: 12 }}
+          >
+            <option value="bjj">BJJ (Gi &amp; No-Gi)</option>
+            <option value="wrestle_jitsu">Wrestle Jitsu</option>
+            <option value="kids_bjj">Kids BJJ</option>
+          </select>
+        </div>
+
+        {/* Value Proposition */}
+        <div>
+          <label style={{ display: 'block', marginBottom: 4, fontSize: 11, fontFamily: 'var(--f-mono)', letterSpacing: '0.1em', textTransform: 'uppercase', color: '#9a9a96' }}>
+            Value Proposition
+          </label>
+          <textarea
+            rows={2}
+            maxLength={300}
+            value={valueProp}
+            onChange={e => setValueProp(e.target.value)}
+            placeholder="Ein Satz: warum dieses Programm?"
+            style={{ width: '100%', background: '#111', border: '1px solid rgba(245,245,240,0.12)', color: '#f5f5f0', padding: '8px 12px', fontFamily: 'var(--f-sans)', fontSize: 13, resize: 'vertical' }}
+          />
+        </div>
+
+        {/* Benefits */}
+        <div>
+          <label style={{ display: 'block', marginBottom: 4, fontSize: 11, fontFamily: 'var(--f-mono)', letterSpacing: '0.1em', textTransform: 'uppercase', color: '#9a9a96' }}>
+            Benefits (max 6)
+          </label>
+          {benefits.map((b, i) => (
+            <div key={i} style={{ display: 'flex', gap: 8, marginBottom: 6 }}>
+              <input
+                value={b}
+                onChange={e => {
+                  const next = [...benefits]
+                  next[i] = e.target.value
+                  setBenefits(next)
+                }}
+                maxLength={100}
+                style={{ flex: 1, background: '#111', border: '1px solid rgba(245,245,240,0.12)', color: '#f5f5f0', padding: '6px 10px', fontFamily: 'var(--f-sans)', fontSize: 13 }}
+              />
+              <button type="button" onClick={() => setBenefits(benefits.filter((_, j) => j !== i))}
+                style={{ color: '#dc2626', background: 'none', border: 'none', cursor: 'pointer', fontSize: 16, padding: '0 4px' }}>
+                ×
+              </button>
+            </div>
+          ))}
+          {benefits.length < 6 && (
+            <button type="button" onClick={() => setBenefits([...benefits, ''])}
+              style={{ fontSize: 11, fontFamily: 'var(--f-mono)', letterSpacing: '0.1em', textTransform: 'uppercase', color: '#dc2626', background: 'none', border: '1px solid rgba(220,38,38,0.3)', padding: '4px 10px', cursor: 'pointer' }}>
+              + Benefit
+            </button>
+          )}
+        </div>
+
+        {/* Sessions per week */}
+        <div>
+          <label style={{ display: 'block', marginBottom: 4, fontSize: 11, fontFamily: 'var(--f-mono)', letterSpacing: '0.1em', textTransform: 'uppercase', color: '#9a9a96' }}>
+            Einheiten / Woche
+          </label>
+          <input
+            type="number"
+            min={1}
+            max={30}
+            value={sessionsPerWeek}
+            onChange={e => setSessionsPerWeek(e.target.value)}
+            placeholder="z.B. 14"
+            style={{ width: '100%', background: '#111', border: '1px solid rgba(245,245,240,0.12)', color: '#f5f5f0', padding: '8px 12px', fontFamily: 'var(--f-mono)', fontSize: 13 }}
+          />
+        </div>
+
+        {/* Sort order */}
+        <div>
+          <label style={{ display: 'block', marginBottom: 4, fontSize: 11, fontFamily: 'var(--f-mono)', letterSpacing: '0.1em', textTransform: 'uppercase', color: '#9a9a96' }}>
+            Reihenfolge
+          </label>
+          <input
+            type="number"
+            min={0}
+            value={sortOrder}
+            onChange={e => setSortOrder(e.target.value)}
+            style={{ width: '100%', background: '#111', border: '1px solid rgba(245,245,240,0.12)', color: '#f5f5f0', padding: '8px 12px', fontFamily: 'var(--f-mono)', fontSize: 13 }}
+          />
+        </div>
+
         <div className="flex gap-2 pt-2">
           <button onClick={save} disabled={isPending}
                   className="flex-1 bg-primary px-4 py-2 text-sm font-bold text-primary-foreground disabled:opacity-50">
