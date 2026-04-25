@@ -12,6 +12,7 @@ import { InstagramSection } from '@/components/public/InstagramSection'
 import { TournamentSection } from '@/components/public/TournamentSection'
 import { DirectionsSection } from '@/components/public/DirectionsSection'
 import { QuizSection } from '@/components/public/QuizSection'
+import { CinematicFooter } from '@/components/ui/motion-footer'
 import { getPricingPlans } from '@/lib/pricing'
 import { getWeekSchedule } from '@/lib/schedule'
 import { getActiveHeroSlides } from '@/app/actions/hero-slides'
@@ -83,6 +84,7 @@ export default async function HomePage() {
       <BlogSection />
       <InstagramSection />
       <TrialCTA lang={lang} />
+      <CinematicFooter />
     </>
   )
 }
