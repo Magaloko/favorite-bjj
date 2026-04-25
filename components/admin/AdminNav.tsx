@@ -85,6 +85,16 @@ function getDeveloperItems(): NavItem[] {
   ]
 }
 
+function getCoachSidebarItems(lang: Lang): NavItem[] {
+  const n = translations[lang].admin.nav
+  return [
+    { key: 'admin-dashboard', href: '/admin/dashboard', label: n.dashboard, Icon: LayoutDashboard },
+    { key: 'admin-checkin',   href: '/admin/checkin',   label: n.checkin,   Icon: CheckSquare },
+    { key: 'admin-klassen',   href: '/admin/klassen',   label: n.klassen,   Icon: CalendarDays },
+    { key: 'admin-guertel',   href: '/admin/guertel',   label: n.guertel,   Icon: Award },
+  ]
+}
+
 // ── Helpers ──────────────────────────────────────────────────────────────────
 
 function SectionLabel({ label, first = false }: { label: string; first?: boolean }) {
@@ -132,10 +142,11 @@ interface SidebarContentProps {
   onLogout: () => void
   currentLang: Lang
   navPrefs: NavPrefs
+  pendingApprovals?: number
 }
 
 function SidebarContent({
-  role, roleBadge, userName, pathname, onLogout, currentLang, navPrefs,
+  role, roleBadge, userName, pathname, onLogout, currentLang, navPrefs, pendingApprovals,
 }: SidebarContentProps) {
   const t = translations[currentLang].admin
   const s = t.sections
@@ -162,15 +173,28 @@ function SidebarContent({
       </div>
 
       <nav className="flex-1 overflow-y-auto p-3">
-        {gymConfig.mode === 'full' && (
+        {!isOwnerLevel ? (
           <>
-            {isOwnerLevel && <SectionLabel label={s.ops} first />}
-            {opsItems.map(({ key, ...item }) => (
-              <SidebarLink key={key} {...item} active={isActive(item.href)} />
+            {getCoachSidebarItems(currentLang).map(({ key, ...item }) => (
+              <div key={key} className="relative">
+                <SidebarLink {...item} active={isActive(item.href)} />
+                {key === 'admin-klassen' && pendingApprovals != null && pendingApprovals > 0 && (
+                  <span className="absolute right-3 top-1/2 -translate-y-1/2 flex h-4 min-w-4 items-center justify-center rounded-full bg-primary px-1 text-[9px] font-bold text-primary-foreground">
+                    {pendingApprovals}
+                  </span>
+                )}
+              </div>
             ))}
-
-            {isOwnerLevel && (
+          </>
+        ) : (
+          <>
+            {gymConfig.mode === 'full' && (
               <>
+                <SectionLabel label={s.ops} first />
+                {opsItems.map(({ key, ...item }) => (
+                  <SidebarLink key={key} {...item} active={isActive(item.href)} />
+                ))}
+
                 <SectionLabel label={s.mitglieder} />
                 {mitgliederItems.map(({ key, ...item }) => (
                   <SidebarLink key={key} {...item} active={isActive(item.href)} />
@@ -182,11 +206,7 @@ function SidebarContent({
                 ))}
               </>
             )}
-          </>
-        )}
 
-        {isOwnerLevel && (
-          <>
             <SectionLabel label={s.content} first={gymConfig.mode !== 'full'} />
             {contentItems.map(({ key, ...item }) => (
               <SidebarLink key={key} {...item} active={isActive(item.href)} />
@@ -197,15 +217,15 @@ function SidebarContent({
             {einstellungenItems.map(({ key, ...item }) => (
               <SidebarLink key={key} {...item} active={isActive(item.href)} />
             ))}
-          </>
-        )}
 
-        {role === 'developer' && (
-          <>
-            <SectionLabel label="Developer" />
-            {devItems.map(({ key, ...item }) => (
-              <SidebarLink key={key} {...item} active={isActive(item.href)} violet />
-            ))}
+            {role === 'developer' && (
+              <>
+                <SectionLabel label="Developer" />
+                {devItems.map(({ key, ...item }) => (
+                  <SidebarLink key={key} {...item} active={isActive(item.href)} violet />
+                ))}
+              </>
+            )}
           </>
         )}
       </nav>
@@ -234,7 +254,7 @@ interface BottomBarProps {
 }
 
 function getCoachBottomTabs(lang: Lang): NavItem[] {
-  return getOpsItems(lang)
+  return getCoachSidebarItems(lang)
 }
 
 function getOwnerBottomTabs(lang: Lang): NavItem[] {
@@ -379,9 +399,10 @@ interface Props {
   userName: string
   currentLang: Lang
   navPrefs?: NavPrefs
+  pendingApprovals?: number
 }
 
-export function AdminNav({ role, userName, currentLang, navPrefs = [] }: Props) {
+export function AdminNav({ role, userName, currentLang, navPrefs = [], pendingApprovals }: Props) {
   const pathname = usePathname()
   const router = useRouter()
   const [moreOpen, setMoreOpen] = useState(false)
@@ -407,6 +428,7 @@ export function AdminNav({ role, userName, currentLang, navPrefs = [] }: Props) 
           onLogout={handleLogout}
           currentLang={currentLang}
           navPrefs={navPrefs}
+          pendingApprovals={pendingApprovals}
         />
       </aside>
 
