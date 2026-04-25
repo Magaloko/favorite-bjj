@@ -205,6 +205,22 @@ describe('getAdminDashboard — new owner fields', () => {
         error: null,
       }),
     })
+    // tournament_participants count (select -> eq -> eq resolves on 2nd call)
+    const mkDoubleEqChain = () => {
+      const chain: Record<string, ReturnType<typeof vi.fn>> = {}
+      chain.select = vi.fn().mockReturnValue(chain)
+      chain.eq = vi.fn().mockReturnValueOnce(chain).mockResolvedValueOnce({ count: 0, error: null })
+      return chain
+    }
+    mockSupabase.from.mockReturnValueOnce(mkDoubleEqChain())
+    // new members this week count
+    mockSupabase.from.mockReturnValueOnce({
+      select: vi.fn().mockReturnThis(),
+      eq: vi.fn().mockReturnThis(),
+      gte: vi.fn().mockResolvedValue({ count: 0, error: null }),
+    })
+    // pending session approvals count (select -> eq -> eq resolves on 2nd call)
+    mockSupabase.from.mockReturnValueOnce(mkDoubleEqChain())
 
     const { getAdminDashboard } = await import('../admin')
     const result = await getAdminDashboard()
