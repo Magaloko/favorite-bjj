@@ -3,6 +3,7 @@
 import { useState } from 'react'
 import { useRouter } from 'next/navigation'
 import type { BlogPostInput } from '@/app/actions/blog-admin'
+import { BlogEditor } from '@/components/admin/BlogEditor'
 
 const CATEGORIES = ['Grundlagen', 'Wissen', 'Erfahrungen', 'Team']
 
@@ -88,9 +89,8 @@ export function BlogPostForm({ initial, onSave }: Props) {
       </div>
 
       <div>
-        <label className="mb-1 block text-xs font-bold uppercase tracking-widest text-muted-foreground">Inhalt (Markdown)</label>
-        <textarea value={body} onChange={e => setBody(e.target.value)} rows={18}
-          className="w-full resize-y border border-border bg-input px-3 py-2 font-mono text-sm" required />
+        <label className="mb-2 block text-xs font-bold uppercase tracking-widest text-muted-foreground">Inhalt</label>
+        <BlogEditor value={body} onChange={setBody} />
       </div>
 
       <div>
