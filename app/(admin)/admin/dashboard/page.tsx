@@ -204,7 +204,7 @@ export default async function AdminDashboardPage() {
 
   const role = data.role
   const now = new Date()
-  const upcomingSession = data.todaySessions?.find(s => new Date(s.starts_at) > now)
+  const upcomingSession = data.todaySessions?.find(s => new Date(s.ends_at) > now)
 
   // ── Coach view (unchanged) ────────────────────────────────────────────────
   if (role === 'coach') {
@@ -237,8 +237,8 @@ export default async function AdminDashboardPage() {
   const actionItems = [
     (data.promotionsReady?.length ?? 0) > 0 && {
       icon: '🥋',
-      label: `${data.promotionsReady!.length} Gürtel-Promotion${data.promotionsReady!.length > 1 ? 'en' : ''} bereit`,
-      subtitle: data.promotionsReady!.slice(0, 2).map(p => `${p.memberName} → ${p.nextBelt}`).join(' · '),
+      label: `${(data.promotionsReady ?? []).length} Gürtel-Promotion${(data.promotionsReady ?? []).length > 1 ? 'en' : ''} bereit`,
+      subtitle: (data.promotionsReady ?? []).slice(0, 2).map(p => `${p.memberName} → ${p.nextBelt}`).join(' · '),
       color: '#a855f7',
       href: '/admin/guertel',
       key: 'promotions',
@@ -246,14 +246,14 @@ export default async function AdminDashboardPage() {
     missingCount > 0 && {
       icon: '⏳',
       label: `${missingCount} Check-In${missingCount > 1 ? 's' : ''} fehlen`,
-      subtitle: data.todayAttendance!.missing.slice(0, 3).map(m => m.memberName).join(' · '),
+      subtitle: (data.todayAttendance?.missing ?? []).slice(0, 3).map(m => m.memberName).join(' · '),
       color: '#f59e0b',
       href: '/admin/checkin',
       key: 'checkins',
     },
     (data.pendingTournamentPlacements ?? 0) > 0 && {
       icon: '🏆',
-      label: `${data.pendingTournamentPlacements} Turnier-Platzierung${data.pendingTournamentPlacements! > 1 ? 'en' : ''} ausstehend`,
+      label: `${(data.pendingTournamentPlacements ?? 0)} Turnier-Platzierung${(data.pendingTournamentPlacements ?? 0) > 1 ? 'en' : ''} ausstehend`,
       subtitle: 'Vom Mitglied eingetragen – wartet auf Bestätigung',
       color: '#3b82f6',
       href: '/admin/mitglieder',
@@ -281,7 +281,7 @@ export default async function AdminDashboardPage() {
     },
     (data.pendingSessionApprovals ?? 0) > 0 && {
       icon: '📋',
-      label: `${data.pendingSessionApprovals} Session${data.pendingSessionApprovals! > 1 ? 's' : ''} warten auf Genehmigung`,
+      label: `${(data.pendingSessionApprovals ?? 0)} Session${(data.pendingSessionApprovals ?? 0) > 1 ? 's' : ''} warten auf Genehmigung`,
       subtitle: '',
       color: '#6b7280',
       href: '/admin/klassen',

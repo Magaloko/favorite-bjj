@@ -270,8 +270,7 @@ export async function getAdminDashboard(): Promise<{
       .from('leads')
       .select('id, full_name, source, status, created_at')
       .order('created_at', { ascending: false }),
-    (supabase as any)
-      .from('tournament_participants')
+    (supabase as any).from('tournament_participants')
       .select('*', { count: 'exact', head: true })
       .eq('placement_source', 'member')
       .eq('placement_confirmed', false),

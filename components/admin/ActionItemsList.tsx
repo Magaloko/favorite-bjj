@@ -1,3 +1,5 @@
+import type { CSSProperties } from 'react'
+
 interface ActionItem {
   icon: string
   label: string
@@ -13,7 +15,7 @@ interface Props {
 }
 
 export function ActionItemsList({ items }: Props) {
-  const rowStyle = (color: string): React.CSSProperties => ({
+  const rowStyle = (color: string): CSSProperties => ({
     background: '#111',
     borderLeft: `3px solid ${color}`,
     padding: '10px 14px',
@@ -23,7 +25,7 @@ export function ActionItemsList({ items }: Props) {
     alignItems: 'center',
     gap: 8,
   })
-  const linkStyle = (color: string): React.CSSProperties => ({
+  const linkStyle = (color: string): CSSProperties => ({
     fontFamily: 'var(--f-mono)',
     fontSize: 9,
     color,

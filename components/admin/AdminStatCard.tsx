@@ -15,7 +15,7 @@ export function AdminStatCard({ label, value, highlight = false, accentColor }: 
       <p className="text-xs font-bold uppercase tracking-widest text-muted-foreground">{label}</p>
       <p
         className={`mt-2 text-4xl font-black ${highlight ? 'text-primary' : 'text-foreground'}`}
-        style={{ fontFamily: 'var(--font-mono)', color: accentColor && !highlight ? accentColor : undefined }}
+        style={{ fontFamily: 'var(--f-mono)', color: accentColor && !highlight ? accentColor : undefined }}
       >
         {value}
       </p>
