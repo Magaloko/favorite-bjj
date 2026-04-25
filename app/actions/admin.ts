@@ -177,6 +177,9 @@ export async function getAdminDashboard(): Promise<{
   promotionsReady?: PromotionReady[]
   leadsByStatus?: LeadsByStatus
   todayAttendance?: TodayAttendanceSummary
+  pendingTournamentPlacements?: number
+  newMembersThisWeek?: number
+  pendingSessionApprovals?: number
   error?: string
 }> {
   const supabase = await createClient()
@@ -244,7 +247,8 @@ export async function getAdminDashboard(): Promise<{
   if (!isOwnerLevel(role)) return base
 
   const weekAgo = new Date(Date.now() - 7 * 24 * 60 * 60 * 1000).toISOString()
-  const [membersResult, leadsResult, promotionsResult, beltsResult, allLeadsResult] = await Promise.all([
+  const [membersResult, leadsResult, promotionsResult, beltsResult, allLeadsResult,
+       tournamentPlacementsResult, newMembersResult, pendingSessionsResult] = await Promise.all([
     supabase
       .from('profiles')
       .select('*', { count: 'exact', head: true })
@@ -266,6 +270,21 @@ export async function getAdminDashboard(): Promise<{
       .from('leads')
       .select('id, full_name, source, status, created_at')
       .order('created_at', { ascending: false }),
+    (supabase as any)
+      .from('tournament_participants')
+      .select('*', { count: 'exact', head: true })
+      .eq('placement_source', 'member')
+      .eq('placement_confirmed', false),
+    supabase
+      .from('profiles')
+      .select('*', { count: 'exact', head: true })
+      .eq('role', 'member')
+      .gte('created_at', weekAgo),
+    supabase
+      .from('class_sessions')
+      .select('*', { count: 'exact', head: true })
+      .eq('status', 'pending_approval')
+      .eq('cancelled', false),
   ])
 
   const beltList = beltsResult.data ?? []
@@ -398,5 +417,8 @@ export async function getAdminDashboard(): Promise<{
     promotionsReady: promotionsTop3,
     leadsByStatus,
     todayAttendance,
+    pendingTournamentPlacements: tournamentPlacementsResult.count ?? 0,
+    newMembersThisWeek: newMembersResult.count ?? 0,
+    pendingSessionApprovals: pendingSessionsResult.count ?? 0,
   }
 }
