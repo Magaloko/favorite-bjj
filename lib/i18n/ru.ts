@@ -375,6 +375,7 @@ export const ru = {
       ariaCloseMenu: 'Закрыть меню',
       ariaMainMenu: 'Главное меню',
       login: 'Войти',
+      timer: 'Таймер',
     },
     footer: {
       navigation: 'Навигация',

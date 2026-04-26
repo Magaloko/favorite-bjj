@@ -375,6 +375,7 @@ export const en = {
       ariaCloseMenu: 'Close menu',
       ariaMainMenu: 'Main menu',
       login: 'Login',
+      timer: 'Timer',
     },
     footer: {
       navigation: 'Navigation',
