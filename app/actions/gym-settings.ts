@@ -119,3 +119,18 @@ export async function updatePolicies(data: PoliciesUpdate): Promise<{ success?: 
   waitUntil(notify({ type: 'gym.policies_updated', data: {} }))
   return { success: true }
 }
+
+export async function updateEnrollmentFee(fee: number): Promise<{ success?: true; error?: string }> {
+  const ok = await assertOwner()
+  if ('error' in ok) return { error: ok.error }
+  if (fee < 0 || !Number.isInteger(fee)) return { error: 'Ungültiger Betrag.' }
+
+  const supabase = await createClient()
+  /* eslint-disable @typescript-eslint/no-explicit-any */
+  const { error } = await (supabase as any).from('gym_settings')
+    .update({ enrollment_fee: fee, updated_at: new Date().toISOString() })
+    .eq('id', 1)
+  if (error) return { error: `Speichern fehlgeschlagen: ${error.message}` }
+  revalidatePath('/', 'layout')
+  return { success: true }
+}

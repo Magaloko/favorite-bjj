@@ -8,6 +8,7 @@ import { RoleManager } from '@/components/admin/RoleManager'
 import { InviteCoachForm } from '@/components/admin/InviteCoachForm'
 import { BulkEmailForm } from '@/components/admin/BulkEmailForm'
 import { PricingEditor } from '@/components/admin/PricingEditor'
+import { EnrollmentFeeForm } from '@/components/admin/EnrollmentFeeForm'
 import { resolveLang } from '@/lib/i18n/resolve-lang'
 import { translations } from '@/lib/i18n'
 import type { Metadata } from 'next'
@@ -26,11 +27,12 @@ export default async function EinstellungenPage() {
   const lang = resolveLang(rawLang, profile?.language)
   const t = translations[lang].admin
 
-  const [classTypesResult, coachesResult, membersResult, pricingResult] = await Promise.all([
+  const [classTypesResult, coachesResult, membersResult, pricingResult, settingsResult] = await Promise.all([
     supabase.from('class_types').select('id, name, description, level, gi, image_url').order('name'),
     supabase.from('profiles').select('id, full_name, role').eq('role', 'coach').order('full_name'),
     supabase.from('profiles').select('id, full_name, role').eq('role', 'member').order('full_name'),
     supabase.from('pricing_plans').select('id, category, duration_months, price_per_month, total_price, highlighted, active').order('category').order('duration_months', { ascending: false }),
+    (supabase as any).from('gym_settings').select('enrollment_fee').eq('id', 1).single(),
   ])
 
   const types = (classTypesResult.data ?? []) as {
@@ -61,6 +63,10 @@ export default async function EinstellungenPage() {
           highlighted: p.highlighted,
           active: p.active ?? true,
         }))} lang={lang} />
+      </div>
+
+      <div className="mt-6">
+        <EnrollmentFeeForm initialValue={settingsResult?.data?.enrollment_fee ?? 0} />
       </div>
 
       <div className="mt-6">
