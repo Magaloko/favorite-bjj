@@ -2,9 +2,9 @@
 import { redirect } from 'next/navigation'
 import { cookies } from 'next/headers'
 import { createClient } from '@/lib/supabase/server'
-import { AdminNav } from '@/components/admin/AdminNav'
+import { AdminShell } from '@/components/nav/AdminShell'
 import { resolveLang } from '@/lib/i18n/resolve-lang'
-import { isStaffLevel, toAdminRole, isOwnerLevel } from '@/lib/auth/roles'
+import { isStaffLevel, isOwnerLevel, toAdminRole } from '@/lib/auth/roles'
 import { getNavPreferences } from '@/app/actions/nav-preferences'
 
 export default async function AdminLayout({ children }: { children: React.ReactNode }) {
@@ -19,9 +19,7 @@ export default async function AdminLayout({ children }: { children: React.ReactN
     .single()
 
   const role = profile?.role
-  if (!isStaffLevel(role)) {
-    redirect('/dashboard')
-  }
+  if (!isStaffLevel(role)) redirect('/dashboard')
 
   let pendingApprovals = 0
   if (isOwnerLevel(role)) {
@@ -40,11 +38,14 @@ export default async function AdminLayout({ children }: { children: React.ReactN
   const navPrefs = await getNavPreferences('admin')
 
   return (
-    <div className="min-h-screen bg-background">
-      <AdminNav role={adminRole} userName={displayName} currentLang={lang} navPrefs={navPrefs} pendingApprovals={pendingApprovals} />
-      <div className="lg:ml-60">
-        <main className="min-h-screen pb-20 pt-0 lg:pb-4">{children}</main>
-      </div>
-    </div>
+    <AdminShell
+      role={adminRole}
+      user={{ name: displayName }}
+      lang={lang}
+      navPrefs={navPrefs}
+      pendingApprovals={pendingApprovals}
+    >
+      {children}
+    </AdminShell>
   )
 }
