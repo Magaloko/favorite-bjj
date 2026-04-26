@@ -63,16 +63,35 @@ function fmtWeekRange(start?: string, end?: string): string {
   return `${sStr} – ${eStr}`
 }
 
+// Color by class type — consistent across all days
+// Red = Gi (brand), Blue = Advanced, Green = Beginner, Amber = Kids, Purple = Grappling/Wrestling, Orange = Sparring
+const CLASS_LEGEND = [
+  { color: '#ef4444', label: 'Gi',         match: ['gi alle', 'gi-klasse', 'gi class'] },
+  { color: '#60a5fa', label: 'Advanced',   match: ['advanced'] },
+  { color: '#4ade80', label: 'Beginner',   match: ['beginner', 'anfänger'] },
+  { color: '#fbbf24', label: 'Kids',       match: ['kids'] },
+  { color: '#c084fc', label: 'Wrestling',  match: ['wrestle', 'wrestling', 'grappling', 'no-gi'] },
+  { color: '#fb923c', label: 'Sparring',   match: ['sparring', 'freies rollen'] },
+]
+
+function getClassColor(name: string, level: PublicSession['level']): string {
+  const key = name.toLowerCase()
+  for (const entry of CLASS_LEGEND) {
+    if (entry.match.some(m => key.includes(m))) return entry.color
+  }
+  return LEVEL_COLOR[level]
+}
+
 function ClassCard({ cls, levelLabels }: { cls: PublicSession; levelLabels: Record<PublicSession['level'], string> }) {
-  const accent = LEVEL_COLOR[cls.level]
+  const accent = getClassColor(cls.name, cls.level)
   return (
     <div style={{
       position: 'relative',
-      background: 'rgba(245,245,240,0.02)',
-      borderTop: `1px solid ${C.border}`,
-      borderRight: `1px solid ${C.border}`,
-      borderBottom: `1px solid ${C.border}`,
-      borderLeft: `3px solid ${accent}`,
+      background: `${accent}14`,
+      borderTop: `1px solid ${accent}30`,
+      borderRight: `1px solid ${accent}20`,
+      borderBottom: `1px solid ${accent}20`,
+      borderLeft: `4px solid ${accent}`,
       padding: '10px 12px',
       transition: 'border-color 0.15s',
     }}>
@@ -113,6 +132,8 @@ export function ScheduleWidget({ schedule: initialSchedule, lang }: Props) {
     advanced: ts.levelAdvanced,
     kids:     ts.levelKids,
   }
+
+  const weekdays = schedule.filter(d => d.dayShort !== 'SA' && d.dayShort !== 'SO')
 
   const weekStart = schedule[0]?.isoDate
   const weekEnd   = schedule[schedule.length - 1]?.isoDate
@@ -208,19 +229,20 @@ export function ScheduleWidget({ schedule: initialSchedule, lang }: Props) {
           </div>
         </div>
 
-        {/* Desktop: 7-column grid */}
-        <div className="hidden md:grid" style={{ gridTemplateColumns: 'repeat(7, 1fr)', gap: 1, background: C.border }}>
-          {schedule.map((day, di) => (
-            <div key={day.isoDate} style={{ background: C.ink, padding: '0 1px' }}>
+        {/* Desktop: 5-column grid (Mo–Fr) */}
+        <div className="hidden md:grid" style={{ gridTemplateColumns: 'repeat(5, 1fr)', gap: 2, background: 'rgba(245,245,240,0.12)' }}>
+          {weekdays.map((day, di) => (
+            <div key={day.isoDate} style={{ background: C.ink, padding: '0 8px 8px' }}>
               {/* Day header */}
               <div style={{
                 borderBottom: `2px solid ${C.crimson}`,
-                padding: '10px 0 8px', marginBottom: 10, textAlign: 'center',
+                padding: '14px 0 10px', marginBottom: 12, textAlign: 'center',
+                background: 'rgba(220,38,38,0.05)',
               }}>
-                <div style={{ fontFamily: 'var(--f-mono)', fontSize: 10, fontWeight: 900, letterSpacing: '0.18em', textTransform: 'uppercase', color: C.crimson }}>
+                <div style={{ fontFamily: 'var(--f-mono)', fontSize: 12, fontWeight: 900, letterSpacing: '0.18em', textTransform: 'uppercase', color: C.crimson }}>
                   {day.dayShort}
                 </div>
-                <div style={{ fontFamily: 'var(--f-mono)', fontSize: 9, color: C.dim, marginTop: 2 }}>
+                <div style={{ fontFamily: 'var(--f-mono)', fontSize: 10, color: C.muted, marginTop: 3 }}>
                   {day.dateLabel}
                 </div>
               </div>
@@ -242,7 +264,7 @@ export function ScheduleWidget({ schedule: initialSchedule, lang }: Props) {
         {/* Mobile: day tabs */}
         <div className="md:hidden">
           <div style={{ display: 'flex', gap: 4, overflowX: 'auto', paddingBottom: 4, marginBottom: 20 }}>
-            {schedule.map((d, i) => (
+            {weekdays.map((d, i) => (
               <button
                 key={d.isoDate}
                 aria-label={d.dayShort}
@@ -263,17 +285,17 @@ export function ScheduleWidget({ schedule: initialSchedule, lang }: Props) {
           </div>
 
           <div style={{ fontFamily: 'var(--f-display)', fontSize: 20, fontWeight: 900, textTransform: 'uppercase', color: C.chalk, letterSpacing: '-0.01em', marginBottom: 16 }}>
-            {schedule[activeDay]?.dayLabel}
+            {weekdays[activeDay]?.dayLabel}
             <span style={{ fontFamily: 'var(--f-mono)', fontSize: 12, fontWeight: 400, color: C.muted, marginLeft: 10 }}>
-              {schedule[activeDay]?.dateLabel}
+              {weekdays[activeDay]?.dateLabel}
             </span>
           </div>
 
-          {(schedule[activeDay]?.sessions.length ?? 0) === 0 ? (
+          {(weekdays[activeDay]?.sessions.length ?? 0) === 0 ? (
             <p style={{ fontFamily: 'var(--f-mono)', fontSize: 12, color: C.dim }}>{ts.noTrainingDay}</p>
           ) : (
             <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
-              {schedule[activeDay]?.sessions.map(cls => (
+              {weekdays[activeDay]?.sessions.map(cls => (
                 <ClassCard key={cls.id} cls={cls} levelLabels={LEVEL_LABELS} />
               ))}
             </div>
@@ -281,16 +303,18 @@ export function ScheduleWidget({ schedule: initialSchedule, lang }: Props) {
         </div>
 
         {/* Legend */}
-        <div style={{ marginTop: 32, display: 'flex', flexWrap: 'wrap', gap: '8px 24px', borderTop: `1px solid ${C.border}`, paddingTop: 20 }}>
-          {(Object.keys(LEVEL_LABELS) as PublicSession['level'][]).map(level => (
-            <div key={level} style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-              <div style={{ width: 3, height: 12, background: LEVEL_COLOR[level] }} />
-              <span style={{ fontFamily: 'var(--f-mono)', fontSize: 9, textTransform: 'uppercase', letterSpacing: '0.12em', color: C.muted }}>
-                {LEVEL_LABELS[level]}
-              </span>
-            </div>
-          ))}
-          <span style={{ fontFamily: 'var(--f-mono)', fontSize: 9, color: C.dim, marginLeft: 'auto' }}>
+        <div style={{ marginTop: 32, borderTop: `1px solid ${C.border}`, paddingTop: 20 }}>
+          <div style={{ display: 'flex', flexWrap: 'wrap', gap: '10px 28px', marginBottom: 12 }}>
+            {CLASS_LEGEND.map(({ color, label }) => (
+              <div key={label} style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+                <div style={{ width: 12, height: 12, background: color, flexShrink: 0 }} />
+                <span style={{ fontFamily: 'var(--f-mono)', fontSize: 10, textTransform: 'uppercase', letterSpacing: '0.12em', color: C.muted }}>
+                  {label}
+                </span>
+              </div>
+            ))}
+          </div>
+          <span style={{ fontFamily: 'var(--f-mono)', fontSize: 9, color: C.dim }}>
             {ts.footnote}
           </span>
         </div>

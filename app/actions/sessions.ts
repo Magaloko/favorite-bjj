@@ -1,6 +1,17 @@
 'use server'
 
 import { createClient } from '@/lib/supabase/server'
+
+/** Returns the UTC offset string for Europe/Vienna on a given date, e.g. "+02:00" or "+01:00" */
+function viennaOffset(isoDate: string): string {
+  const d = new Date(`${isoDate}T12:00:00Z`)
+  const viennaHour = parseInt(
+    new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Vienna', hour: 'numeric', hour12: false }).format(d),
+    10
+  )
+  const offset = viennaHour - 12
+  return offset === 2 ? '+02:00' : '+01:00'
+}
 import { revalidatePath } from 'next/cache'
 import { waitUntil } from '@vercel/functions'
 import { notify } from '@/lib/notifications'
@@ -209,8 +220,8 @@ export async function createRecurringSessions(
   const rows = dates.map(date => ({
     class_type_id: parsed.data.class_type_id,
     coach_id:      parsed.data.coach_id ?? null,
-    starts_at:     `${date}T${parsed.data.start_time}:00`,
-    ends_at:       `${date}T${parsed.data.end_time}:00`,
+    starts_at:     `${date}T${parsed.data.start_time}:00${viennaOffset(date)}`,
+    ends_at:       `${date}T${parsed.data.end_time}:00${viennaOffset(date)}`,
     capacity:      parsed.data.capacity,
     location:      parsed.data.location,
     recurring_group_id: groupId,

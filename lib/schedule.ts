@@ -146,6 +146,23 @@ export async function getWeekSchedule(weekOf?: string): Promise<PublicDaySchedul
   return days
 }
 
+/** Returns the next N upcoming or currently live classes from the week schedule. */
+export function getUpcomingClasses(schedule: PublicDaySchedule[], count = 6): NextClassInfo[] {
+  const now = new Date()
+  const result: NextClassInfo[] = []
+  for (const day of schedule) {
+    for (const session of day.sessions) {
+      const startsAt = new Date(session.startsAtISO)
+      const endsAt = new Date(session.endsAtISO)
+      if (endsAt > now) {
+        result.push({ name: session.name, startsAt, endsAt, isLive: startsAt <= now })
+        if (result.length >= count) return result
+      }
+    }
+  }
+  return result
+}
+
 /** Returns the next upcoming or currently live class from the week schedule. */
 export function getNextClass(schedule: PublicDaySchedule[]): NextClassInfo | null {
   const now = new Date()

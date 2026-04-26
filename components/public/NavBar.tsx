@@ -48,6 +48,13 @@ export function NavBar({ currentLang, enabledPages, logoUrl }: NavBarProps) {
   const t = translations[currentLang].public.navbar
   const navLinks = getNavLinks(currentLang, enabledPages)
   const isPublicOnly = gymConfig.mode === 'public-only'
+  const [scrolled, setScrolled] = useState(false)
+
+  useEffect(() => {
+    const onScroll = () => setScrolled(window.scrollY > 10)
+    window.addEventListener('scroll', onScroll, { passive: true })
+    return () => window.removeEventListener('scroll', onScroll)
+  }, [])
 
   useEffect(() => {
     if (open) {
@@ -76,90 +83,46 @@ export function NavBar({ currentLang, enabledPages, logoUrl }: NavBarProps) {
           padding: '0 20px', height: 64,
           position: 'relative',
         }}>
-          {/* Left: black-box logo + gym name */}
-          <Link href="/" aria-label={t.ariaHome} style={{
-            display: 'flex', alignItems: 'center', gap: 12,
-            textDecoration: 'none', flexShrink: 0, zIndex: 1,
-          }}>
-            <div style={{
-              background: '#000',
+          {/* Hamburger left */}
+          <button
+            onClick={() => setOpen(v => !v)}
+            aria-label={open ? t.ariaCloseMenu : t.ariaOpenMenu}
+            aria-expanded={open}
+            style={{
               display: 'flex', alignItems: 'center', justifyContent: 'center',
-              padding: '7px 8px',
-              lineHeight: 0,
-            }}>
-              <Image
-                src={resolvedLogo}
-                alt={gymConfig.name}
-                width={32}
-                height={32}
-                priority
-                style={{ height: 32, width: 'auto', objectFit: 'contain' }}
-              />
-            </div>
-            <span style={{
-              fontFamily: 'var(--f-mono)',
-              fontSize: 11,
-              fontWeight: 700,
-              letterSpacing: '0.16em',
-              textTransform: 'uppercase',
-              color: C.chalk,
-              whiteSpace: 'nowrap',
-            }}>
-              Favoriten Jiu Jitsu
-            </span>
+              width: 44, height: 44, background: 'none', border: 'none',
+              color: C.chalk, cursor: 'pointer', flexShrink: 0, zIndex: 1,
+            }}
+          >
+            {open ? <X size={24} /> : <Menu size={24} />}
+          </button>
+
+          {/* Logo centered — floats when at top, stays in navbar when scrolled */}
+          <Link href="/" aria-label={t.ariaHome} style={{
+            position: 'absolute', left: '50%', top: '50%',
+            transform: scrolled ? 'translate(-50%, -50%)' : 'translate(-50%, -22%)',
+            display: 'flex', alignItems: 'center',
+            textDecoration: 'none', zIndex: 2,
+            transition: 'transform 0.3s ease',
+          }}>
+            <Image
+              src="/logonew.svg"
+              alt={gymConfig.name}
+              width={200}
+              height={90}
+              priority
+              unoptimized
+              style={{
+                height: scrolled ? 44 : 80,
+                width: 'auto', objectFit: 'contain',
+                filter: 'drop-shadow(0 4px 24px rgba(0,0,0,0.7))',
+                transition: 'height 0.3s ease',
+              }}
+            />
           </Link>
 
-          {/* Desktop links */}
-          <div className="hidden md:flex" style={{ alignItems: 'center', gap: 28, zIndex: 1 }}>
-            {navLinks.map(link => {
-              const active = isActive(pathname, link.href)
-              return (
-                <Link
-                  key={link.href}
-                  href={link.href}
-                  style={{
-                    position: 'relative',
-                    fontFamily: 'var(--f-mono)', fontSize: 11, fontWeight: active ? 700 : 400,
-                    letterSpacing: '0.1em', textTransform: 'uppercase',
-                    color: active ? C.chalk : C.muted,
-                    textDecoration: 'none',
-                    paddingBottom: 4,
-                  }}
-                >
-                  {link.label}
-                  {active && (
-                    <span style={{
-                      position: 'absolute', bottom: -20, left: 0, right: 0,
-                      height: 2, background: C.crimson,
-                    }} />
-                  )}
-                </Link>
-              )
-            })}
-
-            {/* Timer link */}
-            <Link
-              href="/timer"
-              style={{
-                position: 'relative',
-                fontFamily: 'var(--f-mono)', fontSize: 11, fontWeight: timerActive ? 700 : 400,
-                letterSpacing: '0.1em', textTransform: 'uppercase',
-                color: timerActive ? C.chalk : C.muted,
-                textDecoration: 'none',
-                paddingBottom: 4,
-                display: 'flex', alignItems: 'center', gap: 4,
-              }}
-            >
-              ⏱ {t.timer}
-              {timerActive && (
-                <span style={{
-                  position: 'absolute', bottom: -20, left: 0, right: 0,
-                  height: 2, background: C.crimson,
-                }} />
-              )}
-            </Link>
-
-            {/* Actions */}
+          {/* Right actions */}
+          <div style={{ display: 'flex', alignItems: 'center', gap: 10, zIndex: 1 }}>
             <LanguageSwitcher currentLang={currentLang} />
             {!isPublicOnly && (
               <Link
@@ -189,21 +152,6 @@ export function NavBar({ currentLang, enabledPages, logoUrl }: NavBarProps) {
               {t.trialCta}
             </Link>
           </div>
-
-          {/* Mobile hamburger */}
-          <button
-            className="md:hidden"
-            onClick={() => setOpen(v => !v)}
-            aria-label={open ? t.ariaCloseMenu : t.ariaOpenMenu}
-            aria-expanded={open}
-            style={{
-              display: 'flex', alignItems: 'center', justifyContent: 'center',
-              width: 44, height: 44, background: 'none', border: 'none',
-              color: C.chalk, cursor: 'pointer', flexShrink: 0, zIndex: 1,
-            }}
-          >
-            {open ? <X size={24} /> : <Menu size={24} />}
-          </button>
         </div>
       </nav>
 

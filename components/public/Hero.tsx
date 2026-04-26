@@ -18,9 +18,10 @@ interface HeroProps {
   heroTagline?: string | null
   heroStrip?: string | null
   nextClass: NextClassInfo | null
+  upcomingClasses?: NextClassInfo[]
 }
 
-export function Hero({ slides, heroTagline, heroStrip, nextClass }: HeroProps) {
+export function Hero({ slides, heroTagline, heroStrip, nextClass, upcomingClasses = [] }: HeroProps) {
   const [current, setCurrent] = useState(0)
   const [paused, setPaused] = useState(false)
 
