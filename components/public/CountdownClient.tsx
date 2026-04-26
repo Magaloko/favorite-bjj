@@ -20,7 +20,10 @@ function formatDuration(ms: number): string {
 }
 
 export function CountdownClient({ startsAt, endsAt, isLive }: Props) {
-  const [remaining, setRemaining] = useState(0)
+  const [remaining, setRemaining] = useState<number>(() => {
+    const ref = isLive ? new Date(endsAt) : new Date(startsAt)
+    return Math.max(0, ref.getTime() - Date.now())
+  })
 
   useEffect(() => {
     const ref = isLive ? new Date(endsAt) : new Date(startsAt)

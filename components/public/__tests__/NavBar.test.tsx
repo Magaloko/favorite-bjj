@@ -12,10 +12,10 @@ vi.mock('next/navigation', () => ({
 describe('NavBar', () => {
   it('renders a link with the logo image', () => {
     render(<NavBar currentLang="de" />)
-    // Logo link goes to homepage
-    const logoLink = screen.getByRole('link', { name: /favorite bjj/i })
-    expect(logoLink).toBeInTheDocument()
-    expect(logoLink).toHaveAttribute('href', '/')
+    // Logo links go to homepage (icon + wordmark = two links with same aria-label)
+    const logoLinks = screen.getAllByRole('link', { name: /favorite bjj/i })
+    expect(logoLinks.length).toBeGreaterThanOrEqual(1)
+    expect(logoLinks[0]).toHaveAttribute('href', '/')
   })
 
   it('renders trial CTA link', () => {
