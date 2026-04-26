@@ -5,9 +5,10 @@ import { resolveLang } from '@/lib/i18n/resolve-lang'
 import type { Metadata } from 'next'
 
 export const metadata: Metadata = {
-  title: 'Team | Favorite BJJ Vienna',
+  title: 'Team & Coaches | Favorite BJJ Wien',
   description:
     'Lerne die Coaches von Favorite Brazilian Jiu-Jitsu Academy kennen. Angeführt von Shamsudin Baisarov, Österreichs erstem tschetschenischem BJJ-Schwarzgurt.',
+  alternates: { canonical: '/team' },
 }
 
 export default async function TeamPage() {

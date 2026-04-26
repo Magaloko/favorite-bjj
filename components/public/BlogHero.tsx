@@ -13,14 +13,14 @@ export function BlogHero({ post }: { post: BlogPost }) {
         <p style={{ fontFamily: 'var(--f-mono)', fontSize: 9, fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.22em', color: 'rgba(245,245,240,0.6)', marginBottom: 12 }}>
           Featured · {post.category}{post.reading_time_min ? ` · ${post.reading_time_min} min` : ''}
         </p>
-        <h1 style={{
+        <h2 style={{
           fontFamily: 'var(--f-display)', fontSize: 'clamp(28px, 5vw, 56px)',
           fontWeight: 900, color: C.chalk, textTransform: 'uppercase',
           letterSpacing: '-0.02em', lineHeight: 0.9, margin: '0 0 16px',
           maxWidth: 800,
         }}>
           {post.title}
-        </h1>
+        </h2>
         {post.excerpt && (
           <p style={{ fontFamily: 'var(--f-mono)', fontSize: 13, color: 'rgba(245,245,240,0.75)', lineHeight: 1.6, maxWidth: 600, marginBottom: 24 }}>
             {post.excerpt}

@@ -3,8 +3,9 @@ import { ProgrammeSection, type ProgrammeRow } from '@/components/public/Program
 import type { Metadata } from 'next'
 
 export const metadata: Metadata = {
-  title: 'Programme | Favorite BJJ',
-  description: 'Gi, No-Gi, Wrestle Jitsu und Kids — alle Programme der Favorite BJJ Academy Wien.',
+  title: 'BJJ Programme Wien | Gi, No-Gi, Kids | Favorite BJJ',
+  description: 'Gi, No-Gi, Wrestle Jitsu und Kids — alle BJJ-Programme der Favorite BJJ Academy Wien.',
+  alternates: { canonical: '/programme' },
 }
 
 export default async function ProgrammePage() {

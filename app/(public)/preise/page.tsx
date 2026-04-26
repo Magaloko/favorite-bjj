@@ -5,7 +5,11 @@ import { PricingCard } from '@/components/public/PricingCard'
 import { resolveLang } from '@/lib/i18n/resolve-lang'
 import type { Metadata } from 'next'
 
-export const metadata: Metadata = { title: 'Preise | Favorite BJJ' }
+export const metadata: Metadata = {
+  title: 'BJJ Preise Wien | Favorite BJJ Mitgliedschaft',
+  description: 'BJJ Preise Wien: Studenten ab 70 €, Erwachsene ab 80 €, Kinder ab 60 € monatlich. Erste Woche gratis testen.',
+  alternates: { canonical: '/preise' },
+}
 
 export default async function PreisePage() {
   const rawLang = (await cookies()).get('lang')?.value

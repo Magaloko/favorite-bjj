@@ -132,7 +132,11 @@ export function Hero({ slides, heroTagline, heroStrip, nextClass }: HeroProps) {
 
       {/* Main content */}
       <div className="relative z-[5] max-w-[900px] px-6 sm:px-12 lg:px-[60px]">
-        <h1 style={{
+        {/* SEO H1 — keyword-rich, visually hidden */}
+        <h1 className="sr-only">Brazilian Jiu-Jitsu Wien – 1 Woche gratis testen</h1>
+
+        {/* Visual display headline — decorative, not the SEO H1 */}
+        <p aria-hidden="true" style={{
           fontFamily: 'var(--f-display)',
           fontSize: 'clamp(80px, 12vw, 180px)',
           fontWeight: 900,
@@ -144,7 +148,7 @@ export function Hero({ slides, heroTagline, heroStrip, nextClass }: HeroProps) {
         }}>
           Die sanfte{' '}
           <span style={{ color: '#dc2626' }}>Kunst.</span>
-        </h1>
+        </p>
 
         <p style={{
           fontFamily: 'var(--f-serif)',

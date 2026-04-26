@@ -6,8 +6,9 @@ import { getContractUrl } from '@/lib/contract-settings'
 import MembershipForm from './MembershipForm'
 
 export const metadata: Metadata = {
-  title: 'Mitglied werden | Favorite BJJ Vienna',
+  title: 'BJJ Mitglied werden Wien | Favorite BJJ',
   description: 'Jetzt Mitglied werden bei Favorite Brazilian Jiu-Jitsu Academy. Online anmelden oder Vertrag als PDF herunterladen.',
+  alternates: { canonical: '/anmelden' },
 }
 
 export default async function AnmeldenPage() {

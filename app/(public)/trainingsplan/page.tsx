@@ -8,6 +8,7 @@ export const metadata: Metadata = {
   title: 'Trainingsplan | Favorite Brazilian Jiu-Jitsu Academy',
   description:
     'Wöchentlicher Stundenplan bei Favorite Brazilian Jiu-Jitsu Academy. Gi-All Level, No-Gi Beginner, Advanced, Kids Jiu Jitsu, Wrestle Jitsu. Alle Klassen, Uhrzeiten und Coaches auf einen Blick.',
+  alternates: { canonical: '/trainingsplan' },
 }
 
 const PROGRAM_COLORS: Record<string, string> = {

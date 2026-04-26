@@ -5,7 +5,11 @@ import { OpeningHoursDisplay } from '@/components/public/OpeningHoursDisplay'
 import { resolveLang } from '@/lib/i18n/resolve-lang'
 import type { Metadata } from 'next'
 
-export const metadata: Metadata = { title: 'Kontakt | Favorite BJJ' }
+export const metadata: Metadata = {
+  title: 'Kontakt | Favorite BJJ Wien',
+  description: 'Kontakt zu Favorite Brazilian Jiu-Jitsu Academy Wien. Johannagasse 29-35, 1040 Wien. Tel: +43 681 81140945.',
+  alternates: { canonical: '/kontakt' },
+}
 
 export default async function KontaktPage() {
   const rawLang = (await cookies()).get('lang')?.value

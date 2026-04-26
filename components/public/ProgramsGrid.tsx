@@ -53,7 +53,7 @@ export function ProgramsGrid() {
           letterSpacing: '-0.02em',
           lineHeight: 0.9,
         }}>
-          Unser Angebot.
+          Unsere BJJ-Programme: Gi, No-Gi, Wrestling, Kids
         </h2>
       </div>
 

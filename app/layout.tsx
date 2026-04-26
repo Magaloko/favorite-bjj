@@ -36,6 +36,7 @@ const newsreader = Newsreader({
 })
 
 export const metadata: Metadata = {
+    metadataBase: new URL('https://www.favbjj.at'),
     title: {
       default: `${gymConfig.name} — Brazilian Jiu-Jitsu in Wien`,
           template: `%s | ${gymConfig.name}`,

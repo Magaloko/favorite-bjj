@@ -12,6 +12,7 @@ import { InstagramSection } from '@/components/public/InstagramSection'
 import { TournamentSection } from '@/components/public/TournamentSection'
 import { QuizSection } from '@/components/public/QuizSection'
 import { CountdownStrip } from '@/components/public/CountdownStrip'
+import { SchemaOrg } from '@/components/public/SchemaOrg'
 import { getPricingPlans } from '@/lib/pricing'
 import { getWeekSchedule, getNextClass } from '@/lib/schedule'
 import { getActiveHeroSlides } from '@/app/actions/hero-slides'
@@ -20,9 +21,12 @@ import { createClient } from '@/lib/supabase/server'
 import type { Metadata } from 'next'
 
 export const metadata: Metadata = {
-  title: 'Favorite Brazilian Jiu-Jitsu Academy — BJJ Gym in Wien',
+  title: 'Brazilian Jiu-Jitsu Wien | Favorite BJJ – Gratis Probewoche',
   description:
-    'Trainiere Brazilian Jiu-Jitsu in Wien. Gi All level, No-Gi Beginner, Kids Jiu Jitsu, Advanced, Wrestle Jitsu. 1 Woche kostenlos testen.',
+    'Brazilian Jiu-Jitsu in Wien lernen: Gi, No-Gi, Kids, Advanced. 1 Woche gratis testen bei Favorite BJJ Academy.',
+  alternates: {
+    canonical: 'https://www.favbjj.at',
+  },
 }
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
@@ -65,6 +69,7 @@ export default async function HomePage() {
 
   return (
     <>
+      <SchemaOrg />
       <CountdownStrip nextClass={nextClass} />
       <Hero
         slides={slides}

@@ -256,3 +256,74 @@ For any multi-writer Supabase table: create a typed getter + a `patchXxx(partial
 - See Also: LRN-20260419-001
 
 ---
+
+## [LRN-20260426-003] correction
+
+**Logged**: 2026-04-26T19:00:00Z
+**Priority**: medium
+**Status**: resolved
+**Area**: frontend
+
+### Summary
+NavBar design: logo + "Favoriten Jiu Jitsu" left-aligned in a single link — NOT a centered split wordmark.
+
+### Details
+During the landing page redesign the NavBar was implemented with a 3-column layout:
+- Left: icon-only SVG
+- Center: absolutely-positioned "FAVORITE" (outline stroke) + "JIU JITSU ACADEMY" (crimson, tiny)
+- Right: nav links
+
+User corrected this — the intended design is:
+- Left: solid black box containing the logo icon + "FAVORITEN JIU JITSU" in mono uppercase directly beside it (single `<Link>`)
+- Right: nav links (unchanged)
+
+The gym name shown in the navbar is **"Favoriten Jiu Jitsu"** (not "Favorite BJJ" / "Favorite Brazilian Jiu Jitsu").
+
+### Suggested Action
+If NavBar is redesigned again: keep logo + gym name **left-aligned** as a single clickable block with solid black background behind the icon.
+
+### Resolution
+- **Resolved**: 2026-04-26
+- **Commit**: `3b1ef49` feat(navbar): left-align black-box logo + Favoriten Jiu Jitsu wordmark
+
+### Metadata
+- Source: user_feedback
+- Related Files: components/public/NavBar.tsx
+- Tags: navbar, design, logo, layout
+- Pattern-Key: design.navbar-left-logo
+
+---
+
+## [LRN-20260426-004] best_practice
+
+**Logged**: 2026-04-26T19:00:00Z
+**Priority**: medium
+**Status**: resolved
+**Area**: infra
+
+### Summary
+Next.js lazy-rendered sections appear blank white in screenshots taken immediately after scrolling — wait ≥ 2s before capturing.
+
+### Details
+When doing a browser-based visual health check by scrolling through a long Next.js page and taking screenshots immediately after each scroll, sections that use lazy loading appear as a solid off-white blank rectangle (`#fafaf8`). This is not a bug — the browser hasn't painted the content yet.
+
+**Fix:** Insert a 2-second `wait` action before the screenshot after a large scroll.
+
+`get_page_text` is immune to this — it reads from the DOM regardless of paint state and is the most reliable way to verify whether sections are actually rendering content.
+
+### Suggested Action
+For scroll-based visual QA:
+1. Use `get_page_text` first to confirm all expected content is in the DOM
+2. Use screenshots + 2s wait for visual spot-checks of specific sections
+3. Treat blank white screenshots as timing artifacts until confirmed otherwise
+
+### Resolution
+- **Resolved**: 2026-04-26
+- **Notes**: Confirmed by waiting 2s and capturing TrialCTA + footer.
+
+### Metadata
+- Source: conversation
+- Tags: browser-testing, screenshots, lazy-loading, next.js, visual-qa
+- Pattern-Key: testing.screenshot-lazy-load-timing
+
+---
