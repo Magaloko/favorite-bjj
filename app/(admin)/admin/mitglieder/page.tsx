@@ -110,7 +110,8 @@ export default async function MitgliederPage() {
     created_at: p.created_at,
     phone: p.phone ?? null,
     date_of_birth: p.date_of_birth ?? null,
-    role: p.role,
+    // DB column is string (CHECK constraint); component expects literal union
+    role: p.role as 'member' | 'coach' | 'owner',
     lastAttendance: lastAttendanceMap.get(p.id) ?? null,
     belt: latestRankByProfile.get(p.id) ?? null,
   }))

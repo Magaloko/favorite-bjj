@@ -20,7 +20,8 @@ export default async function ProgrammePage() {
     name: p.name,
     description: p.description,
     value_proposition: p.value_proposition,
-    benefits: Array.isArray(p.benefits) ? p.benefits : [],
+    // benefits is Json[] in the DB; domain type expects string[] — values are always strings at runtime
+    benefits: (Array.isArray(p.benefits) ? p.benefits : []) as string[],
     sessions_per_week: p.sessions_per_week,
     discipline: (p.discipline as ProgrammeRow['discipline']) ?? 'bjj',
     gi: p.gi,

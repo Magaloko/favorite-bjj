@@ -41,7 +41,10 @@ export default async function BjjRulesPage() {
       </div>
 
       {initialCard ? (
-        <RuleCardGame initial={initialCard} />
+        <RuleCardGame initial={initialCard as typeof initialCard & {
+          category: 'scoring' | 'illegal' | 'time' | 'belt' | 'etiquette'
+          difficulty: 'white' | 'blue' | 'purple' | 'brown' | 'black'
+        }} />
       ) : (
         <div className="border border-dashed border-border bg-card p-10 text-center text-sm text-muted-foreground">
           Keine Regelkarten verfügbar.

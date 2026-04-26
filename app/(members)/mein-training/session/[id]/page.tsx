@@ -95,6 +95,8 @@ export default async function MemberSessionPage({ params }: Props) {
         }))}
         tasks={(tasksRes.data ?? []).map(t => ({
           ...t,
+          // DB column is string (CHECK constraint); component expects literal union
+          task_type: t.task_type as 'reflection' | 'drill' | 'journal' | 'video' | 'reading',
           completed: doneTaskIds.has(t.id),
         }))}
       />

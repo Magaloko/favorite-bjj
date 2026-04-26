@@ -63,7 +63,8 @@ export function MemberSkillsManager({ profileId }: Props) {
       if (cancelled) return
       const statusMap = new Map<string, Status>()
       for (const p of progressRes.data ?? []) {
-        statusMap.set(p.skill_id, p.status)
+        // DB column is string (CHECK constraint); local type uses literal union
+        statusMap.set(p.skill_id, p.status as Status)
       }
       const rows: Skill[] = (skillsRes.data ?? []).map(s => {
         const cat = Array.isArray(s.skill_categories) ? s.skill_categories[0] : s.skill_categories

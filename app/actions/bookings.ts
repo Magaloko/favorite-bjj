@@ -27,9 +27,11 @@ export async function bookClass(sessionId: string): Promise<{ success?: boolean;
     console.error('[bookings] book_class RPC error:', rpcError)
     return { error: `${e.bookingFailed}: ${rpcError.message}` }
   }
-  if (result?.error) return { error: result.error }
+  // result is Json from RPC; cast to expected shape to access error/status fields
+  const rpcResult = result as { error?: string; status?: string } | null
+  if (rpcResult?.error) return { error: rpcResult.error }
 
-  const status = result?.status ?? 'confirmed'
+  const status = rpcResult?.status ?? 'confirmed'
 
   revalidatePath('/buchen')
   revalidatePath('/dashboard')
@@ -55,7 +57,7 @@ export async function bookClass(sessionId: string): Promise<{ success?: boolean;
     waitUntil(notify(
       {
         type: 'booking.created',
-        data: { memberName, className, startsAt, status },
+        data: { memberName, className, startsAt, status: status as 'confirmed' | 'waitlisted' },
       },
       { targetProfileId: user.id },
     ))

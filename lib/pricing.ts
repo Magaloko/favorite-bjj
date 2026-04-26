@@ -41,14 +41,16 @@ export async function getPricingPlans(): Promise<PricingPlan[]> {
     const byCategory = new Map<PricingCategory, PricingTier[]>()
     for (const row of data) {
       if (row.active === false) continue  // skip deactivated rows
-      const tiers = byCategory.get(row.category) ?? []
+      // DB column is string (CHECK constraint); domain type uses literal union
+      const category = row.category as PricingCategory
+      const tiers = byCategory.get(category) ?? []
       tiers.push({
         durationMonths: row.duration_months as 1 | 3 | 6 | 12,
         pricePerMonth: Number(row.price_per_month),
         totalPrice: row.total_price !== null ? Number(row.total_price) : null,
         highlighted: row.highlighted,
       })
-      byCategory.set(row.category, tiers)
+      byCategory.set(category, tiers)
     }
 
     const order: PricingCategory[] = ['students', 'adults', 'kids']

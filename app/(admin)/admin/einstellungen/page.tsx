@@ -57,7 +57,8 @@ export default async function EinstellungenPage() {
       <div className="mt-6">
         <PricingEditor plans={(pricingResult.data ?? []).map(p => ({
           id: p.id,
-          category: p.category,
+          // DB column is string (CHECK constraint); component expects literal union
+          category: p.category as 'students' | 'adults' | 'kids',
           duration_months: p.duration_months,
           price_per_month: Number(p.price_per_month),
           total_price: p.total_price !== null ? Number(p.total_price) : null,

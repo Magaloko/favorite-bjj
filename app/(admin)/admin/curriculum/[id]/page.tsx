@@ -88,9 +88,9 @@ export default async function CurriculumEditPage({ params }: Props) {
       </div>
 
       <CurriculumEditor
-        curriculum={curriculumRes.data}
+        curriculum={curriculumRes.data as typeof curriculumRes.data & { age_group: 'adults' | 'kids' }}
         tracks={tracks}
-        classTypes={classTypesRes.data ?? []}
+        classTypes={(classTypesRes.data ?? []).map(ct => ct as typeof ct & { level: 'beginner' | 'all' | 'advanced' | 'kids' })}
       />
     </div>
   )

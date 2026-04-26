@@ -110,9 +110,10 @@ export async function getRegistrationsForTournament(
       profileId: r.profile_id,
       memberName: p?.full_name ?? 'Unbekannt',
       weight_category: r.weight_category,
-      gi_nogi: r.gi_nogi,
+      // DB column is string (CHECK constraint); domain type uses literal union
+      gi_nogi: r.gi_nogi as Registration['gi_nogi'],
       notes: r.notes,
-      status: r.status,
+      status: r.status as Registration['status'],
     }
   })
 }
@@ -127,5 +128,6 @@ export async function getMyRegistrations(): Promise<{ tournamentId: string; stat
     .select('tournament_id, status')
     .eq('profile_id', user.id)
 
-  return (data ?? []).map(r => ({ tournamentId: r.tournament_id, status: r.status }))
+  // DB column is string (CHECK constraint); return type expects literal union
+  return (data ?? []).map(r => ({ tournamentId: r.tournament_id, status: r.status as 'pending' | 'approved' | 'denied' }))
 }

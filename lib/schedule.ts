@@ -94,7 +94,8 @@ export async function getWeekSchedule(weekOf?: string): Promise<PublicDaySchedul
       .select('id, full_name')
       .in('id', coachIds)
     for (const c of coaches ?? []) {
-      if (c.full_name) coachNameById.set(c.id, c.full_name)
+      // public_coaches.id is string | null in generated types; guard ensures safety
+      if (c.id && c.full_name) coachNameById.set(c.id, c.full_name)
     }
   }
 

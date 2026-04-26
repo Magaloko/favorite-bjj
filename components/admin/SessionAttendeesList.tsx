@@ -30,7 +30,8 @@ export function SessionAttendeesList({ sessionId }: Props) {
           const profile = Array.isArray(b.profiles) ? b.profiles[0] : b.profiles
           return {
             profile_id: b.profile_id,
-            status: b.status,
+            // DB column is string (CHECK constraint); local type uses literal union
+            status: b.status as Attendee['status'],
             waitlist_position: b.waitlist_position,
             full_name: profile?.full_name ?? 'Unbekannt',
           }

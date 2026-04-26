@@ -99,7 +99,7 @@ export default async function SessionDetailPage({ params }: Props) {
           duration_minutes: sessionRes.data.duration_minutes,
         }}
         quizzes={quizzes}
-        tasks={tasksRes.data ?? []}
+        tasks={(tasksRes.data ?? []).map(t => t as typeof t & { task_type: 'reflection' | 'drill' | 'journal' | 'video' | 'reading' })}
       />
     </div>
   )

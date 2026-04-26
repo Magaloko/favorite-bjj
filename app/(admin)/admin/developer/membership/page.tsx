@@ -34,13 +34,14 @@ export default async function MembershipDashboardPage() {
     return {
       id: row.id,
       profile_id: row.profile_id,
-      category: row.category,
+      // DB column is string (CHECK constraint); domain type uses literal union
+      category: row.category as SubscriptionRow['category'],
       duration_months: row.duration_months,
       price_per_month: Number(row.price_per_month),
       start_date: row.start_date,
       end_date: row.end_date,
-      status: row.status,
-      payment_method: row.payment_method,
+      status: row.status as SubscriptionRow['status'],
+      payment_method: (row.payment_method ?? null) as SubscriptionRow['payment_method'],
       member_name: p?.full_name ?? '—',
       member_email: p?.email ?? null,
     }
