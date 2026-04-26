@@ -9,6 +9,7 @@ import { LeadSchema } from './leads.schema'
 import { assertStaff } from '@/lib/auth'
 import { z } from 'zod'
 import { getActionErrors } from '@/lib/i18n/action-lang'
+import { headers } from 'next/headers'
 
 const newLeadSchema = z.object({
   full_name: z.string().min(2, 'Name ist Pflicht'),
@@ -30,19 +31,25 @@ export async function submitTrialLead(
     return { error: 'Bitte alle Pflichtfelder korrekt ausfüllen.' }
   }
 
+  const headersList = await headers()
+  const ip =
+    headersList.get('x-forwarded-for')?.split(',')[0]?.trim() ??
+    headersList.get('x-real-ip') ??
+    '0.0.0.0'
+
   const supabase = await createClient()
-  const { error } = await supabase.from('leads').insert({
-    full_name: parsed.data.full_name,
-    email: parsed.data.email,
-    phone: parsed.data.phone ?? null,
-    message: parsed.data.message ?? null,
-    source: 'website',
-    status: 'new',
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  const { data: result, error } = await (supabase as any).rpc('insert_lead_with_rate_limit', {
+    p_full_name:  parsed.data.full_name,
+    p_email:      parsed.data.email,
+    p_phone:      parsed.data.phone ?? null,
+    p_message:    parsed.data.message ?? null,
+    p_source:     'website',
+    p_ip_address: ip,
   })
 
-  if (error) {
-    return { error: 'Fehler beim Speichern. Bitte versuche es erneut.' }
-  }
+  if (error) return { error: 'Fehler beim Speichern. Bitte versuche es erneut.' }
+  if (result?.error) return { error: result.error as string }
 
   waitUntil(notify({
     type: 'lead.created',
@@ -54,8 +61,6 @@ export async function submitTrialLead(
       source: 'website',
     },
   }))
-
-  // Auto-confirmation email to the prospect
   waitUntil(notify({
     type: 'trial.confirmation',
     data: {
