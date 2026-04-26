@@ -61,13 +61,12 @@ export function Hero({ slides, heroTagline, heroStrip }: HeroProps) {
       }} />
 
       {/* Left vertical meta strip */}
-      <div style={{
+      <div className="hidden md:flex" style={{
         position: 'absolute',
         left: 24,
         top: '50%',
         transform: 'translateY(-50%)',
         zIndex: 10,
-        display: 'flex',
         flexDirection: 'column',
         gap: 16,
         writingMode: 'vertical-rl',
@@ -89,29 +88,29 @@ export function Hero({ slides, heroTagline, heroStrip }: HeroProps) {
         {/* Visual display headline — decorative, not the SEO H1 */}
         <p aria-hidden="true" style={{
           fontFamily: 'var(--f-display)',
-          fontSize: 'clamp(80px, 12vw, 180px)',
+          fontSize: 'clamp(64px, 10vw, 150px)',
           fontWeight: 900,
           textTransform: 'uppercase',
           letterSpacing: '-0.02em',
-          lineHeight: 0.85,
+          lineHeight: 0.88,
           color: '#f5f5f0',
-          marginBottom: 24,
+          marginBottom: 28,
         }}>
-          Die sanfte{' '}
-          <span style={{ color: '#dc2626' }}>Kunst.</span>
+          Stärker.<br />
+          Cleverer.<br />
+          <span style={{ color: '#dc2626' }}>Ruhiger.</span>
         </p>
 
         <p style={{
-          fontFamily: 'var(--f-serif)',
-          fontSize: 18,
-          color: '#d6d1c3',
-          maxWidth: 520,
-          lineHeight: 1.6,
-          fontStyle: 'italic',
+          fontFamily: 'var(--f-mono)',
+          fontSize: 13,
+          color: '#9a9a96',
+          maxWidth: 440,
+          lineHeight: 1.7,
+          letterSpacing: '0.04em',
           marginBottom: 36,
         }}>
-          Brazilian Jiu-Jitsu für alle — vom ersten Rollversuch bis zum Schwarzgurt.
-          Wien, seit 2014.
+          BJJ fordert Körper und Kopf. Favorite BJJ — dein Gym im 2. Bezirk, seit 2014.
         </p>
 
         <div style={{ display: 'flex', gap: 12 }}>
