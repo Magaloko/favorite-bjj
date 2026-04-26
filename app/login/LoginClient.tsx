@@ -157,7 +157,9 @@ export function LoginClient({ logoSrc }: { logoSrc: string }) {
           {/* Logo + eyebrow */}
           <div style={{ marginBottom: 40, textAlign: 'center' }}>
             <div style={{ display: 'flex', justifyContent: 'center', marginBottom: 16 }}>
-              <Image src="/logonew.svg" alt={gymConfig.name} width={220} height={220} style={{ objectFit: 'contain' }} unoptimized />
+              <Link href="/">
+                <Image src="/logonew.svg" alt={gymConfig.name} width={220} height={220} style={{ objectFit: 'contain' }} unoptimized />
+              </Link>
             </div>
             <div style={{ display: 'inline-block', border: `1px solid ${C.red}`, padding: '3px 10px', fontFamily: 'var(--f-mono)', fontSize: 9, textTransform: 'uppercase', letterSpacing: '0.18em', color: C.red }}>
               Mitglieder-Bereich
