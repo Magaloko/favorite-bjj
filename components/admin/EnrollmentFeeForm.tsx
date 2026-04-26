@@ -26,8 +26,9 @@ export function EnrollmentFeeForm({ initialValue }: Props) {
       <h3 className="mb-3 text-sm font-bold text-foreground">Anmeldegebühr</h3>
       <form onSubmit={handleSubmit} className="flex items-end gap-3">
         <div className="flex flex-col gap-1">
-          <label className="text-xs text-muted-foreground">Einmalige Anmeldegebühr (€)</label>
+          <label htmlFor="enrollment-fee-input" className="text-xs text-muted-foreground">Einmalige Anmeldegebühr (€)</label>
           <input
+            id="enrollment-fee-input"
             type="number"
             min={0}
             step={1}
