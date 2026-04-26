@@ -7,6 +7,7 @@ const config: GymConfig = {
   sport: 'bjj',
   tagline: 'BJJ · Grappling · Wrestling · Kindertraining in Wien.',
   logo: '/logo.jpg',
+  logoIcon: '/logo-icon.svg',
   affiliation: 'Gremlin Jiu Jitsu',
   colors: {
     primary: '#E8000F',

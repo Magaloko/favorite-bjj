@@ -8,6 +8,7 @@ export interface GymConfig {
   sport: GymSport
   tagline: string
   logo: string
+  logoIcon: string
   affiliation?: string
   colors: { primary: string; secondary: string }
   defaultLanguage: GymLang

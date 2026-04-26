@@ -86,7 +86,7 @@ export function NavBar({ currentLang, enabledPages }: NavBarProps) {
               lineHeight: 0,
             }}>
               <Image
-                src="/logo-icon.svg"
+                src={gymConfig.logoIcon}
                 alt={gymConfig.name}
                 width={32}
                 height={32}
@@ -243,7 +243,7 @@ export function NavBar({ currentLang, enabledPages }: NavBarProps) {
           flexShrink: 0,
         }}>
           <Image
-            src="/logo-icon.svg"
+            src={gymConfig.logoIcon}
             alt={gymConfig.name}
             width={34}
             height={34}
