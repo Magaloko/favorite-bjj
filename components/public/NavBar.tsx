@@ -57,6 +57,8 @@ export function NavBar({ currentLang, enabledPages }: NavBarProps) {
 
   useEffect(() => { setOpen(false) }, [pathname])
 
+  const timerActive = isActive(pathname, '/timer')
+
   return (
     <>
       {/* Top bar */}
@@ -70,21 +72,62 @@ export function NavBar({ currentLang, enabledPages }: NavBarProps) {
           maxWidth: 1280, margin: '0 auto',
           display: 'flex', alignItems: 'center', justifyContent: 'space-between',
           padding: '0 20px', height: 64,
+          position: 'relative',
         }}>
-          {/* Logo */}
-          <Link href="/" aria-label={t.ariaHome} style={{ flexShrink: 0, lineHeight: 0 }}>
+          {/* Left: icon logo */}
+          <Link href="/" aria-label={t.ariaHome} style={{ flexShrink: 0, lineHeight: 0, zIndex: 1 }}>
             <Image
-              src={gymConfig.logo}
+              src="/logo-icon.svg"
               alt={gymConfig.name}
-              width={160}
-              height={44}
+              width={34}
+              height={34}
               priority
-              style={{ height: 40, width: 'auto', objectFit: 'contain' }}
+              style={{ height: 34, width: 'auto', objectFit: 'contain' }}
             />
           </Link>
 
+          {/* Center: wordmark (absolute, desktop only) */}
+          <Link
+            href="/"
+            aria-label={t.ariaHome}
+            className="hidden md:flex"
+            style={{
+              position: 'absolute',
+              left: '50%',
+              transform: 'translateX(-50%)',
+              flexDirection: 'column',
+              alignItems: 'center',
+              textDecoration: 'none',
+              lineHeight: 1,
+            }}
+          >
+            <span style={{
+              fontFamily: 'var(--f-display)',
+              fontSize: 15,
+              fontWeight: 900,
+              letterSpacing: '0.25em',
+              textTransform: 'uppercase',
+              color: 'transparent',
+              WebkitTextStroke: `1px ${C.chalk}`,
+              lineHeight: 1.1,
+            }}>
+              FAVORITE
+            </span>
+            <span style={{
+              fontFamily: 'var(--f-mono)',
+              fontSize: 7,
+              fontWeight: 700,
+              letterSpacing: '0.3em',
+              textTransform: 'uppercase',
+              color: C.crimson,
+              marginTop: 1,
+            }}>
+              JIU JITSU ACADEMY
+            </span>
+          </Link>
+
           {/* Desktop links */}
-          <div className="hidden md:flex" style={{ alignItems: 'center', gap: 32 }}>
+          <div className="hidden md:flex" style={{ alignItems: 'center', gap: 28, zIndex: 1 }}>
             {navLinks.map(link => {
               const active = isActive(pathname, link.href)
               return (
@@ -110,10 +153,30 @@ export function NavBar({ currentLang, enabledPages }: NavBarProps) {
                 </Link>
               )
             })}
-          </div>
 
-          {/* Desktop actions */}
-          <div className="hidden md:flex" style={{ alignItems: 'center', gap: 10 }}>
+            {/* Timer link */}
+            <Link
+              href="/timer"
+              style={{
+                position: 'relative',
+                fontFamily: 'var(--f-mono)', fontSize: 11, fontWeight: timerActive ? 700 : 400,
+                letterSpacing: '0.1em', textTransform: 'uppercase',
+                color: timerActive ? C.chalk : C.muted,
+                textDecoration: 'none',
+                paddingBottom: 4,
+                display: 'flex', alignItems: 'center', gap: 4,
+              }}
+            >
+              ⏱ {t.timer}
+              {timerActive && (
+                <span style={{
+                  position: 'absolute', bottom: -20, left: 0, right: 0,
+                  height: 2, background: C.crimson,
+                }} />
+              )}
+            </Link>
+
+            {/* Actions */}
             <LanguageSwitcher currentLang={currentLang} />
             {!isPublicOnly && (
               <Link
@@ -153,7 +216,7 @@ export function NavBar({ currentLang, enabledPages }: NavBarProps) {
             style={{
               display: 'flex', alignItems: 'center', justifyContent: 'center',
               width: 44, height: 44, background: 'none', border: 'none',
-              color: C.chalk, cursor: 'pointer', flexShrink: 0,
+              color: C.chalk, cursor: 'pointer', flexShrink: 0, zIndex: 1,
             }}
           >
             {open ? <X size={24} /> : <Menu size={24} />}
@@ -199,11 +262,11 @@ export function NavBar({ currentLang, enabledPages }: NavBarProps) {
           flexShrink: 0,
         }}>
           <Image
-            src={gymConfig.logo}
+            src="/logo-icon.svg"
             alt={gymConfig.name}
-            width={140}
-            height={36}
-            style={{ height: 36, width: 'auto', objectFit: 'contain' }}
+            width={34}
+            height={34}
+            style={{ height: 34, width: 'auto', objectFit: 'contain' }}
           />
           <button
             onClick={() => setOpen(false)}
@@ -240,6 +303,21 @@ export function NavBar({ currentLang, enabledPages }: NavBarProps) {
               </Link>
             )
           })}
+          {/* Timer link in drawer */}
+          <Link
+            href="/timer"
+            onClick={() => setOpen(false)}
+            style={{
+              display: 'block', padding: '18px 24px',
+              borderBottom: `1px solid ${C.border}`,
+              fontFamily: 'var(--f-mono)', fontSize: 12, fontWeight: timerActive ? 700 : 400,
+              letterSpacing: '0.12em', textTransform: 'uppercase',
+              color: timerActive ? C.crimson : C.chalk,
+              textDecoration: 'none',
+            }}
+          >
+            ⏱ {t.timer}
+          </Link>
         </div>
 
         {/* Drawer bottom actions */}
