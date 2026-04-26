@@ -10,14 +10,13 @@ import { TrialCTA } from '@/components/public/TrialCTA'
 import { BlogSection } from '@/components/public/BlogSection'
 import { InstagramSection } from '@/components/public/InstagramSection'
 import { TournamentSection } from '@/components/public/TournamentSection'
-import { DirectionsSection } from '@/components/public/DirectionsSection'
 import { QuizSection } from '@/components/public/QuizSection'
+import { CountdownStrip } from '@/components/public/CountdownStrip'
 import { getPricingPlans } from '@/lib/pricing'
-import { getWeekSchedule } from '@/lib/schedule'
+import { getWeekSchedule, getNextClass } from '@/lib/schedule'
 import { getActiveHeroSlides } from '@/app/actions/hero-slides'
 import { resolveLang } from '@/lib/i18n/resolve-lang'
 import { createClient } from '@/lib/supabase/server'
-import gymConfig from '@/gym.config'
 import type { Metadata } from 'next'
 
 export const metadata: Metadata = {
@@ -43,7 +42,7 @@ export default async function HomePage() {
     getActiveHeroSlides(),
     (supabase as any)
       .from('gym_settings')
-      .select('address_line1, address_line2, postal_code, city, public_transport, parking_info, map_embed_url, hero_tagline, hero_strip')
+      .select('address_line1, address_line2, postal_code, city, public_transport, parking_info, map_embed_url, hero_tagline, hero_strip, enrollment_fee')
       .eq('id', 1)
       .single(),
   ])
@@ -58,28 +57,29 @@ export default async function HomePage() {
     map_embed_url: string | null
     hero_tagline: string | null
     hero_strip: string | null
+    enrollment_fee: number | null
   } | null
 
-  const fullAddress = gs?.address_line1 ?? gymConfig.address
+  const nextClass = getNextClass(schedule)
+  const enrollmentFee = gs?.enrollment_fee ?? 0
 
   return (
     <>
-      <Hero slides={slides} lang={lang} heroTagline={gs?.hero_tagline} heroStrip={gs?.hero_strip} />
+      <CountdownStrip nextClass={nextClass} />
+      <Hero
+        slides={slides}
+        lang={lang}
+        heroTagline={gs?.hero_tagline}
+        heroStrip={gs?.hero_strip}
+        nextClass={nextClass}
+      />
       <StatsBar />
-      <ScheduleWidget schedule={schedule} lang={lang} />
       <ProgramsGrid />
+      <ScheduleWidget schedule={schedule} lang={lang} />
+      <LandingPricing plans={pricingPlans} lang={lang} enrollmentFee={enrollmentFee} />
       <CoachSection lang={lang} />
-      <LandingPricing plans={pricingPlans} lang={lang} />
       <TournamentSection lang={lang} />
       <QuizSection />
-      <DirectionsSection
-        address={fullAddress}
-        postalCode={gs?.postal_code ?? undefined}
-        city={gs?.city ?? undefined}
-        publicTransport={gs?.public_transport ?? undefined}
-        parking={gs?.parking_info ?? undefined}
-        mapEmbedUrl={gs?.map_embed_url ?? undefined}
-      />
       <BlogSection />
       <InstagramSection />
       <TrialCTA lang={lang} />

@@ -13,8 +13,8 @@ export interface PublicSession {
   level: 'beginner' | 'all' | 'advanced' | 'kids'
   gi: boolean
   trainer: string
-  startsAtISO: string   // UTC ISO string from DB
-  endsAtISO: string     // UTC ISO string from DB
+  startsAtISO: string
+  endsAtISO: string
 }
 
 export interface PublicDaySchedule {
@@ -245,6 +245,7 @@ export function ScheduleWidget({ schedule: initialSchedule, lang }: Props) {
             {schedule.map((d, i) => (
               <button
                 key={d.isoDate}
+                aria-label={d.dayShort}
                 onClick={() => setActiveDay(i)}
                 style={{
                   flexShrink: 0, minWidth: 52, padding: '8px 12px',

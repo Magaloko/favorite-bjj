@@ -48,10 +48,10 @@ describe('getNextClass', () => {
   })
 
   it('skips ended sessions and returns next one', () => {
-    const schedule = makeSchedule([
+    const endedFuture = makeSchedule([
       { name: 'Old', startsAtISO: '2020-01-01T16:00:00Z', endsAtISO: '2020-01-01T17:00:00Z' },
       { name: 'Next', startsAtISO: new Date(Date.now() + 60 * 60 * 1000).toISOString(), endsAtISO: new Date(Date.now() + 2 * 60 * 60 * 1000).toISOString() },
     ])
-    expect(getNextClass(schedule)!.name).toBe('Next')
+    expect(getNextClass(endedFuture)!.name).toBe('Next')
   })
 })
