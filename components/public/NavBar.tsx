@@ -74,55 +74,36 @@ export function NavBar({ currentLang, enabledPages }: NavBarProps) {
           padding: '0 20px', height: 64,
           position: 'relative',
         }}>
-          {/* Left: icon logo */}
-          <Link href="/" aria-label={t.ariaHome} style={{ flexShrink: 0, lineHeight: 0, zIndex: 1 }}>
-            <Image
-              src="/logo-icon.svg"
-              alt={gymConfig.name}
-              width={34}
-              height={34}
-              priority
-              style={{ height: 34, width: 'auto', objectFit: 'contain' }}
-            />
-          </Link>
-
-          {/* Center: wordmark (absolute, desktop only) */}
-          <Link
-            href="/"
-            aria-label={t.ariaHome}
-            className="hidden md:flex"
-            style={{
-              position: 'absolute',
-              left: '50%',
-              transform: 'translateX(-50%)',
-              flexDirection: 'column',
-              alignItems: 'center',
-              textDecoration: 'none',
-              lineHeight: 1,
-            }}
-          >
-            <span style={{
-              fontFamily: 'var(--f-display)',
-              fontSize: 15,
-              fontWeight: 900,
-              letterSpacing: '0.25em',
-              textTransform: 'uppercase',
-              color: 'transparent',
-              WebkitTextStroke: `1px ${C.chalk}`,
-              lineHeight: 1.1,
+          {/* Left: black-box logo + gym name */}
+          <Link href="/" aria-label={t.ariaHome} style={{
+            display: 'flex', alignItems: 'center', gap: 12,
+            textDecoration: 'none', flexShrink: 0, zIndex: 1,
+          }}>
+            <div style={{
+              background: '#000',
+              display: 'flex', alignItems: 'center', justifyContent: 'center',
+              padding: '7px 8px',
+              lineHeight: 0,
             }}>
-              FAVORITE
-            </span>
+              <Image
+                src="/logo-icon.svg"
+                alt={gymConfig.name}
+                width={32}
+                height={32}
+                priority
+                style={{ height: 32, width: 'auto', objectFit: 'contain' }}
+              />
+            </div>
             <span style={{
               fontFamily: 'var(--f-mono)',
-              fontSize: 7,
+              fontSize: 11,
               fontWeight: 700,
-              letterSpacing: '0.3em',
+              letterSpacing: '0.16em',
               textTransform: 'uppercase',
-              color: C.crimson,
-              marginTop: 1,
+              color: C.chalk,
+              whiteSpace: 'nowrap',
             }}>
-              JIU JITSU ACADEMY
+              Favoriten Jiu Jitsu
             </span>
           </Link>
 
