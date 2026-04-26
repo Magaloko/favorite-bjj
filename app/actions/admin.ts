@@ -486,7 +486,7 @@ export async function getAdminDashboard(): Promise<{
   // ── Expiring contracts ────────────────────────────────────────────────────
   const expiringContracts: ExpiringContract[] = (expiringSubsResult.data ?? []).map(s => {
     const p = Array.isArray(s.profiles) ? s.profiles[0] : s.profiles
-    const daysLeft = Math.ceil((new Date(s.end_date).getTime() - now.getTime()) / 86400000)
+    const daysLeft = s.end_date ? Math.ceil((new Date(s.end_date).getTime() - now.getTime()) / 86400000) : 0
     return {
       profileId: s.profile_id,
       name: (p as any)?.full_name ?? '–',
