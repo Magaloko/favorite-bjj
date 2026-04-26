@@ -23,9 +23,9 @@ function tierFor(plan: PricingPlan, duration: Duration): PricingTier {
   return plan.tiers.find(t => t.durationMonths === duration) ?? plan.tiers[0]
 }
 
-interface Props { plans: PricingPlan[]; lang: Lang }
+interface Props { plans: PricingPlan[]; lang: Lang; enrollmentFee: number }
 
-export function LandingPricing({ plans, lang }: Props) {
+export function LandingPricing({ plans, lang, enrollmentFee }: Props) {
   const [duration, setDuration] = useState<Duration>(12)
   const tp = translations[lang].public.pricing
 
@@ -98,7 +98,7 @@ export function LandingPricing({ plans, lang }: Props) {
                 key={plan.category}
                 style={{
                   background: isPopular ? 'rgba(220,38,38,0.05)' : C.ink,
-                  padding: '32px 28px',
+                  padding: '20px 20px',
                   display: 'flex', flexDirection: 'column',
                   borderTop: isPopular ? `2px solid ${C.crimson}` : `2px solid transparent`,
                   position: 'relative',
@@ -203,6 +203,20 @@ export function LandingPricing({ plans, lang }: Props) {
             )
           })}
         </div>
+
+        {/* Enrollment fee note */}
+        {enrollmentFee > 0 && (
+          <div style={{
+            textAlign: 'center',
+            marginTop: 20,
+            fontFamily: 'var(--f-mono)',
+            fontSize: 10,
+            color: '#8c8c89',
+            letterSpacing: '0.06em',
+          }}>
+            * Einmalige Anmeldegebühr: {enrollmentFee} € · gilt für alle Mitgliedschaften
+          </div>
+        )}
 
         {/* Full overview link */}
         <div style={{ textAlign: 'center', marginTop: 28 }}>
