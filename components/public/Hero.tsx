@@ -9,7 +9,7 @@ import type { NextClassInfo } from '@/lib/schedule'
 import { CountdownClient } from '@/components/public/CountdownClient'
 
 function formatTime(date: Date) {
-  return date.toLocaleTimeString('de-AT', { hour: '2-digit', minute: '2-digit', timeZone: 'Europe/Vienna' })
+  return date.toLocaleTimeString('de-AT', { hour: '2-digit', minute: '2-digit' })
 }
 
 interface HeroProps {
