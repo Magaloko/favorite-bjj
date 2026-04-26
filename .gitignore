@@ -51,3 +51,6 @@ next-env.d.ts
 .claude/worktrees/
 
 .env*.local
+
+# Claude Design handoff bundles
+favorite-bjj/
