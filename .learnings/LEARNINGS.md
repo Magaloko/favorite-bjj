@@ -184,3 +184,75 @@ Root-Cause: Session startete ohne `git fetch`. Tools wie `git status` zeigen nur
 - Tags: git, deploy, divergence, rebase, cherry-pick
 
 ---
+
+## [LRN-20260426-001] best_practice
+
+**Logged**: 2026-04-26T00:00:00Z
+**Priority**: high
+**Status**: resolved
+**Area**: tests
+
+### Summary
+Vitest discovers and double-runs tests from `.claude/worktrees/` subdirectories — add `.claude` to the exclude list in `vitest.config.ts`.
+
+### Details
+When Claude Code creates a git worktree inside the repo root (`.claude/worktrees/<branch>/`), Vitest's default include glob (`**/*.test.{ts,tsx}`) matches test files in that subdirectory too. This causes duplicate test runs, and since the worktree files may be stale or have their own `node_modules`, tests often fail unexpectedly.
+
+Secondary issue: `@testing-library/dom` must be installed explicitly — `@testing-library/react` lists it as a peer dep but doesn't always pull it in transitively when `node_modules` are partially shared between worktrees.
+
+**Fix:**
+```ts
+// vitest.config.ts
+test: {
+  exclude: ['node_modules', '.claude', 'dist'],
+}
+```
+
+### Suggested Action
+Any project using Claude Code worktrees + Vitest should add `.claude` to the exclude list on first test run.
+
+### Resolution
+- **Resolved**: 2026-04-26
+- **Notes**: Fix applied to `vitest.config.ts`. Also logged in project memory as `learning_vitest_worktree_discovery.md`.
+
+### Metadata
+- Source: conversation
+- Related Files: vitest.config.ts
+- Tags: vitest, worktrees, testing, claude-code
+- Pattern-Key: infra.vitest-worktree-exclude
+
+---
+
+## [LRN-20260426-002] best_practice
+
+**Logged**: 2026-04-26T00:00:00Z
+**Priority**: high
+**Status**: resolved
+**Area**: backend
+
+### Summary
+Centralise all `gym_settings` table access behind `getGymSettings()` / `patchGymSettings()` helpers — eliminates `as any` casts and ensures every caller gets typed, consistent data.
+
+### Details
+Multiple Server Actions (`updateGymInfo`, `updateOpeningHours`, `updatePolicies`, `updateEnrollmentFee`, `getSiteTheme`, `updateSiteTheme`, contract-settings) all queried `gym_settings` directly with raw Supabase calls and `as any` casts. This:
+- Scattered schema knowledge across many files
+- Made it easy to forget fields (e.g. `contract_url`, `theme`)
+- Prevented TypeScript from catching column-name typos or type mismatches
+
+After refactor, every read goes through `getGymSettings()` and every partial update through `patchGymSettings(serializePatch({...}))`. All `eslint-disable any` casts in gym_settings queries are gone.
+
+### Suggested Action
+For any multi-writer Supabase table: create a typed getter + a `patchXxx(partial)` helper that wraps `.update()`. Callers pass only what they need; the helper handles serialization and error logging.
+
+### Resolution
+- **Resolved**: 2026-04-26
+- **Commit**: `0d1fc90` refactor(gym-settings): unify DB access through getGymSettings/patchGymSettings
+
+### Metadata
+- Source: conversation
+- Related Files: app/actions/gym-settings.ts, app/(admin)/admin/einstellungen/page.tsx
+- Tags: supabase, typescript, refactor, data-access-layer, as-any
+- Pattern-Key: harden.supabase-typed-payload
+- See Also: LRN-20260419-001
+
+---
