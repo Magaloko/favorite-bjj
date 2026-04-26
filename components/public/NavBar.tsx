@@ -89,7 +89,8 @@ export function NavBar({ currentLang, enabledPages }: NavBarProps) {
           {/* Center: wordmark (absolute, desktop only) */}
           <Link
             href="/"
-            aria-label={t.ariaHome}
+            aria-hidden="true"
+            tabIndex={-1}
             className="hidden md:flex"
             style={{
               position: 'absolute',

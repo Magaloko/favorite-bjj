@@ -124,6 +124,7 @@ export async function updateEnrollmentFee(fee: number): Promise<{ success?: true
   const ok = await assertOwner()
   if ('error' in ok) return { error: ok.error }
   if (fee < 0 || !Number.isInteger(fee)) return { error: 'Ungültiger Betrag.' }
+  if (fee > 10000) return { error: 'Betrag zu hoch.' }
 
   const supabase = await createClient()
   /* eslint-disable @typescript-eslint/no-explicit-any */
