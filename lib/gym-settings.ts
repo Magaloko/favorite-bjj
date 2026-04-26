@@ -18,7 +18,13 @@ export interface OpeningHoursDay {
 
 export type OpeningHours = Record<DayKey, OpeningHoursDay>
 
-type GymSettingsRow = Database['public']['Tables']['gym_settings']['Row']
+// types/supabase.ts is stale; augment the row with columns that exist in the DB
+// but are missing from generated types (theme, contract_url, enrollment_fee).
+type GymSettingsRow = Database['public']['Tables']['gym_settings']['Row'] & {
+  theme: Json | null
+  contract_url: string | null
+  enrollment_fee: number | null
+}
 
 export interface GymSettings {
   name: string
@@ -207,7 +213,7 @@ export async function getGymSettings(): Promise<GymSettings> {
     return FALLBACK_SETTINGS
   }
 
-  return toGymSettings(data)
+  return toGymSettings(data as GymSettingsRow)
 }
 
 /**
@@ -226,7 +232,8 @@ export async function patchGymSettings(
 
   const { error } = await supabase
     .from('gym_settings')
-    .update(serialised)
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    .update(serialised as any)
     .eq('id', 1)
 
   if (error) {

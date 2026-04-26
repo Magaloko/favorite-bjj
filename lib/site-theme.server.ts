@@ -5,6 +5,7 @@ import {
   sanitizeTheme,
   type SiteTheme,
 } from '@/lib/site-theme'
+import type { Json } from '@/types/supabase'
 
 export async function getSiteTheme(): Promise<SiteTheme> {
   try {
@@ -28,7 +29,8 @@ export async function updateSiteTheme(theme: SiteTheme): Promise<{ success?: tru
     .eq('id', user.id)
     .single()
 
-  const isPrivileged = profile?.role === 'developer' || profile?.role === 'owner'
+  const role = (profile as { role?: string } | null)?.role
+  const isPrivileged = role === 'developer' || role === 'owner'
   if (!isPrivileged) {
     return { error: 'Nur Developer oder Owner dürfen das Theme ändern.' }
   }
@@ -48,7 +50,7 @@ export async function updateSiteTheme(theme: SiteTheme): Promise<{ success?: tru
     return { error: `Ungültige Schriftart: ${theme.headingFont}` }
   }
 
-  const result = await patchGymSettings({ theme: theme as unknown as object })
+  const result = await patchGymSettings({ theme: theme as unknown as Json })
   if ('error' in result) return result
 
   return { success: true }
