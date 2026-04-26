@@ -1,5 +1,6 @@
 import { cookies } from 'next/headers'
 import { redirect } from 'next/navigation'
+import Script from 'next/script'
 import { Hero } from '@/components/public/Hero'
 import { StatsBar } from '@/components/public/StatsBar'
 import { ScheduleWidget } from '@/components/public/ScheduleWidget'
@@ -23,6 +24,18 @@ export const metadata: Metadata = {
   title: 'Favorite Brazilian Jiu-Jitsu Academy — BJJ Gym in Wien',
   description:
     'Trainiere Brazilian Jiu-Jitsu in Wien. Gi All level, No-Gi Beginner, Kids Jiu Jitsu, Advanced, Wrestle Jitsu. 1 Woche kostenlos testen.',
+  openGraph: {
+    title: 'Favorite Brazilian Jiu-Jitsu Academy — BJJ Gym in Wien',
+    description: 'Trainiere BJJ in Wien. Gi, No-Gi, Kids, Wrestling. 1 Woche kostenlos testen.',
+    url: 'https://www.favorite-jiujitsu.at',
+    images: [{ url: '/api/og', width: 1200, height: 630 }],
+  },
+  twitter: {
+    card: 'summary_large_image',
+    title: 'Favorite Brazilian Jiu-Jitsu Academy — BJJ Gym in Wien',
+    description: 'Trainiere BJJ in Wien. Gi, No-Gi, Kids, Wrestling. 1 Woche kostenlos testen.',
+    images: ['/api/og'],
+  },
 }
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
@@ -63,8 +76,32 @@ export default async function HomePage() {
   const nextClass = getNextClass(schedule)
   const enrollmentFee = gs?.enrollment_fee ?? 0
 
+  const jsonLd = {
+    '@context': 'https://schema.org',
+    '@type': 'SportsActivityLocation',
+    name: 'Favorite Brazilian Jiu-Jitsu Academy',
+    description: 'BJJ · Grappling · Wrestling · Kindertraining in Wien. Gi, No-Gi, Kids, Advanced — seit 2014.',
+    url: 'https://www.favorite-jiujitsu.at',
+    email: 'info@favorite-jiujitsu.at',
+    address: {
+      '@type': 'PostalAddress',
+      streetAddress: gs?.address_line1 ?? 'Johannagasse 29-35/15/R02',
+      addressLocality: gs?.city ?? 'Wien',
+      postalCode: gs?.postal_code ?? '1040',
+      addressCountry: 'AT',
+    },
+    image: 'https://www.favorite-jiujitsu.at/api/og',
+    priceRange: '€€',
+    sameAs: ['https://www.instagram.com/favorite.jiujitsu.academy/'],
+  }
+
   return (
     <>
+      <Script
+        id="json-ld-localbusiness"
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+      />
       <CountdownStrip nextClass={nextClass} />
       <Hero
         slides={slides}
