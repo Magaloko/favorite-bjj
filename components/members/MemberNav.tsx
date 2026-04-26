@@ -97,7 +97,7 @@ export function MemberNav({ userName, lang = 'de', navPrefs = [] }: Props) {
         aria-label="Mitglieder Navigation"
       >
         <div className="border-b border-border p-6">
-          <p className="text-xs font-bold uppercase tracking-widest text-primary">Favorite Member</p>
+          <p className="text-xs font-bold uppercase tracking-widest text-teal-500">Favorite Member</p>
           <p className="mt-1 truncate text-sm font-semibold text-foreground">{userName}</p>
         </div>
 
@@ -129,7 +129,7 @@ export function MemberNav({ userName, lang = 'de', navPrefs = [] }: Props) {
                                 : 'bg-primary/90 text-primary-foreground hover:bg-primary',
                             )
                           : active
-                            ? 'bg-primary/10 text-primary'
+                            ? 'bg-teal-500/10 text-teal-500'
                             : 'text-muted-foreground hover:bg-muted hover:text-foreground',
                       )}
                     >
@@ -152,7 +152,7 @@ export function MemberNav({ userName, lang = 'de', navPrefs = [] }: Props) {
               className={cn(
                 'flex items-center gap-3 px-3 py-2.5 text-sm font-medium transition-colors',
                 pathname === '/konto/menu'
-                  ? 'bg-primary/10 text-primary'
+                  ? 'bg-teal-500/10 text-teal-500'
                   : 'text-muted-foreground hover:bg-muted hover:text-foreground',
               )}
             >
@@ -191,7 +191,7 @@ export function MemberNav({ userName, lang = 'de', navPrefs = [] }: Props) {
                 isCta
                   ? cn('bg-primary text-primary-foreground', active && 'opacity-90')
                   : active
-                    ? 'text-primary'
+                    ? 'text-teal-500'
                     : 'text-muted-foreground',
               )}
             >
