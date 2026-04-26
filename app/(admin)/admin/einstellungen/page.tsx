@@ -1,3 +1,4 @@
+import { getEnrollmentFee } from '@/lib/gym-settings'
 import { isOwnerLevel } from '@/lib/auth/roles'
 import { createClient } from '@/lib/supabase/server'
 import { redirect } from 'next/navigation'
@@ -27,12 +28,12 @@ export default async function EinstellungenPage() {
   const lang = resolveLang(rawLang, profile?.language)
   const t = translations[lang].admin
 
-  const [classTypesResult, coachesResult, membersResult, pricingResult, settingsResult] = await Promise.all([
+  const [classTypesResult, coachesResult, membersResult, pricingResult, enrollmentFee] = await Promise.all([
     supabase.from('class_types').select('id, name, description, level, gi, image_url').order('name'),
     supabase.from('profiles').select('id, full_name, role').eq('role', 'coach').order('full_name'),
     supabase.from('profiles').select('id, full_name, role').eq('role', 'member').order('full_name'),
     supabase.from('pricing_plans').select('id, category, duration_months, price_per_month, total_price, highlighted, active').order('category').order('duration_months', { ascending: false }),
-    (supabase as any).from('gym_settings').select('enrollment_fee').eq('id', 1).single(),
+    getEnrollmentFee(),
   ])
 
   const types = (classTypesResult.data ?? []) as {
@@ -66,7 +67,7 @@ export default async function EinstellungenPage() {
       </div>
 
       <div className="mt-6">
-        <EnrollmentFeeForm initialValue={settingsResult?.data?.enrollment_fee ?? 0} />
+        <EnrollmentFeeForm initialValue={enrollmentFee} />
       </div>
 
       <div className="mt-6">

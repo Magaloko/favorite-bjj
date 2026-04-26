@@ -49,3 +49,5 @@ next-env.d.ts
 
 # Claude worktrees — never stage these
 .claude/worktrees/
+
+.env*.local

@@ -1,11 +1,14 @@
 'use server'
 
-import { createClient } from '@/lib/supabase/server'
 import { revalidatePath } from 'next/cache'
 import { waitUntil } from '@vercel/functions'
 import { notify } from '@/lib/notifications'
-import type { OpeningHours } from '@/lib/gym-settings'
-import type { Json } from '@/types/supabase'
+import {
+  patchGymSettings,
+  getGymSettings,
+  parseOpeningHours,
+  type OpeningHours,
+} from '@/lib/gym-settings'
 import { DAY_KEYS } from '@/lib/opening-hours'
 import { assertOwner } from '@/lib/auth'
 
@@ -26,14 +29,14 @@ export interface GymInfoUpdate {
   hero_strip?: string | null
 }
 
-export async function updateGymInfo(data: GymInfoUpdate): Promise<{ success?: true; error?: string }> {
+export async function updateGymInfo(
+  data: GymInfoUpdate,
+): Promise<{ success?: true; error?: string }> {
   const ok = await assertOwner()
   if ('error' in ok) return { error: ok.error }
   if (!data.name?.trim()) return { error: 'Name ist Pflicht.' }
 
-  const supabase = await createClient()
-  /* eslint-disable @typescript-eslint/no-explicit-any */
-  const { error } = await (supabase as any).from('gym_settings').update({
+  const result = await patchGymSettings({
     name: data.name.trim(),
     address_line1: data.address_line1?.trim() || null,
     address_line2: data.address_line2?.trim() || null,
@@ -48,12 +51,9 @@ export async function updateGymInfo(data: GymInfoUpdate): Promise<{ success?: tr
     map_embed_url: data.map_embed_url?.trim() || null,
     hero_tagline: data.hero_tagline?.trim() || null,
     hero_strip: data.hero_strip?.trim() || null,
-    updated_at: new Date().toISOString(),
-  }).eq('id', 1)
-  if (error) {
-    console.error('[gym-settings] updateGymInfo error:', error)
-    return { error: `Speichern fehlgeschlagen: ${error.message}` }
-  }
+  })
+
+  if ('error' in result) return result
   revalidatePath('/', 'layout')
   waitUntil(notify({ type: 'gym.info_updated', data: {} }))
   return { success: true }
@@ -72,21 +72,18 @@ function validateHours(hours: OpeningHours): string | null {
   return null
 }
 
-export async function updateOpeningHours(hours: OpeningHours): Promise<{ success?: true; error?: string }> {
+export async function updateOpeningHours(
+  hours: OpeningHours,
+): Promise<{ success?: true; error?: string }> {
   const ok = await assertOwner()
   if ('error' in ok) return { error: ok.error }
 
   const validationError = validateHours(hours)
   if (validationError) return { error: validationError }
 
-  const supabase = await createClient()
-  const { error } = await supabase.from('gym_settings')
-    .update({ opening_hours: hours as unknown as Json, updated_at: new Date().toISOString() })
-    .eq('id', 1)
-  if (error) {
-    console.error('[gym-settings] updateOpeningHours error:', error)
-    return { error: `Speichern fehlgeschlagen: ${error.message}` }
-  }
+  const result = await patchGymSettings({ opening_hours: hours })
+  if ('error' in result) return result
+
   revalidatePath('/', 'layout')
   waitUntil(notify({ type: 'gym.hours_updated', data: {} }))
   return { success: true }
@@ -98,40 +95,44 @@ export interface PoliciesUpdate {
   pricing_info?: string | null
 }
 
-export async function updatePolicies(data: PoliciesUpdate): Promise<{ success?: true; error?: string }> {
+export async function updatePolicies(
+  data: PoliciesUpdate,
+): Promise<{ success?: true; error?: string }> {
   const ok = await assertOwner()
   if ('error' in ok) return { error: ok.error }
 
-  const supabase = await createClient()
-  const payload: { updated_at: string; house_rules?: string | null; cancellation_policy?: string | null; pricing_info?: string | null } = {
-    updated_at: new Date().toISOString(),
-  }
-  if (data.house_rules !== undefined) payload.house_rules = data.house_rules?.trim() || null
-  if (data.cancellation_policy !== undefined) payload.cancellation_policy = data.cancellation_policy?.trim() || null
-  if (data.pricing_info !== undefined) payload.pricing_info = data.pricing_info?.trim() || null
+  const patch: Record<string, string | null> = {}
+  if (data.house_rules !== undefined) patch.house_rules = data.house_rules?.trim() || null
+  if (data.cancellation_policy !== undefined)
+    patch.cancellation_policy = data.cancellation_policy?.trim() || null
+  if (data.pricing_info !== undefined) patch.pricing_info = data.pricing_info?.trim() || null
 
-  const { error } = await supabase.from('gym_settings').update(payload).eq('id', 1)
-  if (error) {
-    console.error('[gym-settings] updatePolicies error:', error)
-    return { error: `Speichern fehlgeschlagen: ${error.message}` }
-  }
+  const result = await patchGymSettings(patch)
+  if ('error' in result) return result
+
   revalidatePath('/', 'layout')
   waitUntil(notify({ type: 'gym.policies_updated', data: {} }))
   return { success: true }
 }
 
-export async function updateEnrollmentFee(fee: number): Promise<{ success?: true; error?: string }> {
+export async function updateEnrollmentFee(
+  fee: number,
+): Promise<{ success?: true; error?: string }> {
   const ok = await assertOwner()
   if ('error' in ok) return { error: ok.error }
   if (fee < 0 || !Number.isInteger(fee)) return { error: 'Ungültiger Betrag.' }
   if (fee > 10000) return { error: 'Betrag zu hoch.' }
 
-  const supabase = await createClient()
-  /* eslint-disable @typescript-eslint/no-explicit-any */
-  const { error } = await (supabase as any).from('gym_settings')
-    .update({ enrollment_fee: fee, updated_at: new Date().toISOString() })
-    .eq('id', 1)
-  if (error) return { error: `Speichern fehlgeschlagen: ${error.message}` }
+  const result = await patchGymSettings({ enrollment_fee: fee })
+  if ('error' in result) return result
+
   revalidatePath('/', 'layout')
   return { success: true }
 }
+
+/**
+ * Legacy wrapper around getGymSettings for backward compatibility
+ * with components that import from this file.
+ */
+import { getGymSettings as getGymSettingsFromLib } from '@/lib/gym-settings'
+export { getGymSettingsFromLib as getGymSettings }

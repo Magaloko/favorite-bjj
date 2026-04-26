@@ -2,13 +2,13 @@ import { createClient } from '@/lib/supabase/server'
 import type { Database } from '@/types/supabase'
 import type { Json } from '@/types/supabase'
 
-const DAY_KEYS = ['mon', 'tue', 'wed', 'thu', 'fri', 'sat', 'sun'] as const
-
 /* ------------------------------------------------------------------ */
 /*  Types                                                             */
 /* ------------------------------------------------------------------ */
 
-export type DayKey = 'mon' | 'tue' | 'wed' | 'thu' | 'fri' | 'sat' | 'sun'
+const DAY_KEYS = ['mon', 'tue', 'wed', 'thu', 'fri', 'sat', 'sun'] as const
+
+export type DayKey = (typeof DAY_KEYS)[number]
 
 export interface OpeningHoursDay {
   open: string | null
@@ -17,6 +17,8 @@ export interface OpeningHoursDay {
 }
 
 export type OpeningHours = Record<DayKey, OpeningHoursDay>
+
+type GymSettingsRow = Database['public']['Tables']['gym_settings']['Row']
 
 export interface GymSettings {
   name: string
@@ -38,10 +40,16 @@ export interface GymSettings {
   hero_tagline: string | null
   hero_strip: string | null
   enrollment_fee: number
+  contract_url: string | null
+  theme: Json | null
   updated_at: string
 }
 
-export type GymSettingsRow = Database['public']['Tables']['gym_settings']['Row']
+/**
+ * Partial patch — every field is optional. Only the keys
+ * provided will be sent in the UPDATE query.
+ */
+export type GymSettingsPatch = Partial<Pick<GymSettings, keyof GymSettings>>
 
 /* ------------------------------------------------------------------ */
 /*  Defaults                                                          */
@@ -77,6 +85,8 @@ export const FALLBACK_SETTINGS: GymSettings = {
   hero_tagline: null,
   hero_strip: null,
   enrollment_fee: 0,
+  contract_url: null,
+  theme: null,
   updated_at: new Date().toISOString(),
 }
 
@@ -86,8 +96,7 @@ export const FALLBACK_SETTINGS: GymSettings = {
 
 /**
  * Parse the JSON opening_hours field from Supabase into a typed
- * OpeningHours record. Falls back to DEFAULT_OPENING_HOURS if the
- * value is missing or malformed.
+ * OpeningHours record.
  */
 export function parseOpeningHours(raw: Json | null | undefined): OpeningHours {
   if (!raw || typeof raw !== 'object' || Array.isArray(raw)) {
@@ -114,13 +123,43 @@ export function parseOpeningHours(raw: Json | null | undefined): OpeningHours {
   return parsed as OpeningHours
 }
 
+function safeNumber(val: unknown): number {
+  if (typeof val === 'number') return val
+  const parsed = Number(val)
+  return Number.isFinite(parsed) ? parsed : 0
+}
+
+/**
+ * Serialise a GymSettings patch for the database.
+ * Maps typed fields back to raw database columns.
+ */
+export function serializePatch(patch: GymSettingsPatch): Record<string, unknown> {
+  const db: Record<string, unknown> = {}
+
+  for (const [key, value] of Object.entries(patch)) {
+    if (value === undefined) continue
+
+    switch (key) {
+      case 'opening_hours':
+        // Already a JSON-compatible object
+        db[key] = value as OpeningHours
+        break
+      default:
+        db[key] = value
+    }
+  }
+
+  // Always bump updated_at
+  db.updated_at = new Date().toISOString()
+
+  return db
+}
+
 /**
  * Convert a GymSettingsRow from Supabase into the application's
- * GymSettings shape, safely parsing the opening_hours JSON field.
+ * GymSettings shape.
  */
 export function toGymSettings(row: GymSettingsRow): GymSettings {
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  const r = row as any
   return {
     name: row.name,
     address_line1: row.address_line1,
@@ -138,21 +177,22 @@ export function toGymSettings(row: GymSettingsRow): GymSettings {
     public_transport: row.public_transport,
     parking_info: row.parking_info,
     map_embed_url: row.map_embed_url,
-    hero_tagline: r.hero_tagline ?? null,
-    hero_strip: r.hero_strip ?? null,
-    enrollment_fee: r.enrollment_fee ?? 0,
+    hero_tagline: row.hero_tagline,
+    hero_strip: row.hero_strip,
+    enrollment_fee: safeNumber(row.enrollment_fee),
+    contract_url: row.contract_url,
+    theme: row.theme,
     updated_at: row.updated_at,
   }
 }
 
 /* ------------------------------------------------------------------ */
-/*  Main getter                                                       */
+/*  API                                                               */
 /* ------------------------------------------------------------------ */
 
 /**
  * Load gym settings from the database. Returns a fully typed
- * GymSettings object, falling back to FALLBACK_SETTINGS on error
- * or missing data.
+ * GymSettings object, falling back to FALLBACK_SETTINGS on error.
  */
 export async function getGymSettings(): Promise<GymSettings> {
   const supabase = await createClient()
@@ -168,4 +208,39 @@ export async function getGymSettings(): Promise<GymSettings> {
   }
 
   return toGymSettings(data)
+}
+
+/**
+ * Apply a partial patch to gym_settings (row id=1).
+ * Only the supplied keys are sent in the UPDATE; the database defaults
+ * are preserved for everything else.
+ *
+ * Returns `{ success: true }` or `{ error: string }`.
+ */
+export async function patchGymSettings(
+  patch: GymSettingsPatch,
+): Promise<{ success?: true; error?: string }> {
+  const supabase = await createClient()
+
+  const serialised = serializePatch(patch)
+
+  const { error } = await supabase
+    .from('gym_settings')
+    .update(serialised)
+    .eq('id', 1)
+
+  if (error) {
+    console.error('[gym-settings] patchGymSettings error:', error)
+    return { error: `Speichern fehlgeschlagen: ${error.message}` }
+  }
+
+  return { success: true }
+}
+
+/**
+ * Shortcut: read only the enrollment_fee.
+ */
+export async function getEnrollmentFee(): Promise<number> {
+  const gs = await getGymSettings()
+  return gs.enrollment_fee
 }
