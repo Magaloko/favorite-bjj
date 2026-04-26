@@ -72,59 +72,25 @@ export function NavBar({ currentLang, enabledPages }: NavBarProps) {
           maxWidth: 1280, margin: '0 auto',
           display: 'flex', alignItems: 'center', justifyContent: 'space-between',
           padding: '0 20px', height: 64,
-          position: 'relative',
         }}>
-          {/* Left: icon logo */}
-          <Link href="/" aria-label={t.ariaHome} style={{ flexShrink: 0, lineHeight: 0, zIndex: 1 }}>
+          {/* Left: logo + wordmark */}
+          <Link href="/" aria-label={t.ariaHome} style={{ flexShrink: 0, lineHeight: 0, zIndex: 1, display: 'flex', alignItems: 'center', gap: 10 }}>
             <Image
-              src="/logo-icon.svg"
+              src="/logo.jpg"
               alt={gymConfig.name}
-              width={34}
-              height={34}
+              width={44}
+              height={44}
               priority
-              style={{ height: 34, width: 'auto', objectFit: 'contain' }}
+              style={{ height: 44, width: 44, objectFit: 'cover', borderRadius: 4 }}
             />
-          </Link>
-
-          {/* Center: wordmark (absolute, desktop only) */}
-          <Link
-            href="/"
-            aria-hidden="true"
-            tabIndex={-1}
-            className="hidden md:flex"
-            style={{
-              position: 'absolute',
-              left: '50%',
-              transform: 'translateX(-50%)',
-              flexDirection: 'column',
-              alignItems: 'center',
-              textDecoration: 'none',
-              lineHeight: 1,
-            }}
-          >
-            <span style={{
-              fontFamily: 'var(--f-display)',
-              fontSize: 15,
-              fontWeight: 900,
-              letterSpacing: '0.25em',
-              textTransform: 'uppercase',
-              color: 'transparent',
-              WebkitTextStroke: `1px ${C.chalk}`,
-              lineHeight: 1.1,
-            }}>
-              FAVORITE
-            </span>
-            <span style={{
-              fontFamily: 'var(--f-mono)',
-              fontSize: 7,
-              fontWeight: 700,
-              letterSpacing: '0.3em',
-              textTransform: 'uppercase',
-              color: C.crimson,
-              marginTop: 1,
-            }}>
-              JIU JITSU ACADEMY
-            </span>
+            <Image
+              src="/logo-wordmark.png"
+              alt=""
+              width={140}
+              height={36}
+              priority
+              style={{ height: 36, width: 'auto', objectFit: 'contain' }}
+            />
           </Link>
 
           {/* Desktop links */}
@@ -263,11 +229,11 @@ export function NavBar({ currentLang, enabledPages }: NavBarProps) {
           flexShrink: 0,
         }}>
           <Image
-            src="/logo-icon.svg"
+            src="/logo.jpg"
             alt={gymConfig.name}
-            width={34}
-            height={34}
-            style={{ height: 34, width: 'auto', objectFit: 'contain' }}
+            width={44}
+            height={44}
+            style={{ height: 44, width: 44, objectFit: 'cover', borderRadius: 4 }}
           />
           <button
             onClick={() => setOpen(false)}
