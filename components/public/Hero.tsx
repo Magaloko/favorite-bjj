@@ -5,6 +5,8 @@ import Image from 'next/image'
 import { useState, useEffect, useCallback } from 'react'
 import type { HeroSlide } from '@/app/actions/hero-slides'
 import type { Lang } from '@/lib/i18n'
+import type { NextClassInfo } from '@/lib/schedule'
+import { CountdownClient } from '@/components/public/CountdownClient'
 
 function formatTime(date: Date) {
   return date.toLocaleTimeString('de-AT', { hour: '2-digit', minute: '2-digit' })
@@ -15,19 +17,12 @@ interface HeroProps {
   lang?: Lang
   heroTagline?: string | null
   heroStrip?: string | null
+  nextClass: NextClassInfo | null
 }
 
-export function Hero({ slides, heroTagline, heroStrip }: HeroProps) {
-  const [time, setTime] = useState('')
+export function Hero({ slides, heroTagline, heroStrip, nextClass }: HeroProps) {
   const [current, setCurrent] = useState(0)
   const [paused, setPaused] = useState(false)
-
-  useEffect(() => {
-    const update = () => setTime(formatTime(new Date()))
-    const timeoutId = setTimeout(update, 0)
-    const interval = setInterval(update, 30000)
-    return () => { clearTimeout(timeoutId); clearInterval(interval) }
-  }, [])
 
   const next = useCallback(() => setCurrent(c => (c + 1) % Math.max(slides.length, 1)), [slides.length])
 
@@ -93,47 +88,50 @@ export function Hero({ slides, heroTagline, heroStrip }: HeroProps) {
         </span>
       </div>
 
-      {/* Live session widget top-right */}
-      <div style={{
-        position: 'absolute',
-        top: 90,
-        right: 24,
-        zIndex: 10,
-        background: 'rgba(10,10,10,0.75)',
-        backdropFilter: 'blur(8px)',
-        border: '1px solid rgba(245,245,240,0.12)',
-        padding: '14px 18px',
-        minWidth: 180,
-      }}>
-        <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 8 }}>
-          <div style={{
-            width: 6,
-            height: 6,
-            background: '#dc2626',
-            animation: 'pulse 2s infinite',
-          }} />
-          <span style={{ fontFamily: 'var(--f-mono)', fontSize: 9, letterSpacing: '0.14em', textTransform: 'uppercase', color: '#f5f5f0' }}>
-            Auf der Matte
-          </span>
+      {/* Dynamic class widget top-right */}
+      {nextClass && (
+        <div style={{
+          position: 'absolute',
+          top: 90,
+          right: 24,
+          zIndex: 10,
+          background: 'rgba(10,10,10,0.75)',
+          backdropFilter: 'blur(8px)',
+          border: '1px solid rgba(245,245,240,0.12)',
+          padding: '14px 18px',
+          minWidth: 180,
+        }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 8 }}>
+            {nextClass.isLive && (
+              <div style={{
+                width: 6, height: 6,
+                background: '#dc2626',
+                animation: 'pulse 2s infinite',
+              }} />
+            )}
+            <span style={{ fontFamily: 'var(--f-mono)', fontSize: 9, letterSpacing: '0.14em', textTransform: 'uppercase', color: '#f5f5f0' }}>
+              {nextClass.isLive ? 'Auf der Matte' : 'Nächste Klasse'}
+            </span>
+          </div>
+          <div style={{ fontFamily: 'var(--f-display)', fontSize: 18, fontWeight: 900, color: '#f5f5f0', textTransform: 'uppercase', marginBottom: 4 }}>
+            {nextClass.name}
+          </div>
+          <div style={{ fontFamily: 'var(--f-mono)', fontSize: 11, color: '#9a9a96', marginBottom: 10 }}>
+            {formatTime(nextClass.startsAt)} – {formatTime(nextClass.endsAt)}
+          </div>
+          <div style={{ fontFamily: 'var(--f-mono)', fontSize: 9, color: '#6b6b68', marginBottom: 4 }}>
+            {nextClass.isLive ? 'endet in' : 'beginnt in'}
+          </div>
+          <CountdownClient
+            startsAt={nextClass.startsAt.toISOString()}
+            endsAt={nextClass.endsAt.toISOString()}
+            isLive={nextClass.isLive}
+          />
         </div>
-        <div style={{ fontFamily: 'var(--f-display)', fontSize: 18, fontWeight: 900, color: '#f5f5f0', textTransform: 'uppercase', marginBottom: 4 }}>
-          Gi All-Level
-        </div>
-        <div style={{ fontFamily: 'var(--f-mono)', fontSize: 11, color: '#9a9a96', marginBottom: 10 }}>
-          {time || '18:00'} – 19:30
-        </div>
-        {/* Capacity bar */}
-        <div style={{ height: 3, background: 'rgba(245,245,240,0.1)', position: 'relative' }}>
-          <div style={{ height: '100%', width: '72%', background: '#dc2626' }} />
-        </div>
-        <div style={{ fontFamily: 'var(--f-mono)', fontSize: 9, color: '#8c8c89', marginTop: 4 }}>
-          18 / 25 Plätze
-        </div>
-      </div>
+      )}
 
       {/* Main content */}
       <div className="relative z-[5] max-w-[900px] px-6 sm:px-12 lg:px-[60px]">
-        {/* Headline */}
         <h1 style={{
           fontFamily: 'var(--f-display)',
           fontSize: 'clamp(80px, 12vw, 180px)',
@@ -148,7 +146,6 @@ export function Hero({ slides, heroTagline, heroStrip }: HeroProps) {
           <span style={{ color: '#dc2626' }}>Kunst.</span>
         </h1>
 
-        {/* Subtitle */}
         <p style={{
           fontFamily: 'var(--f-serif)',
           fontSize: 18,
@@ -162,7 +159,6 @@ export function Hero({ slides, heroTagline, heroStrip }: HeroProps) {
           Wien, seit 2014.
         </p>
 
-        {/* CTA buttons */}
         <div style={{ display: 'flex', gap: 12 }}>
           <Link
             href="/trial"
