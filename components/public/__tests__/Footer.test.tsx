@@ -27,6 +27,9 @@ const mockSettings: GymSettings = {
   public_transport: null,
   parking_info: null,
   map_embed_url: null,
+  hero_tagline: null,
+  hero_strip: null,
+  enrollment_fee: 0,
   updated_at: new Date().toISOString(),
 }
 

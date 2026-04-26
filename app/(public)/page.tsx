@@ -18,6 +18,7 @@ import { getWeekSchedule, getNextClass } from '@/lib/schedule'
 import { getActiveHeroSlides } from '@/app/actions/hero-slides'
 import { resolveLang } from '@/lib/i18n/resolve-lang'
 import { createClient } from '@/lib/supabase/server'
+import { getGymSettings } from '@/lib/gym-settings'
 import type { Metadata } from 'next'
 
 export const metadata: Metadata = {
@@ -38,8 +39,6 @@ export const metadata: Metadata = {
   },
 }
 
-/* eslint-disable @typescript-eslint/no-explicit-any */
-
 export default async function HomePage() {
   const supabase = await createClient()
   const { data: { user } } = await supabase.auth.getUser()
@@ -49,32 +48,15 @@ export default async function HomePage() {
   const rawLang = (await cookies()).get('lang')?.value
   const lang = resolveLang(rawLang)
 
-  const [schedule, pricingPlans, slides, gymSettingsRes] = await Promise.all([
+  const [schedule, pricingPlans, slides, gs] = await Promise.all([
     getWeekSchedule(),
     getPricingPlans(),
     getActiveHeroSlides(),
-    (supabase as any)
-      .from('gym_settings')
-      .select('address_line1, address_line2, postal_code, city, public_transport, parking_info, map_embed_url, hero_tagline, hero_strip, enrollment_fee')
-      .eq('id', 1)
-      .single(),
+    getGymSettings(),
   ])
 
-  const gs = gymSettingsRes?.data as {
-    address_line1: string | null
-    address_line2: string | null
-    postal_code: string | null
-    city: string | null
-    public_transport: string | null
-    parking_info: string | null
-    map_embed_url: string | null
-    hero_tagline: string | null
-    hero_strip: string | null
-    enrollment_fee: number | null
-  } | null
-
   const nextClass = getNextClass(schedule)
-  const enrollmentFee = gs?.enrollment_fee ?? 0
+  const enrollmentFee = gs.enrollment_fee
 
   const jsonLd = {
     '@context': 'https://schema.org',
@@ -85,9 +67,9 @@ export default async function HomePage() {
     email: 'info@favorite-jiujitsu.at',
     address: {
       '@type': 'PostalAddress',
-      streetAddress: gs?.address_line1 ?? 'Johannagasse 29-35/15/R02',
-      addressLocality: gs?.city ?? 'Wien',
-      postalCode: gs?.postal_code ?? '1040',
+      streetAddress: gs.address_line1 ?? 'Johannagasse 29-35/15/R02',
+      addressLocality: gs.city ?? 'Wien',
+      postalCode: gs.postal_code ?? '1040',
       addressCountry: 'AT',
     },
     image: 'https://www.favorite-jiujitsu.at/api/og',
@@ -106,8 +88,8 @@ export default async function HomePage() {
       <Hero
         slides={slides}
         lang={lang}
-        heroTagline={gs?.hero_tagline}
-        heroStrip={gs?.hero_strip}
+        heroTagline={gs.hero_tagline}
+        heroStrip={gs.hero_strip}
         nextClass={nextClass}
       />
       <StatsBar />
