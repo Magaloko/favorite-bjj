@@ -88,7 +88,7 @@ export function NavBar({ currentLang, enabledPages }: NavBarProps) {
               alt=""
               width={140}
               height={36}
-              priority
+              sizes="140px"
               style={{ height: 36, width: 'auto', objectFit: 'contain' }}
             />
           </Link>
