@@ -21,6 +21,7 @@ export function ownerNavConfig(lang: Lang): NavConfig {
         { key: 'admin-checkin',   label: n.checkin,   Icon: CheckSquare,     href: '/admin/checkin' },
         { key: 'admin-klassen',   label: n.klassen,   Icon: CalendarDays,    href: '/admin/klassen' },
         { key: 'admin-turniere',  label: n.turniere,  Icon: Trophy,          href: '/admin/turniere' },
+        // Items without i18n keys — match original AdminNav.tsx behaviour
         { key: 'admin-timer',     label: 'Timer',     Icon: Timer,           href: '/timer' },
       ],
     })

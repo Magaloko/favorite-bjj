@@ -1,5 +1,5 @@
 import { Code2, Palette, BarChart3 } from 'lucide-react'
-import { type Lang } from '@/lib/i18n'
+import type { Lang } from '@/lib/i18n'
 import { ownerNavConfig } from './owner'
 import type { NavConfig } from '../types'
 
