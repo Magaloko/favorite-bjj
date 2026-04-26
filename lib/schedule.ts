@@ -79,6 +79,7 @@ export async function getWeekSchedule(weekOf?: string): Promise<PublicDaySchedul
       class_types(name, level, gi)
     `)
     .eq('cancelled', false)
+    .eq('status', 'approved')
     .gte('starts_at', queryStart.toISOString())
     .lte('starts_at', queryEnd.toISOString())
     .order('starts_at', { ascending: true })
@@ -129,37 +130,15 @@ export async function getWeekSchedule(weekOf?: string): Promise<PublicDaySchedul
     const coachName = s.coach_id ? coachNameById.get(s.coach_id) : null
 
     targetDay.sessions.push({
-      id:          s.id,
-      name:        classType?.name ?? 'Training',
-      time:        `${sParts.hour}:${sParts.minute}`,
-      endTime:     `${eParts.hour}:${eParts.minute}`,
-      level:       (classType?.level ?? 'all') as PublicDaySchedule['sessions'][number]['level'],
-      gi:          classType?.gi ?? true,
-      trainer:     coachName ?? 'Favorite Coach',
-      startsAtISO: s.starts_at,   // raw UTC ISO from DB
-      endsAtISO:   s.ends_at,     // raw UTC ISO from DB
+      id:      s.id,
+      name:    classType?.name ?? 'Training',
+      time:    `${sParts.hour}:${sParts.minute}`,
+      endTime: `${eParts.hour}:${eParts.minute}`,
+      level:   (classType?.level ?? 'all') as PublicDaySchedule['sessions'][number]['level'],
+      gi:      classType?.gi ?? true,
+      trainer: coachName ?? 'Favorite Coach',
     })
   }
 
   return days
-}
-
-/** Returns the next upcoming or currently live class from the week schedule. */
-export function getNextClass(schedule: PublicDaySchedule[]): NextClassInfo | null {
-  const now = new Date()
-  for (const day of schedule) {
-    for (const session of day.sessions) {
-      const startsAt = new Date(session.startsAtISO)
-      const endsAt = new Date(session.endsAtISO)
-      if (endsAt > now) {
-        return {
-          name: session.name,
-          startsAt,
-          endsAt,
-          isLive: startsAt <= now,
-        }
-      }
-    }
-  }
-  return null
 }
