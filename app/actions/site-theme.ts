@@ -1,10 +1,16 @@
 'use server'
 
-import { createClient } from '@/lib/supabase/server'
 import { revalidatePath } from 'next/cache'
-import { DEFAULT_THEME, COLOR_KEYS, VALID_RADII, VALID_FONTS, type SiteTheme } from '@/lib/site-theme'
-
-/* eslint-disable @typescript-eslint/no-explicit-any */
+import { createClient } from '@/lib/supabase/server'
+import { patchGymSettings } from '@/lib/gym-settings'
+import {
+  DEFAULT_THEME,
+  COLOR_KEYS,
+  VALID_RADII,
+  VALID_FONTS,
+  type SiteTheme,
+} from '@/lib/site-theme'
+import type { Json } from '@/types/supabase'
 
 function isDeveloperRole(role: string | null | undefined): boolean {
   return role === 'developer' || role === 'owner'
@@ -37,12 +43,8 @@ export async function updateSiteTheme(theme: SiteTheme): Promise<{ success?: tru
     return { error: `Ungültige Schriftart: ${theme.headingFont}` }
   }
 
-  const { error } = await (supabase as any)
-    .from('gym_settings')
-    .update({ theme: theme as unknown as Record<string, string>, updated_at: new Date().toISOString() })
-    .eq('id', 1)
-
-  if (error) return { error: `Speichern fehlgeschlagen: ${error.message}` }
+  const result = await patchGymSettings({ theme: theme as unknown as Json })
+  if ('error' in result) return result
 
   revalidatePath('/', 'layout')
   return { success: true }

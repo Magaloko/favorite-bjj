@@ -18,13 +18,7 @@ export interface OpeningHoursDay {
 
 export type OpeningHours = Record<DayKey, OpeningHoursDay>
 
-// types/supabase.ts is stale; augment the row with columns that exist in the DB
-// but are missing from generated types (theme, contract_url, enrollment_fee).
-type GymSettingsRow = Database['public']['Tables']['gym_settings']['Row'] & {
-  theme: Json | null
-  contract_url: string | null
-  enrollment_fee: number | null
-}
+type GymSettingsRow = Database['public']['Tables']['gym_settings']['Row']
 
 export interface GymSettings {
   name: string
@@ -139,7 +133,9 @@ function safeNumber(val: unknown): number {
  * Serialise a GymSettings patch for the database.
  * Maps typed fields back to raw database columns.
  */
-export function serializePatch(patch: GymSettingsPatch): Record<string, unknown> {
+type GymSettingsUpdate = Database['public']['Tables']['gym_settings']['Update']
+
+export function serializePatch(patch: GymSettingsPatch): GymSettingsUpdate {
   const db: Record<string, unknown> = {}
 
   for (const [key, value] of Object.entries(patch)) {
@@ -147,7 +143,6 @@ export function serializePatch(patch: GymSettingsPatch): Record<string, unknown>
 
     switch (key) {
       case 'opening_hours':
-        // Already a JSON-compatible object
         db[key] = value as OpeningHours
         break
       default:
@@ -155,10 +150,9 @@ export function serializePatch(patch: GymSettingsPatch): Record<string, unknown>
     }
   }
 
-  // Always bump updated_at
   db.updated_at = new Date().toISOString()
 
-  return db
+  return db as GymSettingsUpdate
 }
 
 /**
@@ -213,7 +207,7 @@ export async function getGymSettings(): Promise<GymSettings> {
     return FALLBACK_SETTINGS
   }
 
-  return toGymSettings(data as GymSettingsRow)
+  return toGymSettings(data)
 }
 
 /**
@@ -232,8 +226,7 @@ export async function patchGymSettings(
 
   const { error } = await supabase
     .from('gym_settings')
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    .update(serialised as any)
+    .update(serialised)
     .eq('id', 1)
 
   if (error) {

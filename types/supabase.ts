@@ -293,6 +293,9 @@ export interface Database {
           map_embed_url: string | null
           hero_tagline: string | null
           hero_strip: string | null
+          enrollment_fee: number | null
+          contract_url: string | null
+          theme: Json | null
           updated_at: string
         }
         Insert: Partial<Database['public']['Tables']['gym_settings']['Row']>
