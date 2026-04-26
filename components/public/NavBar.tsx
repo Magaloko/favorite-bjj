@@ -125,9 +125,26 @@ export function NavBar({ currentLang, enabledPages, logoUrl }: NavBarProps) {
             />
           </Link>
 
-          {/* Right actions — LOGIN only on desktop, CTA on both */}
+          {/* Right actions */}
           <div style={{ display: 'flex', alignItems: 'center', gap: 8, zIndex: 1, flexShrink: 0 }}>
             <div className="hidden md:block"><LanguageSwitcher currentLang={currentLang} /></div>
+            {/* Mobile: Login button */}
+            {!isPublicOnly && (
+              <Link
+                href="/login"
+                className="flex md:hidden"
+                style={{
+                  alignItems: 'center', justifyContent: 'center',
+                  border: `1px solid ${C.border}`, padding: '8px 14px',
+                  fontFamily: 'var(--f-mono)', fontSize: 10, fontWeight: 700,
+                  textTransform: 'uppercase', letterSpacing: '0.14em',
+                  color: C.chalk, textDecoration: 'none', height: 36,
+                }}
+              >
+                {t.login}
+              </Link>
+            )}
+            {/* Desktop: Login + CTA */}
             {!isPublicOnly && (
               <Link
                 href="/login"
@@ -146,16 +163,16 @@ export function NavBar({ currentLang, enabledPages, logoUrl }: NavBarProps) {
             )}
             <Link
               href="/trial"
+              className="hidden md:inline-flex"
               style={{
-                display: 'inline-flex', alignItems: 'center', justifyContent: 'center',
-                background: C.crimson, padding: '10px 14px', height: 36,
-                fontFamily: 'var(--f-mono)', fontSize: 9, fontWeight: 700,
-                textTransform: 'uppercase', letterSpacing: '0.14em',
-                color: C.chalk, textDecoration: 'none', whiteSpace: 'nowrap',
+                alignItems: 'center', justifyContent: 'center',
+                background: C.crimson, padding: '10px 20px', height: 40,
+                fontFamily: 'var(--f-mono)', fontSize: 10, fontWeight: 700,
+                textTransform: 'uppercase', letterSpacing: '0.18em',
+                color: C.chalk, textDecoration: 'none',
               }}
             >
-              <span className="hidden md:inline">{t.trialCta}</span>
-              <span className="md:hidden">Gratis</span>
+              {t.trialCta}
             </Link>
           </div>
         </div>

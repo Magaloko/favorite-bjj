@@ -7,17 +7,17 @@ const defaultSlides: HeroSlide[] = []
 
 describe('Hero', () => {
   it('renders CTA link to /trial', () => {
-    render(<Hero slides={defaultSlides} lang="de" nextClass={null} />)
+    render(<Hero slides={defaultSlides} lang="de" />)
     const cta = screen.getByRole('link', { name: /1 woche gratis/i })
     expect(cta).toHaveAttribute('href', '/trial')
   })
   it('renders stundenplan link', () => {
-    render(<Hero slides={defaultSlides} lang="de" nextClass={null} />)
+    render(<Hero slides={defaultSlides} lang="de" />)
     const link = screen.getByRole('link', { name: /stundenplan/i })
     expect(link).toHaveAttribute('href', '/trainingsplan')
   })
   it('renders headline', () => {
-    render(<Hero slides={defaultSlides} lang="de" nextClass={null} />)
+    render(<Hero slides={defaultSlides} lang="de" />)
     expect(screen.getByText(/die sanfte/i)).toBeInTheDocument()
   })
 })

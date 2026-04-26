@@ -14,7 +14,7 @@ import { QuizSection } from '@/components/public/QuizSection'
 import { CountdownStrip } from '@/components/public/CountdownStrip'
 import { SchemaOrg } from '@/components/public/SchemaOrg'
 import { getPricingPlans } from '@/lib/pricing'
-import { getWeekSchedule, getNextClass, getUpcomingClasses } from '@/lib/schedule'
+import { getWeekSchedule, getNextClass } from '@/lib/schedule'
 import { getActiveHeroSlides } from '@/app/actions/hero-slides'
 import { resolveLang } from '@/lib/i18n/resolve-lang'
 import { createClient } from '@/lib/supabase/server'
@@ -65,7 +65,6 @@ export default async function HomePage() {
   } | null
 
   const nextClass = getNextClass(schedule)
-  const upcomingClasses = getUpcomingClasses(schedule, 6)
   const enrollmentFee = gs?.enrollment_fee ?? 0
 
   return (
@@ -77,8 +76,6 @@ export default async function HomePage() {
         lang={lang}
         heroTagline={gs?.hero_tagline}
         heroStrip={gs?.hero_strip}
-        nextClass={nextClass}
-        upcomingClasses={upcomingClasses}
       />
       <StatsBar />
       <ProgramsGrid />
