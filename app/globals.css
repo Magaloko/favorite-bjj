@@ -9,6 +9,11 @@
   --animate-x-slider: x-slider 28s linear infinite;
 }
 
+/* Reviews slider: pause on hover so users can read */
+.reviews-slider:hover .reviews-track {
+  animation-play-state: paused;
+}
+
 :root {
   --obsidian:    #0a0a0a;
   --obsidian-2:  #141414;
