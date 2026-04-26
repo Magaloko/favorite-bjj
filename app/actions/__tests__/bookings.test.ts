@@ -39,6 +39,9 @@ vi.mock('@/lib/supabase/server', () => ({
 vi.mock('next/cache', () => ({ revalidatePath: vi.fn() }))
 vi.mock('@/lib/notifications', () => ({ notify: vi.fn().mockResolvedValue(undefined) }))
 vi.mock('@vercel/functions', () => ({ waitUntil: (p: Promise<unknown>) => p }))
+vi.mock('@/app/actions/subscriptions', () => ({
+  getMyActiveSubscription: vi.fn().mockResolvedValue({ id: 'sub-1', status: 'active' }),
+}))
 
 import { bookClass, cancelBooking } from '../bookings'
 

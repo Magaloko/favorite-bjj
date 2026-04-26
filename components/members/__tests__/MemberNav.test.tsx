@@ -17,7 +17,7 @@ describe('MemberNav', () => {
   it('renders all nav links', () => {
     render(<MemberNav userName="Max Mustermann" />)
     expect(screen.getAllByRole('link', { name: /dashboard/i })[0]).toBeInTheDocument()
-    expect(screen.getAllByRole('link', { name: /buchen/i })[0]).toBeInTheDocument()
+    expect(screen.getAllByRole('link', { name: /anmelden/i })[0]).toBeInTheDocument()
     expect(screen.getAllByRole('link', { name: /gürtel/i })[0]).toBeInTheDocument()
   })
 
@@ -29,6 +29,7 @@ describe('MemberNav', () => {
 
   it('renders English nav labels when lang is en', () => {
     render(<MemberNav userName="Max Mustermann" lang="en" />)
-    expect(screen.getAllByRole('link', { name: /^book$/i })[0]).toBeInTheDocument()
+    // t.gurtel renders as 'Belt' in English
+    expect(screen.getAllByRole('link', { name: /belt/i })[0]).toBeInTheDocument()
   })
 })

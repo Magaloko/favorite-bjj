@@ -77,6 +77,7 @@ export async function updateMemberRole(
   const e = await getActionErrors()
 
   if (!memberRoleSchema.safeParse(role).success) return { error: e.invalidRole }
+  if (role === 'owner') return { error: e.invalidRole } // owner promotion not allowed via UI
 
   const check = await assertOwner()
   if ('error' in check) return { error: check.error }

@@ -31,7 +31,7 @@ describe('formatEvent - lead.created', () => {
         source: 'instagram',
       },
     })
-    expect(out.emailSubject).toMatch(/^\[AXIS\] Neuer Lead:/)
+    expect(out.emailSubject).toMatch(/^\[Favorite BJJ\] Neuer Lead:/)
     expect(out.emailSubject).toContain('Max Mustermann')
     expect(out.emailText).toContain('max@example.com')
     expect(out.emailText).toContain('Max Mustermann')
@@ -107,7 +107,7 @@ describe('formatEvent - belt.promoted', () => {
 describe('formatEvent - gym.info_updated', () => {
   it('has minimal body with fixed subject', () => {
     const out = formatEvent({ type: 'gym.info_updated', data: {} })
-    expect(out.emailSubject).toBe('[AXIS] Gym-Info aktualisiert')
+    expect(out.emailSubject).toBe('[Favorite BJJ] Gym-Info aktualisiert')
     expect(out.emailText).toContain('Zeit:')
   })
 })

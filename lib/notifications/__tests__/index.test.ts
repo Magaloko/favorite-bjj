@@ -31,7 +31,7 @@ describe('notify', () => {
     const emailArg = sendEmailMock.mock.calls[0][0]
     const tgArg = sendTelegramMock.mock.calls[0][0]
     expect(emailArg).toBe(tgArg)
-    expect(emailArg.emailSubject).toContain('[AXIS]')
+    expect(emailArg.emailSubject).toContain('[Favorite BJJ]')
     expect(typeof emailArg.telegramMarkdown).toBe('string')
   })
 
