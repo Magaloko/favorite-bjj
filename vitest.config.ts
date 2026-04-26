@@ -16,9 +16,6 @@ export default defineConfig({
   resolve: {
     alias: {
       '@': path.resolve(__dirname, '.'),
-      // worktree has lucide-react 1.8.0 without package.json exports; point
-      // straight at the compiled ESM so React.useContext resolves correctly.
-      'lucide-react': path.resolve(__dirname, '../../../node_modules/lucide-react'),
     },
   },
 })
