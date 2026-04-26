@@ -13,6 +13,7 @@ import { InstagramSection } from '@/components/public/InstagramSection'
 import { TournamentSection } from '@/components/public/TournamentSection'
 import { QuizSection } from '@/components/public/QuizSection'
 import { CountdownStrip } from '@/components/public/CountdownStrip'
+import { ReviewsSection } from '@/components/public/ReviewsSection'
 import { getPricingPlans } from '@/lib/pricing'
 import { getWeekSchedule, getNextClass } from '@/lib/schedule'
 import { getActiveHeroSlides } from '@/app/actions/hero-slides'
@@ -101,6 +102,7 @@ export default async function HomePage() {
       <QuizSection />
       <BlogSection />
       <InstagramSection />
+      <ReviewsSection />
       <TrialCTA lang={lang} />
     </>
   )

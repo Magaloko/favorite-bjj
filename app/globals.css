@@ -1,5 +1,14 @@
 @import "tailwindcss";
 
+@keyframes x-slider {
+  0%   { transform: translateX(0%); }
+  100% { transform: translateX(calc(-50% - 1.25rem)); }
+}
+
+@theme inline {
+  --animate-x-slider: x-slider 28s linear infinite;
+}
+
 :root {
   --obsidian:    #0a0a0a;
   --obsidian-2:  #141414;
