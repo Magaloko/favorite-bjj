@@ -490,7 +490,7 @@ export async function getAdminDashboard(): Promise<{
     return {
       profileId: s.profile_id,
       name: (p as any)?.full_name ?? '–',
-      endDate: s.end_date,
+      endDate: s.end_date ?? '',
       daysLeft,
       category: s.category ?? '–',
     }
