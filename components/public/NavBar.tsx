@@ -49,11 +49,15 @@ export function NavBar({ currentLang, enabledPages, logoUrl }: NavBarProps) {
   const navLinks = getNavLinks(currentLang, enabledPages)
   const isPublicOnly = gymConfig.mode === 'public-only'
   const [scrolled, setScrolled] = useState(false)
+  const [isMobile, setIsMobile] = useState(false)
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 10)
+    const onResize = () => setIsMobile(window.innerWidth < 768)
+    onResize()
     window.addEventListener('scroll', onScroll, { passive: true })
-    return () => window.removeEventListener('scroll', onScroll)
+    window.addEventListener('resize', onResize)
+    return () => { window.removeEventListener('scroll', onScroll); window.removeEventListener('resize', onResize) }
   }, [])
 
   useEffect(() => {
@@ -80,7 +84,7 @@ export function NavBar({ currentLang, enabledPages, logoUrl }: NavBarProps) {
         <div style={{
           maxWidth: 1280, margin: '0 auto',
           display: 'flex', alignItems: 'center', justifyContent: 'space-between',
-          padding: '0 20px', height: 64,
+          padding: '0 16px', height: 64,
           position: 'relative',
         }}>
           {/* Hamburger left */}
@@ -97,10 +101,10 @@ export function NavBar({ currentLang, enabledPages, logoUrl }: NavBarProps) {
             {open ? <X size={24} /> : <Menu size={24} />}
           </button>
 
-          {/* Logo centered — floats when at top, stays in navbar when scrolled */}
+          {/* Logo centered */}
           <Link href="/" aria-label={t.ariaHome} style={{
             position: 'absolute', left: '50%', top: '50%',
-            transform: scrolled ? 'translate(-50%, -50%)' : 'translate(-50%, -22%)',
+            transform: (isMobile || scrolled) ? 'translate(-50%, -50%)' : 'translate(-50%, -22%)',
             display: 'flex', alignItems: 'center',
             textDecoration: 'none', zIndex: 2,
             transition: 'transform 0.3s ease',
@@ -113,7 +117,7 @@ export function NavBar({ currentLang, enabledPages, logoUrl }: NavBarProps) {
               priority
               unoptimized
               style={{
-                height: scrolled ? 44 : 80,
+                height: isMobile ? 36 : (scrolled ? 44 : 80),
                 width: 'auto', objectFit: 'contain',
                 filter: 'drop-shadow(0 4px 24px rgba(0,0,0,0.7))',
                 transition: 'height 0.3s ease',
@@ -121,14 +125,15 @@ export function NavBar({ currentLang, enabledPages, logoUrl }: NavBarProps) {
             />
           </Link>
 
-          {/* Right actions */}
-          <div style={{ display: 'flex', alignItems: 'center', gap: 10, zIndex: 1 }}>
-            <LanguageSwitcher currentLang={currentLang} />
+          {/* Right actions — LOGIN only on desktop, CTA on both */}
+          <div style={{ display: 'flex', alignItems: 'center', gap: 8, zIndex: 1, flexShrink: 0 }}>
+            <div className="hidden md:block"><LanguageSwitcher currentLang={currentLang} /></div>
             {!isPublicOnly && (
               <Link
                 href="/login"
+                className="hidden md:flex"
                 style={{
-                  display: 'flex', alignItems: 'center', gap: 6,
+                  alignItems: 'center', gap: 6,
                   border: `1px solid ${C.border}`, padding: '10px 16px',
                   fontFamily: 'var(--f-mono)', fontSize: 10, fontWeight: 700,
                   textTransform: 'uppercase', letterSpacing: '0.14em',
@@ -143,13 +148,14 @@ export function NavBar({ currentLang, enabledPages, logoUrl }: NavBarProps) {
               href="/trial"
               style={{
                 display: 'inline-flex', alignItems: 'center', justifyContent: 'center',
-                background: C.crimson, padding: '10px 20px', height: 40,
-                fontFamily: 'var(--f-mono)', fontSize: 10, fontWeight: 700,
-                textTransform: 'uppercase', letterSpacing: '0.18em',
-                color: C.chalk, textDecoration: 'none',
+                background: C.crimson, padding: '10px 14px', height: 36,
+                fontFamily: 'var(--f-mono)', fontSize: 9, fontWeight: 700,
+                textTransform: 'uppercase', letterSpacing: '0.14em',
+                color: C.chalk, textDecoration: 'none', whiteSpace: 'nowrap',
               }}
             >
-              {t.trialCta}
+              <span className="hidden md:inline">{t.trialCta}</span>
+              <span className="md:hidden">Gratis</span>
             </Link>
           </div>
         </div>

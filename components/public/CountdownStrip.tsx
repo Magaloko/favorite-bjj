@@ -61,6 +61,7 @@ export function CountdownStrip({ nextClass }: Props) {
 
       <Link
         href="/trainingsplan"
+        className="hidden md:block"
         style={{
           fontFamily: 'var(--f-mono)', fontSize: 9, fontWeight: 700,
           letterSpacing: '0.14em', textTransform: 'uppercase',
