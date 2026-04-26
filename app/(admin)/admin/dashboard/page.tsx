@@ -6,6 +6,10 @@ import { AdminStatCard } from '@/components/admin/AdminStatCard'
 import { ActionItemsList } from '@/components/admin/ActionItemsList'
 import { CoachTodaySchedule } from '@/components/admin/CoachTodaySchedule'
 import { MyStudentsWidget } from '@/components/admin/MyStudentsWidget'
+import { AtRiskWidget } from '@/components/admin/dashboard/AtRiskWidget'
+import { ExpiringContractsWidget } from '@/components/admin/dashboard/ExpiringContractsWidget'
+import { BirthdaysWidget } from '@/components/admin/dashboard/BirthdaysWidget'
+import { OpenLeadsWidget } from '@/components/admin/dashboard/OpenLeadsWidget'
 import type { TodaySession } from '@/app/actions/admin'
 import type { Metadata } from 'next'
 
@@ -324,6 +328,22 @@ export default async function AdminDashboardPage() {
             </span>
           </div>
           <OwnerTodaySchedule sessions={data.todaySessions ?? []} upcomingId={upcomingSession?.id} />
+        </div>
+      </div>
+
+      {/* Overview widgets */}
+      <div style={{ marginTop: 24 }}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 12 }}>
+          <div style={{ width: 14, height: 2, background: '#dc2626' }} />
+          <span style={{ fontFamily: 'var(--f-mono)', fontSize: 9, color: '#dc2626', textTransform: 'uppercase', letterSpacing: '0.18em' }}>
+            Übersicht
+          </span>
+        </div>
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+          {data.atRiskMembers && <AtRiskWidget members={data.atRiskMembers} />}
+          {data.expiringContracts && <ExpiringContractsWidget contracts={data.expiringContracts} />}
+          {data.birthdaysThisWeek && <BirthdaysWidget birthdays={data.birthdaysThisWeek} />}
+          {data.leadsByStatus && <OpenLeadsWidget leads={data.leadsByStatus} />}
         </div>
       </div>
     </div>

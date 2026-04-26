@@ -75,7 +75,7 @@ export const ru = {
     nav: {
       dashboard: 'Панель',
       checkin: 'Регистрация',
-      klassen: 'Виды спорта',
+      klassen: 'Календарь',
       mitglieder: 'Участники',
       guertel: 'Ранги',
       leads: 'Заявки',
@@ -89,11 +89,10 @@ export const ru = {
       gym: 'Зал',
     },
     sections: {
-      ops: 'OPS',
+      training: 'Тренировки',
       mitglieder: 'Участники',
-      business: 'Бизнес',
       content: 'Контент',
-      system: 'Система',
+      verwaltung: 'Управление',
     },
     common: {
       logout: 'Выйти',

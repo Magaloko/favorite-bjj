@@ -1,4 +1,4 @@
-const CACHE_NAME = 'favorite-bjj-v1';
+const CACHE_NAME = 'favorite-bjj-v2';
 const STATIC_ASSETS = ['/manifest.webmanifest'];
 
 self.addEventListener('install', (event) => {

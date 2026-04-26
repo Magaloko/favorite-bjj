@@ -41,6 +41,7 @@ export interface GymSettings {
   hero_strip: string | null
   enrollment_fee: number
   contract_url: string | null
+  logo_url: string | null
   theme: Json | null
   updated_at: string
 }
@@ -86,6 +87,7 @@ export const FALLBACK_SETTINGS: GymSettings = {
   hero_strip: null,
   enrollment_fee: 0,
   contract_url: null,
+  logo_url: null,
   theme: null,
   updated_at: new Date().toISOString(),
 }
@@ -181,6 +183,7 @@ export function toGymSettings(row: GymSettingsRow): GymSettings {
     hero_strip: row.hero_strip,
     enrollment_fee: safeNumber(row.enrollment_fee),
     contract_url: row.contract_url,
+    logo_url: (row as typeof row & { logo_url?: string | null }).logo_url ?? null,
     theme: row.theme,
     updated_at: row.updated_at,
   }

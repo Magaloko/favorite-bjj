@@ -31,6 +31,7 @@ const mockSettings: GymSettings = {
   hero_strip: null,
   enrollment_fee: 0,
   contract_url: null,
+  logo_url: null,
   theme: null,
   updated_at: new Date().toISOString(),
 }

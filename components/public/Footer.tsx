@@ -38,7 +38,7 @@ export async function Footer({ lang }: FooterProps) {
           {/* Brand + contact */}
           <div>
             <Image
-              src={gymConfig.logo}
+              src={settings.logo_url ?? gymConfig.logo}
               alt={gymConfig.name}
               width={44}
               height={44}

@@ -6,13 +6,15 @@ import { getAllModules } from '@/lib/dashboard-modules'
 import { getAllLandingSections } from '@/lib/landing-sections'
 import { getAllNavPages } from '@/lib/nav-pages'
 import { getContractUrl } from '@/lib/contract-settings'
+import { getLogoUrl } from '@/lib/logo-settings'
 import { ContractUrlCard } from '@/components/admin/developer/ContractUrlCard'
+import { LogoUrlCard } from '@/components/admin/developer/LogoUrlCard'
 import { NotificationSettingsCard } from '@/components/admin/developer/NotificationSettingsCard'
 import { getNotificationSettings } from '@/lib/notification-settings.server'
 import { ModuleToggleCard } from '@/components/admin/developer/ModuleToggleCard'
 import { LandingSectionToggleCard } from '@/components/admin/developer/LandingSectionToggleCard'
 import { NavPageToggleCard } from '@/components/admin/developer/NavPageToggleCard'
-import { Code2, Globe, Layers, Users, Shield, Navigation, FileText, Bell } from 'lucide-react'
+import { Code2, Globe, Layers, Users, Shield, Navigation, FileText, Bell, ImageIcon } from 'lucide-react'
 import type { Metadata } from 'next'
 
 export const metadata: Metadata = { title: 'Developer Panel — Favorite BJJ' }
@@ -30,12 +32,13 @@ export default async function DeveloperPage() {
 
   if (!isOwnerLevel(profile?.role)) redirect('/admin/dashboard')
 
-  const [modules, landingSections, navPages, contractUrl, notificationSettings] = await Promise.all([
+  const [modules, landingSections, navPages, contractUrl, notificationSettings, logoUrl] = await Promise.all([
     getAllModules(),
     getAllLandingSections(),
     getAllNavPages(),
     getContractUrl(),
     getNotificationSettings(),
+    getLogoUrl(),
   ])
 
   // Stats for the dev info card
@@ -107,6 +110,18 @@ export default async function DeveloperPage() {
       </div>
       <div className="mb-8">
         <NotificationSettingsCard settings={notificationSettings} />
+      </div>
+
+      {/* ── Logo ── */}
+      <div className="mb-3 flex items-center gap-2">
+        <ImageIcon size={16} className="text-primary" />
+        <h2 className="text-lg font-black text-foreground">Logo</h2>
+        <span className="ml-auto text-xs text-muted-foreground">
+          URL zum Logo-Bild — überschreibt das lokale Datei-Logo
+        </span>
+      </div>
+      <div className="mb-8">
+        <LogoUrlCard logoUrl={logoUrl === '/logo.jpg' ? null : logoUrl} />
       </div>
 
       {/* ── Mitgliedsvertrag ── */}

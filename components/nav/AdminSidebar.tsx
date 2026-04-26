@@ -2,8 +2,8 @@
 
 import Link from 'next/link'
 import { usePathname, useRouter } from 'next/navigation'
-import { LogOut, ChevronLeft, ChevronRight, MoreHorizontal, X } from 'lucide-react'
-import { useEffect, useState } from 'react'
+import { LogOut, ChevronLeft, ChevronRight, ChevronDown, MoreHorizontal, X } from 'lucide-react'
+import { useEffect, useState, useCallback } from 'react'
 import { cn } from '@/lib/utils/cn'
 import { createClient } from '@/lib/supabase/client'
 import { LanguageSwitcher } from '@/components/LanguageSwitcher'
@@ -53,6 +53,26 @@ export function AdminSidebar({ role, config, user, lang, navPrefs = [], pendingA
     router.push('/login')
   }
 
+  const sectionKeys = config.sections.map(s => s.label)
+
+  const [openSections, setOpenSections] = useState<Record<string, boolean>>(() => {
+    if (typeof window === 'undefined') return Object.fromEntries(sectionKeys.map(k => [k, true]))
+    try {
+      const stored = localStorage.getItem('nav_sections')
+      return stored ? JSON.parse(stored) : Object.fromEntries(sectionKeys.map(k => [k, true]))
+    } catch {
+      return Object.fromEntries(sectionKeys.map(k => [k, true]))
+    }
+  })
+
+  const toggleSection = useCallback((label: string) => {
+    setOpenSections(prev => {
+      const next = { ...prev, [label]: !prev[label] }
+      localStorage.setItem('nav_sections', JSON.stringify(next))
+      return next
+    })
+  }, [])
+
   const allItems = config.sections.flatMap(s => s.items)
   const mobileTabItems = config.mobileTabKeys
     .map(k => allItems.find(i => i.key === k))
@@ -94,17 +114,25 @@ export function AdminSidebar({ role, config, user, lang, navPrefs = [], pendingA
           {config.sections.map((section, si) => {
             const visibleItems = applyPrefsToItems(section.items, navPrefs)
             if (!visibleItems.length) return null
+            const isOpen = collapsed || (openSections[section.label] ?? true)
+            const hasActive = visibleItems.some(i => isActive(i.href))
             return (
-              <div key={si}>
+              <div key={si} className={si > 0 ? 'mt-1' : ''}>
                 {!collapsed && (
-                  <p className={cn(
-                    'px-3 text-[9px] font-bold uppercase tracking-widest text-muted-foreground',
-                    si === 0 ? 'mt-2 mb-1' : 'mt-5 mb-1',
-                  )}>
-                    {section.label}
-                  </p>
+                  <button
+                    onClick={() => toggleSection(section.label)}
+                    className="flex w-full items-center justify-between px-3 py-1.5 text-[9px] font-bold uppercase tracking-widest text-muted-foreground hover:text-foreground transition-colors"
+                  >
+                    <span className={cn(hasActive && !isOpen && accent.text)}>
+                      {section.label}
+                    </span>
+                    <ChevronDown
+                      size={11}
+                      className={cn('transition-transform duration-200', isOpen ? 'rotate-0' : '-rotate-90')}
+                    />
+                  </button>
                 )}
-                {visibleItems.map(({ key, href, label, Icon, accentOverride }) => {
+                {isOpen && visibleItems.map(({ key, href, label, Icon, accentOverride }) => {
                   const active = isActive(href)
                   const highlight = active || accentOverride
                   return (

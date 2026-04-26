@@ -38,9 +38,11 @@ function isActive(pathname: string, href: string) {
 interface NavBarProps {
   currentLang: Lang
   enabledPages?: Set<NavPageKey>
+  logoUrl?: string
 }
 
-export function NavBar({ currentLang, enabledPages }: NavBarProps) {
+export function NavBar({ currentLang, enabledPages, logoUrl }: NavBarProps) {
+  const resolvedLogo = logoUrl ?? gymConfig.logoIcon
   const pathname = usePathname() ?? '/'
   const [open, setOpen] = useState(false)
   const t = translations[currentLang].public.navbar
@@ -86,7 +88,7 @@ export function NavBar({ currentLang, enabledPages }: NavBarProps) {
               lineHeight: 0,
             }}>
               <Image
-                src={gymConfig.logoIcon}
+                src={resolvedLogo}
                 alt={gymConfig.name}
                 width={32}
                 height={32}
@@ -243,7 +245,7 @@ export function NavBar({ currentLang, enabledPages }: NavBarProps) {
           flexShrink: 0,
         }}>
           <Image
-            src={gymConfig.logoIcon}
+            src={resolvedLogo}
             alt={gymConfig.name}
             width={34}
             height={34}

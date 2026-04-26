@@ -3,6 +3,29 @@ import { isOwnerLevel, toAdminRole } from '@/lib/auth/roles'
 
 import { createClient } from '@/lib/supabase/server'
 
+export interface AtRiskMember {
+  profileId: string
+  name: string
+  lastSeen: string | null
+  daysSince: number | null
+}
+
+export interface ExpiringContract {
+  profileId: string
+  name: string
+  endDate: string
+  daysLeft: number
+  category: string
+}
+
+export interface BirthdayMember {
+  profileId: string
+  name: string
+  birthday: string
+  age: number
+  daysUntil: number
+}
+
 export interface TodaySession {
   id: string
   starts_at: string
@@ -180,6 +203,9 @@ export async function getAdminDashboard(): Promise<{
   pendingTournamentPlacements?: number
   newMembersThisWeek?: number
   pendingSessionApprovals?: number
+  atRiskMembers?: AtRiskMember[]
+  expiringContracts?: ExpiringContract[]
+  birthdaysThisWeek?: BirthdayMember[]
   error?: string
 }> {
   const supabase = await createClient()
@@ -247,8 +273,13 @@ export async function getAdminDashboard(): Promise<{
   if (!isOwnerLevel(role)) return base
 
   const weekAgo = new Date(Date.now() - 7 * 24 * 60 * 60 * 1000).toISOString()
+  const thirtyDaysAgo = new Date(Date.now() - 30 * 24 * 60 * 60 * 1000)
+  const sixtyDaysAgo = new Date(Date.now() - 60 * 24 * 60 * 60 * 1000)
+  const thirtyDaysFromNow = new Date(Date.now() + 30 * 24 * 60 * 60 * 1000)
+
   const [membersResult, leadsResult, promotionsResult, beltsResult, allLeadsResult,
-       tournamentPlacementsResult, newMembersResult, pendingSessionsResult] = await Promise.all([
+       tournamentPlacementsResult, newMembersResult, pendingSessionsResult,
+       allMembersForRisk, recentAttendancesResult, expiringSubsResult, birthdayProfilesResult] = await Promise.all([
     supabase
       .from('profiles')
       .select('*', { count: 'exact', head: true })
@@ -284,6 +315,28 @@ export async function getAdminDashboard(): Promise<{
       .select('*', { count: 'exact', head: true })
       .eq('status', 'pending_approval')
       .eq('cancelled', false),
+    supabase
+      .from('profiles')
+      .select('id, full_name')
+      .eq('role', 'member'),
+    supabase
+      .from('attendances')
+      .select('profile_id, checked_in_at')
+      .gte('checked_in_at', sixtyDaysAgo.toISOString())
+      .order('checked_in_at', { ascending: false }),
+    supabase
+      .from('subscriptions')
+      .select('id, profile_id, end_date, category, profiles(full_name)')
+      .eq('status', 'active')
+      .lte('end_date', thirtyDaysFromNow.toISOString())
+      .gte('end_date', new Date().toISOString())
+      .order('end_date', { ascending: true })
+      .limit(8),
+    supabase
+      .from('profiles')
+      .select('id, full_name, date_of_birth')
+      .eq('role', 'member')
+      .not('date_of_birth', 'is', null),
   ])
 
   const beltList = beltsResult.data ?? []
@@ -409,6 +462,52 @@ export async function getAdminDashboard(): Promise<{
     }
   }
 
+  // ── At-risk members ───────────────────────────────────────────────────────
+  const lastSeenMap = new Map<string, string>()
+  for (const a of recentAttendancesResult.data ?? []) {
+    if (!lastSeenMap.has(a.profile_id)) lastSeenMap.set(a.profile_id, a.checked_in_at)
+  }
+  const atRiskMembers: AtRiskMember[] = (allMembersForRisk.data ?? [])
+    .map(m => {
+      const lastSeen = lastSeenMap.get(m.id) ?? null
+      const daysSince = lastSeen
+        ? Math.floor((now.getTime() - new Date(lastSeen).getTime()) / 86400000)
+        : null
+      return { profileId: m.id, name: m.full_name ?? '–', lastSeen, daysSince }
+    })
+    .filter(m => m.daysSince === null || m.daysSince >= 30)
+    .sort((a, b) => {
+      if (a.daysSince === null) return -1
+      if (b.daysSince === null) return 1
+      return b.daysSince - a.daysSince
+    })
+    .slice(0, 6)
+
+  // ── Expiring contracts ────────────────────────────────────────────────────
+  const expiringContracts: ExpiringContract[] = (expiringSubsResult.data ?? []).map(s => {
+    const p = Array.isArray(s.profiles) ? s.profiles[0] : s.profiles
+    const daysLeft = Math.ceil((new Date(s.end_date).getTime() - now.getTime()) / 86400000)
+    return {
+      profileId: s.profile_id,
+      name: (p as any)?.full_name ?? '–',
+      endDate: s.end_date,
+      daysLeft,
+      category: s.category ?? '–',
+    }
+  })
+
+  // ── Birthdays this week ───────────────────────────────────────────────────
+  const birthdaysThisWeek: BirthdayMember[] = (birthdayProfilesResult.data ?? [])
+    .map(m => {
+      const dob = new Date(m.date_of_birth!)
+      const thisYear = new Date(now.getFullYear(), dob.getMonth(), dob.getDate())
+      const daysUntil = Math.floor((thisYear.getTime() - now.getTime()) / 86400000)
+      const age = now.getFullYear() - dob.getFullYear()
+      return { profileId: m.id, name: m.full_name ?? '–', birthday: m.date_of_birth!, age, daysUntil }
+    })
+    .filter(m => m.daysUntil >= 0 && m.daysUntil <= 6)
+    .sort((a, b) => a.daysUntil - b.daysUntil)
+
   return {
     ...base,
     activeMembers: membersResult.count ?? 0,
@@ -419,5 +518,8 @@ export async function getAdminDashboard(): Promise<{
     pendingTournamentPlacements: tournamentPlacementsResult.count ?? 0,
     newMembersThisWeek: newMembersResult.count ?? 0,
     pendingSessionApprovals: pendingSessionsResult.count ?? 0,
+    atRiskMembers,
+    expiringContracts,
+    birthdaysThisWeek,
   }
 }

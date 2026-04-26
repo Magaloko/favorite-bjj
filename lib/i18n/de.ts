@@ -75,7 +75,7 @@ export const de = {
     nav: {
       dashboard: 'Dashboard',
       checkin: 'Check-In',
-      klassen: 'Sportarten',
+      klassen: 'Kalender',
       mitglieder: 'Mitglieder',
       guertel: 'Gürtel',
       leads: 'Leads',
@@ -89,11 +89,10 @@ export const de = {
       gym: 'Gym',
     },
     sections: {
-      ops: 'OPS',
+      training: 'Training',
       mitglieder: 'Mitglieder',
-      business: 'Business',
       content: 'Content',
-      system: 'System',
+      verwaltung: 'Verwaltung',
     },
     common: {
       logout: 'Abmelden',

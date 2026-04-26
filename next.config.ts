@@ -12,7 +12,7 @@ const nextConfig: NextConfig = {
                       hostname: process.env.NEXT_PUBLIC_SUPABASE_URL
                         ? new URL(process.env.NEXT_PUBLIC_SUPABASE_URL).hostname
                                   : 'serrkmokwxqkupugkxud.supabase.co',
-                      pathname: '/storage/v1/object/public/**',
+                      pathname: '/storage/v1/object/**',
             },
                 ],
     },
