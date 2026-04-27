@@ -21,8 +21,12 @@ import { resolveLang } from '@/lib/i18n/resolve-lang'
 import { createClient } from '@/lib/supabase/server'
 import type { Metadata } from 'next'
 
+export const revalidate = 3600
+
 export const metadata: Metadata = {
-  title: 'Brazilian Jiu-Jitsu Wien | Favorite BJJ – Gratis Probewoche',
+  title: {
+    absolute: 'Brazilian Jiu-Jitsu Wien | Favorite BJJ – 1 Woche gratis',
+  },
   description:
     'Brazilian Jiu-Jitsu in Wien lernen: Gi, No-Gi, Kids, Advanced. 1 Woche gratis testen bei Favorite BJJ Academy.',
   alternates: {

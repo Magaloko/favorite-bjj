@@ -31,8 +31,33 @@ export default async function ArticlePage({ params }: Props) {
     ? new Date(post.published_at).toLocaleDateString('de-DE', { day: 'numeric', month: 'long', year: 'numeric' })
     : null
 
+  const blogPostingSchema = {
+    '@context': 'https://schema.org',
+    '@type': 'BlogPosting',
+    headline: post.title,
+    description: post.excerpt,
+    url: `https://www.favbjj.at/blog/${post.slug}`,
+    datePublished: post.published_at ?? undefined,
+    image: post.cover_image_url ?? undefined,
+    author: {
+      '@type': 'Organization',
+      name: 'Favorite BJJ',
+      url: 'https://www.favbjj.at',
+    },
+    publisher: {
+      '@type': 'Organization',
+      name: 'Favorite BJJ',
+      url: 'https://www.favbjj.at',
+      logo: 'https://www.favbjj.at/images/android-chrome-512x512.png',
+    },
+  }
+
   return (
     <>
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(blogPostingSchema) }}
+      />
       {/* Breadcrumb */}
       <div className="border-b border-border bg-muted px-4 py-2 text-[10px] text-muted-foreground sm:px-6">
         <Link href="/blog" className="hover:text-foreground">Blog</Link>

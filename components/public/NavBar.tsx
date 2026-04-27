@@ -6,7 +6,6 @@ import { usePathname } from 'next/navigation'
 import { useEffect, useState } from 'react'
 import { Menu, X, LogIn } from 'lucide-react'
 import { LanguageSwitcher } from '@/components/LanguageSwitcher'
-import { ThemeSwitcher } from '@/components/public/ThemeSwitcher'
 import { translations, type Lang } from '@/lib/i18n'
 import gymConfig from '@/gym.config'
 import type { NavPageKey } from '@/lib/nav-pages'
@@ -162,9 +161,8 @@ export function NavBar({ currentLang, enabledPages, logoUrl }: NavBarProps) {
             />
           </Link>
 
-          {/* Right: ThemeSwitcher + LanguageSwitcher + Hamburger */}
+          {/* Right: LanguageSwitcher + Hamburger */}
           <div style={{ display: 'flex', alignItems: 'center', gap: 8, zIndex: 1, flexShrink: 0 }}>
-            <ThemeSwitcher />
             <div className="hidden md:block"><LanguageSwitcher currentLang={currentLang} /></div>
             <button
               onClick={() => setOpen(v => !v)}
