@@ -63,8 +63,8 @@ export function InstagramSlider({ posts }: Props) {
               flexShrink: 0,
               scrollSnapAlign: 'start',
               width: 'min(340px, 80vw)',
-              background: '#111110',
-              border: '1px solid rgba(245,245,240,0.07)',
+              background: 'var(--pub-surface)',
+              border: '1px solid var(--pub-border)',
               display: 'flex',
               flexDirection: 'column',
             }}
@@ -77,14 +77,14 @@ export function InstagramSlider({ posts }: Props) {
             {/* Card footer */}
             <div style={{
               padding: '10px 14px 12px',
-              borderTop: '1px solid rgba(245,245,240,0.06)',
+              borderTop: '1px solid var(--pub-border)',
             }}>
               <p style={{
                 fontFamily: 'var(--f-mono)',
                 fontSize: 10,
                 letterSpacing: '0.1em',
                 textTransform: 'uppercase',
-                color: '#6b6b68',
+                color: 'var(--pub-dim)',
                 margin: 0,
               }}>
                 {post.content_type === 'reel' ? '▶ Reel' : '◼ Post'}
@@ -95,7 +95,7 @@ export function InstagramSlider({ posts }: Props) {
                   fontFamily: 'var(--f-display)',
                   fontWeight: 700,
                   fontSize: 13,
-                  color: '#f5f5f0',
+                  color: 'var(--pub-text)',
                   margin: '4px 0 0',
                   lineHeight: 1.3,
                   overflow: 'hidden',

@@ -7,8 +7,8 @@ import { translations, type Lang } from '@/lib/i18n'
 import gymConfig from '@/gym.config'
 
 const C = {
-  crimson: '#dc2626', chalk: '#f5f5f0', muted: '#9a9a96',
-  dim: '#8c8c89', ink: '#0a0a0a', border: 'rgba(245,245,240,0.15)',
+  crimson: '#dc2626', chalk: 'var(--pub-text)', muted: 'var(--pub-muted)',
+  dim: 'var(--pub-dim2)', ink: 'var(--pub-bg)', border: 'var(--pub-border-lg)',
 }
 
 interface FooterProps { lang: Lang }
@@ -155,7 +155,7 @@ export async function Footer({ lang }: FooterProps) {
       </div>
 
       {/* Bottom bar */}
-      <div style={{ borderTop: `1px solid ${C.border}`, background: '#080808' }}>
+      <div style={{ borderTop: `1px solid ${C.border}`, background: 'var(--pub-surface)' }}>
         <div style={{
           maxWidth: 1280, margin: '0 auto', padding: '14px 24px',
           display: 'flex', alignItems: 'center', justifyContent: 'space-between',
