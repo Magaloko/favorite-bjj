@@ -24,23 +24,106 @@ interface Props {
   onToggle: () => void
 }
 
-const ACCENT_CLASSES: Record<AdminRole, { text: string; bg: string; border: string }> = {
-  developer: { text: 'text-violet-500', bg: 'bg-violet-500/10', border: 'border-l-violet-500' },
-  owner:     { text: 'text-primary',    bg: 'bg-primary/10',    border: 'border-l-primary' },
-  coach:     { text: 'text-orange-400', bg: 'bg-orange-400/10', border: 'border-l-orange-400' },
+const ACCENT: Record<AdminRole, { text: string; bg: string }> = {
+  developer: { text: 'text-violet-400', bg: 'bg-violet-500/10' },
+  owner:     { text: 'text-primary',    bg: 'bg-primary/10'    },
+  coach:     { text: 'text-orange-400', bg: 'bg-orange-400/10' },
 }
 
-const ROLE_BADGE: Record<AdminRole, string> = {
-  developer: 'Favorite Developer',
-  owner:     'Favorite Owner',
-  coach:     'Favorite Coach',
+const ROLE_LABEL: Record<AdminRole, string> = {
+  developer: 'Developer',
+  owner:     'Owner',
+  coach:     'Coach',
+}
+
+function Divider() {
+  return <div className="my-1 h-px bg-border" />
+}
+
+function NavBadge({ value }: { value: number }) {
+  if (!value) return null
+  return (
+    <span className="ml-auto flex h-5 min-w-5 shrink-0 items-center justify-center rounded-full bg-primary px-1.5 text-[10px] font-bold tabular-nums text-white">
+      {value > 99 ? '99+' : value}
+    </span>
+  )
+}
+
+interface ItemRowProps {
+  item: NavItem
+  active: boolean
+  accent: { text: string; bg: string }
+  collapsed: boolean
+  badge?: number
+  pendingApprovals?: number
+}
+
+function ItemRow({ item, active, accent, collapsed, pendingApprovals }: ItemRowProps) {
+  const [open, setOpen] = useState(false)
+  const hasSubItems = (item.items?.length ?? 0) > 0
+  const badgeValue = item.key === 'admin-klassen' ? (pendingApprovals ?? 0) : (typeof item.badge === 'number' ? item.badge : 0)
+  const highlight = active || item.accentOverride
+
+  if (hasSubItems && !collapsed) {
+    return (
+      <div>
+        <button
+          onClick={() => setOpen(v => !v)}
+          className={cn(
+            'flex w-full items-center gap-3 rounded-md px-3 py-2 text-sm font-medium transition-colors',
+            highlight ? cn(accent.bg, accent.text) : 'text-muted-foreground hover:bg-muted hover:text-foreground',
+          )}
+        >
+          <item.Icon size={16} className="shrink-0" />
+          <span className="flex-1 text-left">{item.label}</span>
+          {typeof badgeValue === 'number' && badgeValue > 0 && <NavBadge value={badgeValue} />}
+          <ChevronDown size={14} className={cn('shrink-0 transition-transform duration-150', open && 'rotate-180')} />
+        </button>
+        {open && (
+          <div className="mt-0.5 ml-9 flex flex-col gap-0.5">
+            {item.items!.map(sub => (
+              <Link
+                key={sub.href}
+                href={sub.href}
+                className="flex items-center justify-between rounded-md px-2 py-1.5 text-sm text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
+              >
+                <span>{sub.label}</span>
+                {sub.badge != null && <NavBadge value={sub.badge} />}
+              </Link>
+            ))}
+          </div>
+        )}
+      </div>
+    )
+  }
+
+  return (
+    <Link
+      href={item.href}
+      title={collapsed ? item.label : undefined}
+      className={cn(
+        'flex items-center gap-3 rounded-md px-3 py-2 text-sm font-medium transition-colors',
+        collapsed && 'justify-center px-2',
+        highlight ? cn(accent.bg, accent.text) : 'text-muted-foreground hover:bg-muted hover:text-foreground',
+      )}
+    >
+      <item.Icon size={16} className="shrink-0" />
+      {!collapsed && (
+        <>
+          <span className="flex-1">{item.label}</span>
+          {typeof badgeValue === 'number' && badgeValue > 0 && <NavBadge value={badgeValue} />}
+          {item.badge != null && typeof item.badge !== 'number' && item.badge}
+        </>
+      )}
+    </Link>
+  )
 }
 
 export function AdminSidebar({ role, config, user, lang, navPrefs = [], pendingApprovals, collapsed, onToggle }: Props) {
   const pathname = usePathname()
   const router = useRouter()
   const [moreOpen, setMoreOpen] = useState(false)
-  const accent = ACCENT_CLASSES[role]
+  const accent = ACCENT[role]
   const t = translations[lang].admin
 
   function isActive(href: string) {
@@ -53,32 +136,14 @@ export function AdminSidebar({ role, config, user, lang, navPrefs = [], pendingA
     router.push('/login')
   }
 
-  const sectionKeys = config.sections.map(s => s.label)
-
-  const [openSections, setOpenSections] = useState<Record<string, boolean>>(() => {
-    if (typeof window === 'undefined') return Object.fromEntries(sectionKeys.map(k => [k, true]))
-    try {
-      const stored = localStorage.getItem('nav_sections')
-      return stored ? JSON.parse(stored) : Object.fromEntries(sectionKeys.map(k => [k, true]))
-    } catch {
-      return Object.fromEntries(sectionKeys.map(k => [k, true]))
-    }
-  })
-
-  const toggleSection = useCallback((label: string) => {
-    setOpenSections(prev => {
-      const next = { ...prev, [label]: !prev[label] }
-      localStorage.setItem('nav_sections', JSON.stringify(next))
-      return next
-    })
-  }, [])
-
   const allItems = config.sections.flatMap(s => s.items)
   const mobileTabItems = config.mobileTabKeys
     .map(k => allItems.find(i => i.key === k))
     .filter((i): i is NavItem => i != null)
   const moreItems = allItems.filter(i => !config.mobileTabKeys.includes(i.key))
   const showMore = role === 'owner' || role === 'developer'
+
+  const initials = user.name.split(' ').map(w => w[0]).join('').slice(0, 2).toUpperCase()
 
   return (
     <>
@@ -89,87 +154,71 @@ export function AdminSidebar({ role, config, user, lang, navPrefs = [], pendingA
       )}>
         {role === 'developer' && <DeveloperStrip collapsed={collapsed} />}
 
+        {/* Header */}
         <div className={cn(
-          'flex shrink-0 items-center border-b border-border',
-          collapsed ? 'justify-center px-2 py-4' : 'justify-between px-4 py-4',
+          'flex shrink-0 items-center gap-3 border-b border-border px-3 py-3',
+          collapsed && 'justify-center px-2',
         )}>
           {!collapsed && (
-            <div className="min-w-0">
-              <p className={cn('text-xs font-bold uppercase tracking-widest', accent.text)}>
-                {ROLE_BADGE[role]}
-              </p>
-              <p className="mt-0.5 truncate text-sm font-semibold text-foreground">{user.name}</p>
-            </div>
+            <>
+              <div className={cn(
+                'flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-xs font-bold text-white',
+                role === 'developer' ? 'bg-violet-500' : role === 'coach' ? 'bg-orange-400' : 'bg-primary',
+              )}>
+                {initials}
+              </div>
+              <div className="min-w-0 flex-1">
+                <p className="truncate text-sm font-semibold text-foreground leading-tight">{user.name}</p>
+                <p className={cn('text-[10px] font-bold uppercase tracking-widest leading-tight', accent.text)}>
+                  {ROLE_LABEL[role]}
+                </p>
+              </div>
+            </>
           )}
           <button
             onClick={onToggle}
             aria-label={collapsed ? 'Expand sidebar' : 'Collapse sidebar'}
-            className="shrink-0 rounded-md p-1 text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
+            className={cn(
+              'shrink-0 rounded-md p-1.5 text-muted-foreground transition-colors hover:bg-muted hover:text-foreground',
+              collapsed && 'p-1',
+            )}
           >
-            {collapsed ? <ChevronRight size={16} /> : <ChevronLeft size={16} />}
+            {collapsed ? <ChevronRight size={14} /> : <ChevronLeft size={14} />}
           </button>
         </div>
 
-        <nav className="flex-1 overflow-y-auto py-2">
+        {/* Nav */}
+        <nav className="flex-1 overflow-y-auto p-2 space-y-0.5">
           {config.sections.map((section, si) => {
             const visibleItems = applyPrefsToItems(section.items, navPrefs)
             if (!visibleItems.length) return null
-            const isOpen = collapsed || (openSections[section.label] ?? true)
-            const hasActive = visibleItems.some(i => isActive(i.href))
             return (
-              <div key={si} className={si > 0 ? 'mt-1' : ''}>
-                {!collapsed && (
-                  <button
-                    onClick={() => toggleSection(section.label)}
-                    className="flex w-full items-center justify-between px-3 py-1.5 text-[9px] font-bold uppercase tracking-widest text-muted-foreground hover:text-foreground transition-colors"
-                  >
-                    <span className={cn(hasActive && !isOpen && accent.text)}>
-                      {section.label}
-                    </span>
-                    <ChevronDown
-                      size={11}
-                      className={cn('transition-transform duration-200', isOpen ? 'rotate-0' : '-rotate-90')}
+              <div key={si}>
+                {si > 0 && <Divider />}
+                <div className="space-y-0.5">
+                  {visibleItems.map(item => (
+                    <ItemRow
+                      key={item.key}
+                      item={item}
+                      active={isActive(item.href)}
+                      accent={accent}
+                      collapsed={collapsed}
+                      pendingApprovals={pendingApprovals}
                     />
-                  </button>
-                )}
-                {isOpen && visibleItems.map(({ key, href, label, Icon, accentOverride }) => {
-                  const active = isActive(href)
-                  const highlight = active || accentOverride
-                  return (
-                    <div key={key} className="relative">
-                      <Link
-                        href={href}
-                        title={collapsed ? label : undefined}
-                        className={cn(
-                          'flex items-center gap-3 px-3 py-2.5 text-sm font-medium transition-colors',
-                          collapsed && 'justify-center px-0',
-                          highlight
-                            ? cn(accent.bg, accent.text, 'border-l-2', accent.border)
-                            : 'text-muted-foreground hover:bg-muted hover:text-foreground',
-                        )}
-                      >
-                        <Icon size={16} className="shrink-0" />
-                        {!collapsed && label}
-                      </Link>
-                      {key === 'admin-klassen' && !collapsed && (pendingApprovals ?? 0) > 0 && (
-                        <span className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 flex h-4 min-w-4 items-center justify-center rounded-full bg-primary px-1 text-[9px] font-bold text-primary-foreground">
-                          {pendingApprovals}
-                        </span>
-                      )}
-                    </div>
-                  )
-                })}
+                  ))}
+                </div>
               </div>
             )
           })}
         </nav>
 
-        <div className={cn('shrink-0 border-t border-border p-3 space-y-1', collapsed && 'flex flex-col items-center')}>
+        {/* Footer */}
+        <div className={cn('shrink-0 border-t border-border p-2 space-y-1', collapsed && 'flex flex-col items-center gap-1')}>
           {!collapsed && <LanguageSwitcher currentLang={lang} variant="full" />}
           <button
             onClick={handleLogout}
             className={cn(
-              'flex w-full items-center gap-3 rounded-md px-3 py-2.5 text-sm font-medium text-muted-foreground transition-colors hover:bg-muted hover:text-foreground',
+              'flex w-full items-center gap-3 rounded-md px-3 py-2 text-sm font-medium text-muted-foreground transition-colors hover:bg-muted hover:text-foreground',
               collapsed && 'w-auto justify-center px-2',
             )}
           >
@@ -210,7 +259,7 @@ export function AdminSidebar({ role, config, user, lang, navPrefs = [], pendingA
           items={moreItems}
           pathname={pathname}
           lang={lang}
-          accentClasses={accent}
+          accent={accent}
           onClose={() => setMoreOpen(false)}
           onLogout={handleLogout}
         />
@@ -223,12 +272,12 @@ interface MoreSheetProps {
   items: NavItem[]
   pathname: string
   lang: Lang
-  accentClasses: { text: string; bg: string; border: string }
+  accent: { text: string; bg: string }
   onClose: () => void
   onLogout: () => void
 }
 
-function MoreSheet({ items, pathname, lang, accentClasses, onClose, onLogout }: MoreSheetProps) {
+function MoreSheet({ items, pathname, lang, accent, onClose, onLogout }: MoreSheetProps) {
   const t = translations[lang].admin
 
   useEffect(() => {
@@ -252,7 +301,6 @@ function MoreSheet({ items, pathname, lang, accentClasses, onClose, onLogout }: 
         <nav className="grid grid-cols-2 gap-1 p-3">
           {items.map(({ key, href, label, Icon, accentOverride }) => {
             const active = isActive(href)
-            const highlight = active || accentOverride
             return (
               <Link
                 key={key}
@@ -260,8 +308,8 @@ function MoreSheet({ items, pathname, lang, accentClasses, onClose, onLogout }: 
                 onClick={onClose}
                 className={cn(
                   'flex items-center gap-2 rounded-lg px-3 py-2.5 text-sm font-medium transition-colors',
-                  highlight
-                    ? cn(accentClasses.bg, accentClasses.text)
+                  active || accentOverride
+                    ? cn(accent.bg, accent.text)
                     : 'text-muted-foreground hover:bg-muted hover:text-foreground',
                 )}
               >

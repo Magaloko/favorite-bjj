@@ -110,7 +110,7 @@ export function Hero({ slides, heroTagline, heroStrip }: HeroProps) {
           letterSpacing: '0.04em',
           marginBottom: 36,
         }}>
-          BJJ fordert Körper und Kopf. Favorite BJJ — dein Gym im 2. Bezirk, seit 2014.
+          BJJ fordert Körper und Kopf. Favorite BJJ Academy — dein Gym im 5. Bezirk, seit 2025.
         </p>
 
         <div style={{ display: 'flex', gap: 12 }}>
