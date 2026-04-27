@@ -15,8 +15,8 @@ export function CountdownStrip({ nextClass }: Props) {
 
   return (
     <div style={{
-      background: 'rgba(10,10,10,0.97)',
-      borderBottom: '1px solid rgba(245,245,240,0.06)',
+      background: 'var(--pub-bg)',
+      borderBottom: '1px solid var(--pub-border)',
       height: 44,
       display: 'flex',
       alignItems: 'center',
@@ -36,19 +36,19 @@ export function CountdownStrip({ nextClass }: Props) {
         <span style={{
           fontFamily: 'var(--f-mono)', fontSize: 9, fontWeight: 700,
           letterSpacing: '0.22em', textTransform: 'uppercase',
-          color: isLive ? '#dc2626' : '#9a9a96',
+          color: isLive ? '#dc2626' : 'var(--pub-muted)',
         }}>
           {label}:
         </span>
         <span style={{
           fontFamily: 'var(--f-mono)', fontSize: 11, fontWeight: 700,
-          color: '#f5f5f0', letterSpacing: '0.06em',
+          color: 'var(--pub-text)', letterSpacing: '0.06em',
         }}>
           {name}
         </span>
         <span style={{
           fontFamily: 'var(--f-mono)', fontSize: 9,
-          color: '#6b6b68', letterSpacing: '0.1em',
+          color: 'var(--pub-dim)', letterSpacing: '0.1em',
         }}>
           {suffix}
         </span>
@@ -65,7 +65,7 @@ export function CountdownStrip({ nextClass }: Props) {
         style={{
           fontFamily: 'var(--f-mono)', fontSize: 9, fontWeight: 700,
           letterSpacing: '0.14em', textTransform: 'uppercase',
-          color: '#9a9a96', textDecoration: 'none',
+          color: 'var(--pub-muted)', textDecoration: 'none',
         }}
       >
         → Stundenplan

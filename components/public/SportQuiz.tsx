@@ -6,12 +6,12 @@ import { SPORT_QUIZ_QUESTIONS, calcSportResult, type SportResult } from '@/lib/q
 
 const C = {
   crimson: '#dc2626',
-  chalk: '#f5f5f0',
-  muted: '#9a9a96',
-  dim: '#8c8c89',
-  ink: '#0a0a0a',
-  card: '#111111',
-  border: 'rgba(245,245,240,0.1)',
+  chalk: 'var(--pub-text)',
+  muted: 'var(--pub-muted)',
+  dim: 'var(--pub-dim2)',
+  ink: 'var(--pub-bg)',
+  card: 'var(--pub-surface)',
+  border: 'var(--pub-border-md)',
 }
 
 interface Props {
@@ -146,7 +146,7 @@ export function SportQuiz({ onFinished }: Props) {
               key={opt.id}
               onClick={() => choose(opt.value)}
               style={{
-                background: isSelected ? 'rgba(220,38,38,0.12)' : C.card,
+                background: isSelected ? 'var(--pub-crimson-tint-md)' : C.card,
                 border: `1px solid ${isSelected ? C.crimson : C.border}`,
                 padding: '16px 18px',
                 textAlign: 'left',

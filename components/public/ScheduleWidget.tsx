@@ -33,12 +33,12 @@ interface Props {
 // AXIS colour tokens
 const C = {
   crimson: '#dc2626',
-  chalk:   '#f5f5f0',
-  muted:   '#9a9a96',
-  dim:     '#8c8c89',
-  ink:     '#0a0a0a',
-  border:  'rgba(245,245,240,0.15)',
-  borderHover: 'rgba(245,245,240,0.2)',
+  chalk:   'var(--pub-text)',
+  muted:   'var(--pub-muted)',
+  dim:     'var(--pub-dim2)',
+  ink:     'var(--pub-bg)',
+  border:  'var(--pub-border-lg)',
+  borderHover: 'var(--pub-border-xl)',
 }
 
 const LEVEL_COLOR: Record<PublicSession['level'], string> = {
@@ -230,14 +230,14 @@ export function ScheduleWidget({ schedule: initialSchedule, lang }: Props) {
         </div>
 
         {/* Desktop: 5-column grid (Mo–Fr) */}
-        <div className="hidden md:grid" style={{ gridTemplateColumns: 'repeat(5, 1fr)', gap: 2, background: 'rgba(245,245,240,0.12)' }}>
+        <div className="hidden md:grid" style={{ gridTemplateColumns: 'repeat(5, 1fr)', gap: 2, background: 'var(--pub-border-md)' }}>
           {weekdays.map((day, di) => (
             <div key={day.isoDate} style={{ background: C.ink, padding: '0 8px 8px' }}>
               {/* Day header */}
               <div style={{
                 borderBottom: `2px solid ${C.crimson}`,
                 padding: '14px 0 10px', marginBottom: 12, textAlign: 'center',
-                background: 'rgba(220,38,38,0.05)',
+                background: 'var(--pub-crimson-tint)',
               }}>
                 <div style={{ fontFamily: 'var(--f-mono)', fontSize: 12, fontWeight: 900, letterSpacing: '0.18em', textTransform: 'uppercase', color: C.crimson }}>
                   {day.dayShort}

@@ -8,8 +8,8 @@ import { type PricingPlan, type PricingTier } from '@/lib/pricing'
 import { translations, type Lang } from '@/lib/i18n'
 
 const C = {
-  crimson: '#dc2626', chalk: '#f5f5f0', muted: '#9a9a96',
-  dim: '#8c8c89', ink: '#0a0a0a', border: 'rgba(245,245,240,0.15)',
+  crimson: '#dc2626', chalk: 'var(--pub-text)', muted: 'var(--pub-muted)',
+  dim: 'var(--pub-dim2)', ink: 'var(--pub-bg)', border: 'var(--pub-border-lg)',
 }
 
 const CATEGORY_ICONS: Record<string, LucideIcon> = {
@@ -77,7 +77,7 @@ export function LandingPricing({ plans, lang, enrollmentFee }: Props) {
                 <span style={{
                   fontFamily: 'var(--f-mono)', fontSize: 8, fontWeight: 700, letterSpacing: '0.1em',
                   padding: '1px 6px',
-                  background: duration === 12 ? 'rgba(245,245,240,0.2)' : 'rgba(220,38,38,0.15)',
+                  background: duration === 12 ? 'var(--pub-border-xl)' : 'var(--pub-crimson-tint-lg)',
                   color: duration === 12 ? C.chalk : C.crimson,
                 }}>
                   {tp.save30}
@@ -97,7 +97,7 @@ export function LandingPricing({ plans, lang, enrollmentFee }: Props) {
               <div
                 key={plan.category}
                 style={{
-                  background: isPopular ? 'rgba(220,38,38,0.05)' : C.ink,
+                  background: isPopular ? 'var(--pub-crimson-tint)' : C.ink,
                   padding: '20px 20px',
                   display: 'flex', flexDirection: 'column',
                   borderTop: isPopular ? `2px solid ${C.crimson}` : `2px solid transparent`,
@@ -191,7 +191,7 @@ export function LandingPricing({ plans, lang, enrollmentFee }: Props) {
                     <div style={{
                       display: 'flex', alignItems: 'flex-start', gap: 8,
                       marginTop: 16, padding: '10px 12px',
-                      background: 'rgba(245,245,240,0.03)',
+                      background: 'var(--pub-card-bg)',
                       border: `1px solid ${C.border}`,
                     }}>
                       <Sparkles size={12} color={C.crimson} strokeWidth={2} style={{ flexShrink: 0, marginTop: 1 }} />
@@ -211,7 +211,7 @@ export function LandingPricing({ plans, lang, enrollmentFee }: Props) {
             marginTop: 20,
             fontFamily: 'var(--f-mono)',
             fontSize: 10,
-            color: '#8c8c89',
+            color: 'var(--pub-dim2)',
             letterSpacing: '0.06em',
           }}>
             * Einmalige Anmeldegebühr: {enrollmentFee} € · gilt für alle Mitgliedschaften

@@ -17,6 +17,9 @@ export default async function PublicLayout({ children }: { children: React.React
 
   return (
     <>
+      {/* Anti-FOUC: apply saved theme before first paint */}
+      {/* eslint-disable-next-line @next/next/no-before-interactive-script-component */}
+      <Script id="theme-init" strategy="beforeInteractive">{`(function(){try{var t=localStorage.getItem('pub-theme');if(t==='light')document.documentElement.setAttribute('data-theme','light')}catch(e){}})();`}</Script>
       <NavBar currentLang={lang} enabledPages={enabledPages} logoUrl={logoUrl} />
       <main style={{ paddingTop: 64 }}>{children}</main>
       <Footer lang={lang} />

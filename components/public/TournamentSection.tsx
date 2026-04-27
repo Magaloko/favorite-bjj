@@ -3,8 +3,8 @@ import { TournamentCard } from './TournamentCard'
 import { translations, type Lang } from '@/lib/i18n'
 
 const C = {
-  crimson: '#dc2626', chalk: '#f5f5f0', muted: '#9a9a96',
-  ink: '#0a0a0a', border: 'rgba(245,245,240,0.08)',
+  crimson: '#dc2626', chalk: 'var(--pub-text)', muted: 'var(--pub-muted)',
+  ink: 'var(--pub-bg)', border: 'var(--pub-border)',
 }
 
 export async function TournamentSection({ lang }: { lang: Lang }) {
@@ -14,7 +14,7 @@ export async function TournamentSection({ lang }: { lang: Lang }) {
   const tt = translations[lang].public.tournaments
 
   return (
-    <section id="turniere" style={{ background: '#111110', padding: '80px 0' }}>
+    <section id="turniere" style={{ background: 'var(--pub-surface)', padding: '80px 0' }}>
       <div style={{ maxWidth: 1280, margin: '0 auto', padding: '0 24px' }}>
 
         <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 12 }}>

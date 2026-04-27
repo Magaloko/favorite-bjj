@@ -6,12 +6,12 @@ import { BJJ_KNOWLEDGE_QUESTIONS } from '@/lib/quiz-data'
 
 const C = {
   crimson: '#dc2626',
-  chalk: '#f5f5f0',
-  muted: '#9a9a96',
-  dim: '#8c8c89',
-  ink: '#0a0a0a',
-  card: '#111111',
-  border: 'rgba(245,245,240,0.1)',
+  chalk: 'var(--pub-text)',
+  muted: 'var(--pub-muted)',
+  dim: 'var(--pub-dim2)',
+  ink: 'var(--pub-bg)',
+  card: 'var(--pub-surface)',
+  border: 'var(--pub-border-md)',
   green: '#16a34a',
 }
 
@@ -156,10 +156,10 @@ export function KnowledgeQuiz() {
             if (idx === current.correct) {
               bg = 'rgba(22,163,74,0.12)'; border = C.green; color = C.chalk
             } else if (idx === selected && selected !== current.correct) {
-              bg = 'rgba(220,38,38,0.1)'; border = C.crimson; color = C.chalk
+              bg = 'var(--pub-crimson-tint-md)'; border = C.crimson; color = C.chalk
             }
           } else if (selected === idx) {
-            bg = 'rgba(220,38,38,0.1)'; border = C.crimson; color = C.chalk
+            bg = 'var(--pub-crimson-tint-md)'; border = C.crimson; color = C.chalk
           }
 
           return (
@@ -194,7 +194,7 @@ export function KnowledgeQuiz() {
       {/* Explanation (shown after reveal) */}
       {revealed && (
         <div style={{
-          background: 'rgba(245,245,240,0.04)',
+          background: 'var(--pub-card-hover)',
           border: `1px solid ${C.border}`,
           padding: '14px 18px',
           marginBottom: 24,

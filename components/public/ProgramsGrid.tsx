@@ -35,12 +35,12 @@ const PROGRAMS = [
 
 export function ProgramsGrid() {
   return (
-    <section id="programme" style={{ background: '#0a0a0a', padding: '80px 0' }}>
+    <section id="programme" style={{ background: 'var(--pub-bg)', padding: '80px 0' }}>
       {/* Section header */}
       <div style={{ maxWidth: 1280, margin: '0 auto', padding: '0 24px 48px' }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 16 }}>
           <span style={{ width: 18, height: 2, background: '#dc2626' }} />
-          <span style={{ fontFamily: 'var(--f-mono)', fontSize: 10, letterSpacing: '0.18em', textTransform: 'uppercase', color: '#f5f5f0', fontWeight: 600 }}>
+          <span style={{ fontFamily: 'var(--f-mono)', fontSize: 10, letterSpacing: '0.18em', textTransform: 'uppercase', color: 'var(--pub-text)', fontWeight: 600 }}>
             Programme · Was wir trainieren
           </span>
         </div>
@@ -48,7 +48,7 @@ export function ProgramsGrid() {
           fontFamily: 'var(--f-display)',
           fontSize: 'clamp(36px, 5vw, 64px)',
           fontWeight: 900,
-          color: '#f5f5f0',
+          color: 'var(--pub-text)',
           textTransform: 'uppercase',
           letterSpacing: '-0.02em',
           lineHeight: 0.9,
@@ -66,8 +66,8 @@ export function ProgramsGrid() {
           <div
             key={prog.num}
             style={{
-              background: '#0a0a0a',
-              border: '1px solid rgba(245,245,240,0.1)',
+              background: 'var(--pub-bg)',
+              border: '1px solid var(--pub-border-md)',
               padding: '36px 28px 28px',
               position: 'relative',
             }}
@@ -88,7 +88,7 @@ export function ProgramsGrid() {
             <div style={{
               fontFamily: 'var(--f-mono)',
               fontSize: 10,
-              color: '#8c8c89',
+              color: 'var(--pub-dim2)',
               letterSpacing: '0.14em',
               marginBottom: 16,
             }}>
@@ -100,7 +100,7 @@ export function ProgramsGrid() {
               fontFamily: 'var(--f-display)',
               fontSize: 'clamp(48px, 8vw, 72px)',
               fontWeight: 900,
-              color: '#f5f5f0',
+              color: 'var(--pub-text)',
               textTransform: 'uppercase',
               letterSpacing: '-0.02em',
               lineHeight: 0.85,
@@ -118,7 +118,7 @@ export function ProgramsGrid() {
             <p style={{
               fontFamily: 'var(--f-serif)',
               fontSize: 13,
-              color: '#9a9a96',
+              color: 'var(--pub-muted)',
               lineHeight: 1.5,
               fontStyle: 'italic',
               marginBottom: 24,
@@ -130,7 +130,7 @@ export function ProgramsGrid() {
             <div style={{
               fontFamily: 'var(--f-mono)',
               fontSize: 11,
-              color: '#f5f5f0',
+              color: 'var(--pub-text)',
               letterSpacing: '0.08em',
               textTransform: 'uppercase',
               display: 'flex',
@@ -138,7 +138,7 @@ export function ProgramsGrid() {
               gap: 8,
             }}>
               <span style={{ color: '#dc2626', fontWeight: 700, fontSize: 16 }}>{prog.sessions}×</span>
-              <span style={{ color: '#9a9a96' }}>Klassen / Woche</span>
+              <span style={{ color: 'var(--pub-muted)' }}>Klassen / Woche</span>
             </div>
           </div>
         ))}

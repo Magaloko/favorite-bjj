@@ -7,11 +7,11 @@ import { KnowledgeQuiz } from './KnowledgeQuiz'
 
 const C = {
   crimson: '#dc2626',
-  chalk: '#f5f5f0',
-  muted: '#9a9a96',
-  dim: '#8c8c89',
-  ink: '#0a0a0a',
-  border: 'rgba(245,245,240,0.1)',
+  chalk: 'var(--pub-text)',
+  muted: 'var(--pub-muted)',
+  dim: 'var(--pub-dim2)',
+  ink: 'var(--pub-bg)',
+  border: 'var(--pub-border)',
 }
 
 type Mode = 'menu' | 'sport' | 'knowledge'
@@ -85,7 +85,7 @@ export function QuizSection() {
 
   // Menu
   return (
-    <section id="spiele" style={{ background: '#080808', padding: '80px 0', borderTop: `1px solid ${C.border}` }}>
+    <section id="spiele" style={{ background: 'var(--pub-bg)', padding: '80px 0', borderTop: `1px solid ${C.border}` }}>
       <div style={{ maxWidth: 1280, margin: '0 auto', padding: '0 24px' }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 16 }}>
           <span style={{ width: 18, height: 2, background: C.crimson }} />

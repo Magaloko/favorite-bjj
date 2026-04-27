@@ -1,6 +1,6 @@
 const C = {
-  chalk: '#f5f5f0', dim: '#6b6b68', ink: '#0a0a0a',
-  border: 'rgba(245,245,240,0.12)',
+  chalk: 'var(--pub-text)', dim: 'var(--pub-dim)', ink: 'var(--pub-bg)',
+  border: 'var(--pub-border-md)',
 }
 
 const STATS = [

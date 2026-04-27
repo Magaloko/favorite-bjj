@@ -2,8 +2,8 @@ import Link from 'next/link'
 import { translations, type Lang } from '@/lib/i18n'
 
 const C = {
-  crimson: '#dc2626', chalk: '#f5f5f0', muted: '#9a9a96',
-  dim: '#6b6b68', border: 'rgba(245,245,240,0.15)',
+  crimson: '#dc2626', chalk: 'var(--pub-text)', muted: 'var(--pub-muted)',
+  dim: 'var(--pub-dim)', border: 'var(--pub-border-lg)',
 }
 
 export function TrialCTA({ lang }: { lang: Lang }) {
@@ -13,7 +13,7 @@ export function TrialCTA({ lang }: { lang: Lang }) {
       {/* Subtle texture grid */}
       <div style={{
         position: 'absolute', inset: 0, pointerEvents: 'none',
-        backgroundImage: 'linear-gradient(rgba(245,245,240,0.03) 1px, transparent 1px), linear-gradient(90deg, rgba(245,245,240,0.03) 1px, transparent 1px)',
+        backgroundImage: 'linear-gradient(var(--pub-card-bg) 1px, transparent 1px), linear-gradient(90deg, var(--pub-card-bg) 1px, transparent 1px)',
         backgroundSize: '48px 48px',
       }} />
 

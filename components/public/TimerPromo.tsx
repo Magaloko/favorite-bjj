@@ -2,11 +2,11 @@ import Link from 'next/link'
 
 const C = {
   crimson: '#dc2626',
-  chalk: '#f5f5f0',
-  muted: '#9a9a96',
-  dim: '#6b6b68',
-  ink: '#0a0a0a',
-  border: 'rgba(245,245,240,0.08)',
+  chalk: 'var(--pub-text)',
+  muted: 'var(--pub-muted)',
+  dim: 'var(--pub-dim)',
+  ink: 'var(--pub-bg)',
+  border: 'var(--pub-border)',
 }
 
 const FEATURES = [
@@ -19,7 +19,7 @@ const FEATURES = [
 export function TimerPromo() {
   return (
     <section style={{
-      background: '#0d0d0c',
+      background: 'var(--pub-bg)',
       borderTop: `1px solid ${C.border}`,
       borderBottom: `1px solid ${C.border}`,
       padding: '80px 0',

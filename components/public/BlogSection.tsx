@@ -3,8 +3,8 @@ import Image from 'next/image'
 import Link from 'next/link'
 
 const C = {
-  crimson: '#dc2626', chalk: '#f5f5f0', muted: '#9a9a96',
-  dim: '#8c8c89', ink: '#0a0a0a', border: 'rgba(245,245,240,0.15)',
+  crimson: '#dc2626', chalk: 'var(--pub-text)', muted: 'var(--pub-muted)',
+  dim: 'var(--pub-dim2)', ink: 'var(--pub-bg)', border: 'var(--pub-border-lg)',
 }
 
 const DEFAULT_IMAGE = '/images/hero-action.jpg'
@@ -17,7 +17,7 @@ export async function BlogSection() {
   const [featured, ...rest] = latest
 
   return (
-    <section style={{ background: '#111110', padding: '80px 0' }}>
+    <section style={{ background: 'var(--pub-surface)', padding: '80px 0' }}>
       <div style={{ maxWidth: 1280, margin: '0 auto', padding: '0 24px' }}>
 
         {/* Header */}

@@ -6,7 +6,7 @@ export async function InstagramSection() {
   if (posts.length === 0) return null
 
   return (
-    <section style={{ background: '#0a0a0a', padding: '80px 0' }}>
+    <section style={{ background: 'var(--pub-bg)', padding: '80px 0' }}>
       <div style={{ maxWidth: 1200, margin: '0 auto', paddingLeft: 24, paddingRight: 24 }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: 12, marginBottom: 16 }}>
           <div style={{ width: 18, height: 2, background: '#dc2626' }} />
@@ -28,7 +28,7 @@ export async function InstagramSection() {
             fontSize: 'clamp(28px, 4vw, 52px)',
             textTransform: 'uppercase',
             letterSpacing: '-0.02em',
-            color: '#f5f5f0',
+            color: 'var(--pub-text)',
             margin: 0,
             lineHeight: 1,
           }}>
