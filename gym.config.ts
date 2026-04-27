@@ -15,7 +15,7 @@ const config: GymConfig = {
   },
   defaultLanguage: 'de',
 
-  address: 'Johannagasse 29-35/15/R02, 1040 Wien',
+  address: 'Johannagasse 29-35/15/R02, 1050 Wien',
   emailFrom: 'info@favorite-jiujitsu.at',
 
   social: {

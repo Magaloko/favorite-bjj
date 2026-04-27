@@ -88,48 +88,8 @@ export function NavBar({ currentLang, enabledPages, logoUrl }: NavBarProps) {
           padding: '0 16px', height: 64,
           position: 'relative',
         }}>
-          {/* Hamburger left */}
-          <button
-            onClick={() => setOpen(v => !v)}
-            aria-label={open ? t.ariaCloseMenu : t.ariaOpenMenu}
-            aria-expanded={open}
-            style={{
-              display: 'flex', alignItems: 'center', justifyContent: 'center',
-              width: 44, height: 44, background: 'none', border: 'none',
-              color: C.chalk, cursor: 'pointer', flexShrink: 0, zIndex: 1,
-            }}
-          >
-            {open ? <X size={24} /> : <Menu size={24} />}
-          </button>
-
-          {/* Logo centered */}
-          <Link href="/" aria-label={t.ariaHome} style={{
-            position: 'absolute', left: '50%', top: '50%',
-            transform: (isMobile || scrolled) ? 'translate(-50%, -50%)' : 'translate(-50%, -22%)',
-            display: 'flex', alignItems: 'center',
-            textDecoration: 'none', zIndex: 2,
-            transition: 'transform 0.3s ease',
-          }}>
-            <Image
-              src="/logonew.svg"
-              alt={gymConfig.name}
-              width={200}
-              height={90}
-              priority
-              unoptimized
-              style={{
-                height: isMobile ? 36 : (scrolled ? 44 : 80),
-                width: 'auto', objectFit: 'contain',
-                filter: 'drop-shadow(0 4px 24px rgba(0,0,0,0.7))',
-                transition: 'height 0.3s ease',
-              }}
-            />
-          </Link>
-
-          {/* Right actions */}
+          {/* Left: Login + Trial CTA */}
           <div style={{ display: 'flex', alignItems: 'center', gap: 8, zIndex: 1, flexShrink: 0 }}>
-            <ThemeSwitcher />
-            <div className="hidden md:block"><LanguageSwitcher currentLang={currentLang} /></div>
             {/* Mobile: Login button */}
             {!isPublicOnly && (
               <Link
@@ -176,6 +136,48 @@ export function NavBar({ currentLang, enabledPages, logoUrl }: NavBarProps) {
             >
               {t.trialCta}
             </Link>
+          </div>
+
+          {/* Logo centered */}
+          <Link href="/" aria-label={t.ariaHome} style={{
+            position: 'absolute', left: '50%', top: '50%',
+            transform: (isMobile || scrolled) ? 'translate(-50%, -50%)' : 'translate(-50%, -22%)',
+            display: 'flex', alignItems: 'center',
+            textDecoration: 'none', zIndex: 2,
+            transition: 'transform 0.3s ease',
+          }}>
+            <Image
+              src="/logonew.svg"
+              alt={gymConfig.name}
+              width={200}
+              height={90}
+              priority
+              unoptimized
+              style={{
+                height: isMobile ? 36 : (scrolled ? 44 : 80),
+                width: 'auto', objectFit: 'contain',
+                filter: 'drop-shadow(0 4px 24px rgba(0,0,0,0.7))',
+                transition: 'height 0.3s ease',
+              }}
+            />
+          </Link>
+
+          {/* Right: ThemeSwitcher + LanguageSwitcher + Hamburger */}
+          <div style={{ display: 'flex', alignItems: 'center', gap: 8, zIndex: 1, flexShrink: 0 }}>
+            <ThemeSwitcher />
+            <div className="hidden md:block"><LanguageSwitcher currentLang={currentLang} /></div>
+            <button
+              onClick={() => setOpen(v => !v)}
+              aria-label={open ? t.ariaCloseMenu : t.ariaOpenMenu}
+              aria-expanded={open}
+              style={{
+                display: 'flex', alignItems: 'center', justifyContent: 'center',
+                width: 44, height: 44, background: 'none', border: 'none',
+                color: C.chalk, cursor: 'pointer', flexShrink: 0,
+              }}
+            >
+              {open ? <X size={24} /> : <Menu size={24} />}
+            </button>
           </div>
         </div>
       </nav>

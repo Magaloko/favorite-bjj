@@ -12,17 +12,17 @@ const LOCAL_BUSINESS = {
   description:
     'Brazilian Jiu-Jitsu Gym in Wien. Gi, No-Gi, Wrestling und Kindertraining. Alle Levels willkommen.',
   url: 'https://www.favbjj.at',
-  logo: 'https://www.favbjj.at/logo.jpg',
+  logo: 'https://www.favbjj.at/images/android-chrome-512x512.png',
   image: 'https://www.favbjj.at/api/og',
   telephone: '+43 681 81140945',
   email: 'info@favorite-jiujitsu.at',
-  foundingDate: '2014',
+  foundingDate: '2025',
   priceRange: '€€',
   address: {
     '@type': 'PostalAddress',
     streetAddress: 'Johannagasse 29-35/15/R02',
     addressLocality: 'Wien',
-    postalCode: '1040',
+    postalCode: '1050',
     addressCountry: 'AT',
   },
   geo: {
@@ -67,7 +67,7 @@ const FAQ = {
       name: 'Wo befindet sich das Favorite BJJ Gym in Wien?',
       acceptedAnswer: {
         '@type': 'Answer',
-        text: 'Johannagasse 29-35/15/R02, 1040 Wien (4. Bezirk, Wieden). Gut erreichbar mit öffentlichen Verkehrsmitteln.',
+        text: 'Johannagasse 29-35/15/R02, 1050 Wien (5. Bezirk, Margareten). Gut erreichbar mit öffentlichen Verkehrsmitteln.',
       },
     },
     {

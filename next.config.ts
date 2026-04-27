@@ -5,6 +5,12 @@ const nextConfig: NextConfig = {
     turbopack: {
       root: path.resolve(__dirname),
     },
+    async rewrites() {
+      return [
+        // Serve favicon.ico from /images/ so Google finds it at the canonical path
+        { source: '/favicon.ico', destination: '/images/favicon.ico' },
+      ]
+    },
     images: {
           remotePatterns: [
             {
