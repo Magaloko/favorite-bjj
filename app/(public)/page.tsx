@@ -11,6 +11,7 @@ import { BlogSection } from '@/components/public/BlogSection'
 import { InstagramSection } from '@/components/public/InstagramSection'
 import { TournamentSection } from '@/components/public/TournamentSection'
 import { QuizSection } from '@/components/public/QuizSection'
+import { TimerPromo } from '@/components/public/TimerPromo'
 import { CountdownStrip } from '@/components/public/CountdownStrip'
 import { SchemaOrg } from '@/components/public/SchemaOrg'
 import { getPricingPlans } from '@/lib/pricing'
@@ -77,13 +78,14 @@ export default async function HomePage() {
         heroTagline={gs?.hero_tagline}
         heroStrip={gs?.hero_strip}
       />
+      <QuizSection />
+      <ScheduleWidget schedule={schedule} lang={lang} />
+      <TimerPromo />
       <StatsBar />
       <ProgramsGrid />
-      <ScheduleWidget schedule={schedule} lang={lang} />
       <LandingPricing plans={pricingPlans} lang={lang} enrollmentFee={enrollmentFee} />
       <CoachSection lang={lang} />
       <TournamentSection lang={lang} />
-      <QuizSection />
       <BlogSection />
       <InstagramSection />
       <TrialCTA lang={lang} />
