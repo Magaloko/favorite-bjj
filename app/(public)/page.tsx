@@ -19,6 +19,7 @@ import { getWeekSchedule, getNextClass } from '@/lib/schedule'
 import { getActiveHeroSlides } from '@/app/actions/hero-slides'
 import { resolveLang } from '@/lib/i18n/resolve-lang'
 import { createClient } from '@/lib/supabase/server'
+import { getCurrentGymId } from '@/lib/gym-context'
 import type { Metadata } from 'next'
 
 export const revalidate = 3600
@@ -49,11 +50,14 @@ export default async function HomePage() {
     getWeekSchedule(),
     getPricingPlans(),
     getActiveHeroSlides(),
-    (supabase as any)
-      .from('gym_settings')
-      .select('address_line1, address_line2, postal_code, city, public_transport, parking_info, map_embed_url, hero_tagline, hero_strip, enrollment_fee')
-      .eq('id', 1)
-      .single(),
+    (async () => {
+      const gymId = await getCurrentGymId()
+      return (supabase as any)
+        .from('gym_settings')
+        .select('address_line1, address_line2, postal_code, city, public_transport, parking_info, map_embed_url, hero_tagline, hero_strip, enrollment_fee')
+        .eq('gym_id', gymId)
+        .single()
+    })(),
   ])
 
   const gs = gymSettingsRes?.data as {
