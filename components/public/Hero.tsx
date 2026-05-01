@@ -11,9 +11,11 @@ interface HeroProps {
   lang?: Lang
   heroTagline?: string | null
   heroStrip?: string | null
+  heroDescription?: string | null
+  gymName?: string
 }
 
-export function Hero({ slides, heroTagline, heroStrip }: HeroProps) {
+export function Hero({ slides, heroTagline, heroStrip, heroDescription, gymName }: HeroProps) {
   const [current, setCurrent] = useState(0)
   const [paused, setPaused] = useState(false)
 
@@ -110,7 +112,7 @@ export function Hero({ slides, heroTagline, heroStrip }: HeroProps) {
           letterSpacing: '0.04em',
           marginBottom: 36,
         }}>
-          BJJ fordert Körper und Kopf. Favorite BJJ Academy — dein Gym im 5. Bezirk, seit 2025.
+          {heroDescription ?? (gymName ? `Willkommen bei ${gymName}.` : 'Willkommen.')}
         </p>
 
         <div style={{ display: 'flex', gap: 12 }}>

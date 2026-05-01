@@ -1,48 +1,63 @@
 /**
  * SchemaOrg — Structured data (JSON-LD) for the homepage.
- * Includes LocalBusiness (SportsClub) + FAQPage schemas.
- * Renders as <script type="application/ld+json"> for Google/AI crawlers.
+ * Reads gym-specific data from gym_settings; falls back gracefully when fields blank.
+ * Renders LocalBusiness for every gym; FAQ only when slug === 'favbjj' until each
+ * gym can manage its own FAQ entries (Phase 2 onboarding).
  */
 
-const LOCAL_BUSINESS = {
-  '@context': 'https://schema.org',
-  '@type': 'SportsClub',
-  name: 'Favorite Brazilian Jiu-Jitsu Academy',
-  alternateName: 'Favorite BJJ Wien',
-  description:
-    'Brazilian Jiu-Jitsu Gym in Wien. Gi, No-Gi, Wrestling und Kindertraining. Alle Levels willkommen.',
-  url: 'https://www.favbjj.at',
-  logo: 'https://www.favbjj.at/images/android-chrome-512x512.png',
-  image: 'https://www.favbjj.at/api/og',
-  telephone: '+43 681 81140945',
-  email: 'info@favorite-jiujitsu.at',
-  foundingDate: '2025',
-  priceRange: '€€',
-  address: {
-    '@type': 'PostalAddress',
-    streetAddress: 'Johannagasse 29-35/15/R02',
-    addressLocality: 'Wien',
-    postalCode: '1050',
-    addressCountry: 'AT',
-  },
-  geo: {
-    '@type': 'GeoCoordinates',
-    latitude: 48.1933,
-    longitude: 16.3644,
-  },
-  openingHoursSpecification: [
-    { '@type': 'OpeningHoursSpecification', dayOfWeek: 'Monday',    opens: '16:30', closes: '20:45' },
-    { '@type': 'OpeningHoursSpecification', dayOfWeek: 'Tuesday',   opens: '18:00', closes: '20:45' },
-    { '@type': 'OpeningHoursSpecification', dayOfWeek: 'Wednesday', opens: '16:30', closes: '19:15' },
-    { '@type': 'OpeningHoursSpecification', dayOfWeek: 'Thursday',  opens: '18:00', closes: '20:45' },
-    { '@type': 'OpeningHoursSpecification', dayOfWeek: 'Friday',    opens: '16:30', closes: '20:45' },
-  ],
-  sameAs: [
-    'https://www.instagram.com/favorite.jiujitsu.academy/',
-  ],
+import type { GymContext } from '@/lib/gym-context'
+import type { GymSettings, OpeningHours } from '@/lib/gym-settings'
+
+const SPORT_LABEL: Record<string, string> = {
+  bjj: 'Brazilian Jiu-Jitsu',
+  mma: 'Mixed Martial Arts',
+  wrestling: 'Wrestling',
+  kickboxing: 'Kickboxing',
+  grappling: 'Grappling',
 }
 
-const FAQ = {
+const DAY_TO_SCHEMA: Record<string, string> = {
+  mon: 'Monday', tue: 'Tuesday', wed: 'Wednesday', thu: 'Thursday',
+  fri: 'Friday', sat: 'Saturday', sun: 'Sunday',
+}
+
+function buildOpeningHours(hours: OpeningHours) {
+  return Object.entries(hours)
+    .filter(([, day]) => !day.closed && day.open && day.close)
+    .map(([key, day]) => ({
+      '@type': 'OpeningHoursSpecification',
+      dayOfWeek: DAY_TO_SCHEMA[key],
+      opens: day.open,
+      closes: day.close,
+    }))
+}
+
+function buildLocalBusiness(ctx: GymContext, settings: GymSettings, baseUrl: string) {
+  const sportLabel = SPORT_LABEL[ctx.sport] ?? ctx.sport.toUpperCase()
+  const city = settings.city ?? 'Wien'
+  return {
+    '@context': 'https://schema.org',
+    '@type': 'SportsClub',
+    name: settings.name || ctx.name,
+    description: `${sportLabel} Gym in ${city}.`,
+    url: baseUrl,
+    logo: `${baseUrl}/images/android-chrome-512x512.png`,
+    image: `${baseUrl}/api/og`,
+    ...(settings.phone && { telephone: settings.phone }),
+    ...(settings.email && { email: settings.email }),
+    priceRange: '€€',
+    address: {
+      '@type': 'PostalAddress',
+      ...(settings.address_line1 && { streetAddress: settings.address_line1 }),
+      addressLocality: city,
+      ...(settings.postal_code && { postalCode: settings.postal_code }),
+      addressCountry: settings.country ?? 'AT',
+    },
+    openingHoursSpecification: buildOpeningHours(settings.opening_hours),
+  }
+}
+
+const FAVBJJ_FAQ = {
   '@context': 'https://schema.org',
   '@type': 'FAQPage',
   mainEntity: [
@@ -89,17 +104,28 @@ const FAQ = {
   ],
 }
 
-export function SchemaOrg() {
+export interface SchemaOrgProps {
+  ctx: GymContext
+  settings: GymSettings
+  baseUrl?: string
+}
+
+export function SchemaOrg({ ctx, settings, baseUrl = 'https://www.favbjj.at' }: SchemaOrgProps) {
+  const localBusiness = buildLocalBusiness(ctx, settings, baseUrl)
+  const includeFaq = ctx.slug === 'favbjj'
+
   return (
     <>
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(LOCAL_BUSINESS) }}
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(localBusiness) }}
       />
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(FAQ) }}
-      />
+      {includeFaq && (
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{ __html: JSON.stringify(FAVBJJ_FAQ) }}
+        />
+      )}
     </>
   )
 }

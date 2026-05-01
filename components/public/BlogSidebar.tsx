@@ -1,7 +1,12 @@
 import Link from 'next/link'
 import type { BlogPost } from '@/app/actions/blog'
 
-export function BlogSidebar({ related }: { related: BlogPost[] }) {
+interface BlogSidebarProps {
+  related: BlogPost[]
+  gymName?: string
+}
+
+export function BlogSidebar({ related, gymName }: BlogSidebarProps) {
   return (
     <aside className="space-y-8">
       {related.length > 0 && (
@@ -20,7 +25,7 @@ export function BlogSidebar({ related }: { related: BlogPost[] }) {
       )}
       <div className="bg-primary p-5 text-center text-primary-foreground">
         <p className="text-[10px] font-black uppercase tracking-widest">Train With Us</p>
-        <p className="mt-2 text-xs opacity-80">Try your first week free at Favorite BJJJ</p>
+        <p className="mt-2 text-xs opacity-80">Try your first week free{gymName ? ` at ${gymName}` : ''}</p>
         <Link
           href="/trial"
           className="mt-4 inline-block bg-primary-foreground px-4 py-2 text-[10px] font-black uppercase tracking-widest text-primary"

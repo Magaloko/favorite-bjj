@@ -19,23 +19,37 @@ import { getWeekSchedule, getNextClass } from '@/lib/schedule'
 import { getActiveHeroSlides } from '@/app/actions/hero-slides'
 import { resolveLang } from '@/lib/i18n/resolve-lang'
 import { createClient } from '@/lib/supabase/server'
-import { getCurrentGymId } from '@/lib/gym-context'
+import { getGymContext } from '@/lib/gym-context'
+import { getGymSettings } from '@/lib/gym-settings'
 import type { Metadata } from 'next'
 
 export const revalidate = 3600
 
-export const metadata: Metadata = {
-  title: {
-    absolute: 'Brazilian Jiu-Jitsu Wien | Favorite BJJ – 1 Woche gratis',
-  },
-  description:
-    'Brazilian Jiu-Jitsu in Wien lernen: Gi, No-Gi, Kids, Advanced. 1 Woche gratis testen bei Favorite BJJ Academy.',
-  alternates: {
-    canonical: 'https://www.favbjj.at',
-  },
+const SPORT_LABEL: Record<string, string> = {
+  bjj: 'Brazilian Jiu-Jitsu',
+  mma: 'MMA',
+  wrestling: 'Wrestling',
+  kickboxing: 'Kickboxing',
+  grappling: 'Grappling',
 }
 
-/* eslint-disable @typescript-eslint/no-explicit-any */
+export async function generateMetadata(): Promise<Metadata> {
+  const ctx = await getGymContext()
+  const settings = await getGymSettings(ctx.id)
+  const sport = SPORT_LABEL[ctx.sport] ?? ctx.sport.toUpperCase()
+  const city = settings.city ?? ''
+  const cityPart = city ? ` ${city}` : ''
+  return {
+    title: { absolute: `${sport}${cityPart} | ${ctx.name} – 1 Woche gratis` },
+    description: settings.hero_tagline ??
+      `${sport} lernen bei ${ctx.name}${cityPart ? `, ${city}` : ''}. 1 Woche gratis testen.`,
+    alternates: {
+      canonical: ctx.slug === 'favbjj'
+        ? 'https://www.favbjj.at'
+        : `https://${ctx.slug}.favbjj.at`,
+    },
+  }
+}
 
 export default async function HomePage() {
   const supabase = await createClient()
@@ -46,45 +60,30 @@ export default async function HomePage() {
   const rawLang = (await cookies()).get('lang')?.value
   const lang = resolveLang(rawLang)
 
-  const [schedule, pricingPlans, slides, gymSettingsRes] = await Promise.all([
+  const [ctx, schedule, pricingPlans, slides, settings] = await Promise.all([
+    getGymContext(),
     getWeekSchedule(),
     getPricingPlans(),
     getActiveHeroSlides(),
     (async () => {
-      const gymId = await getCurrentGymId()
-      return (supabase as any)
-        .from('gym_settings')
-        .select('address_line1, address_line2, postal_code, city, public_transport, parking_info, map_embed_url, hero_tagline, hero_strip, enrollment_fee')
-        .eq('gym_id', gymId)
-        .single()
+      const ctxInner = await getGymContext()
+      return getGymSettings(ctxInner.id)
     })(),
   ])
 
-  const gs = gymSettingsRes?.data as {
-    address_line1: string | null
-    address_line2: string | null
-    postal_code: string | null
-    city: string | null
-    public_transport: string | null
-    parking_info: string | null
-    map_embed_url: string | null
-    hero_tagline: string | null
-    hero_strip: string | null
-    enrollment_fee: number | null
-  } | null
-
   const nextClass = getNextClass(schedule)
-  const enrollmentFee = gs?.enrollment_fee ?? 0
+  const enrollmentFee = settings.enrollment_fee ?? 0
 
   return (
     <>
-      <SchemaOrg />
+      <SchemaOrg ctx={ctx} settings={settings} />
       <CountdownStrip nextClass={nextClass} />
       <Hero
         slides={slides}
         lang={lang}
-        heroTagline={gs?.hero_tagline}
-        heroStrip={gs?.hero_strip}
+        heroTagline={settings.hero_tagline}
+        heroStrip={settings.hero_strip}
+        gymName={ctx.name}
       />
       <QuizSection />
       <ScheduleWidget schedule={schedule} lang={lang} />

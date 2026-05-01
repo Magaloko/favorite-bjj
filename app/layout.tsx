@@ -2,9 +2,18 @@ import type { Metadata, Viewport } from 'next'
 import { Archivo_Narrow, Archivo, JetBrains_Mono, Newsreader } from 'next/font/google'
 import Script from 'next/script'
 import './globals.css'
-import gymConfig from '@/gym.config'
 import { themeToCssVars, isDarkTheme } from '@/lib/site-theme'
 import { getSiteTheme } from '@/lib/site-theme.server'
+import { getGymContext } from '@/lib/gym-context'
+import { getGymSettings } from '@/lib/gym-settings'
+
+const SPORT_LABEL: Record<string, string> = {
+  bjj: 'Brazilian Jiu-Jitsu',
+  mma: 'MMA',
+  wrestling: 'Wrestling',
+  kickboxing: 'Kickboxing',
+  grappling: 'Grappling',
+}
 
 const archivoNarrow = Archivo_Narrow({
     subsets: ['latin'],
@@ -35,19 +44,29 @@ const newsreader = Newsreader({
     display: 'swap',
 })
 
-export const metadata: Metadata = {
-    metadataBase: new URL('https://www.favbjj.at'),
+export async function generateMetadata(): Promise<Metadata> {
+  const ctx = await getGymContext()
+  const settings = await getGymSettings(ctx.id)
+  const sport = SPORT_LABEL[ctx.sport] ?? ctx.sport.toUpperCase()
+  const city = settings.city ?? ''
+  const cityPart = city ? ` in ${city}` : ''
+  const baseUrl = ctx.slug === 'favbjj'
+    ? 'https://www.favbjj.at'
+    : `https://${ctx.slug}.favbjj.at`
+
+  return {
+    metadataBase: new URL(baseUrl),
     title: {
-      default: `${gymConfig.name} — Brazilian Jiu-Jitsu in Wien`,
-          template: `%s | ${gymConfig.name}`,
+      default: `${ctx.name} — ${sport}${cityPart}`,
+      template: `%s | ${ctx.name}`,
     },
-    description: gymConfig.tagline,
-    keywords: ['BJJ Wien', 'Brazilian Jiu-Jitsu', gymConfig.name, 'Grappling Wien'],
+    description: settings.hero_tagline ?? `${sport}${cityPart}.`,
+    keywords: [sport, ctx.name, ...(city ? [`${sport} ${city}`] : [])],
     manifest: '/manifest.webmanifest',
     appleWebApp: {
-          capable: true,
-          statusBarStyle: 'black-translucent',
-          title: 'Favorite BJJ',
+      capable: true,
+      statusBarStyle: 'black-translucent',
+      title: ctx.name,
     },
     icons: {
       icon: [
@@ -60,18 +79,12 @@ export const metadata: Metadata = {
       apple: [{ url: '/images/apple-touch-icon.png', sizes: '180x180', type: 'image/png' }],
     },
     openGraph: {
-          siteName: gymConfig.name,
-          locale: gymConfig.defaultLanguage === 'de' ? 'de_AT' : 'en_US',
-          type: 'website',
-          images: [
-            {
-                      url: '/api/og',
-                      width: 1200,
-                      height: 630,
-                      alt: gymConfig.name,
-            },
-                ],
+      siteName: ctx.name,
+      locale: 'de_AT',
+      type: 'website',
+      images: [{ url: '/api/og', width: 1200, height: 630, alt: ctx.name }],
     },
+  }
 }
 
 export const viewport: Viewport = {
@@ -89,7 +102,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
     const theme = await getSiteTheme()
     const dark = isDarkTheme(theme)
     return (
-          <html lang={gymConfig.defaultLanguage} style={{ colorScheme: dark ? 'dark' : 'light' }}>
+          <html lang="de" style={{ colorScheme: dark ? 'dark' : 'light' }}>
             {/* Google Analytics */}
                   <Script
                             src="https://www.googletagmanager.com/gtag/js?id=G-2629W64F4R"
