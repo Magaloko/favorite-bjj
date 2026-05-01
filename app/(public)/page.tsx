@@ -14,6 +14,8 @@ import { QuizSection } from '@/components/public/QuizSection'
 import { TimerPromo } from '@/components/public/TimerPromo'
 import { CountdownStrip } from '@/components/public/CountdownStrip'
 import { SchemaOrg } from '@/components/public/SchemaOrg'
+import { PlatformHero } from '@/components/public/PlatformHero'
+import { ForGymOwners } from '@/components/public/ForGymOwners'
 import { getPricingPlans } from '@/lib/pricing'
 import { getWeekSchedule, getNextClass } from '@/lib/schedule'
 import { getActiveHeroSlides } from '@/app/actions/hero-slides'
@@ -21,6 +23,7 @@ import { resolveLang } from '@/lib/i18n/resolve-lang'
 import { createClient } from '@/lib/supabase/server'
 import { getGymContext } from '@/lib/gym-context'
 import { getGymSettings } from '@/lib/gym-settings'
+import { isPlatformApex } from '@/lib/platform'
 import type { Metadata } from 'next'
 
 export const revalidate = 3600
@@ -74,9 +77,13 @@ export default async function HomePage() {
   const nextClass = getNextClass(schedule)
   const enrollmentFee = settings.enrollment_fee ?? 0
 
+  const showPlatformPitch = isPlatformApex(ctx.slug)
+
   return (
     <>
       <SchemaOrg ctx={ctx} settings={settings} />
+      {showPlatformPitch && <PlatformHero />}
+      <div id="gym-landing" />
       <CountdownStrip nextClass={nextClass} />
       <Hero
         slides={slides}
@@ -96,6 +103,7 @@ export default async function HomePage() {
       <BlogSection />
       <InstagramSection />
       <TrialCTA lang={lang} />
+      {showPlatformPitch && <ForGymOwners />}
     </>
   )
 }
