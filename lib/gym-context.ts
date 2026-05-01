@@ -30,23 +30,34 @@ export async function getCurrentGymId(): Promise<string> {
  * Returns full gym context. Hits the DB once per request.
  * For per-route caching, wrap in React.cache() if needed.
  */
+interface GymRow {
+  id: string
+  slug: string
+  name: string
+  sport: string
+  plan: string | null
+  status: string | null
+}
+
 export async function getGymContext(): Promise<GymContext> {
   const id = await getCurrentGymId()
   const supabase = await createClient()
-  const { data } = await supabase
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  const { data } = await (supabase as any)
     .from('gyms')
     .select('id, slug, name, sport, plan, status')
     .eq('id', id)
     .maybeSingle()
 
   if (!data) throw new Error(`Gym not found: ${id}`)
+  const row = data as GymRow
 
   return {
-    id: data.id as string,
-    slug: data.slug as string,
-    name: data.name as string,
-    sport: data.sport as string,
-    plan: (data.plan as 'free' | 'pro') ?? 'free',
-    status: (data.status as 'active' | 'suspended' | 'deleted') ?? 'active',
+    id: row.id,
+    slug: row.slug,
+    name: row.name,
+    sport: row.sport,
+    plan: (row.plan as 'free' | 'pro') ?? 'free',
+    status: (row.status as 'active' | 'suspended' | 'deleted') ?? 'active',
   }
 }
