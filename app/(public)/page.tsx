@@ -15,7 +15,7 @@ import { TimerPromo } from '@/components/public/TimerPromo'
 import { CountdownStrip } from '@/components/public/CountdownStrip'
 import { SchemaOrg } from '@/components/public/SchemaOrg'
 import { PlatformHero } from '@/components/public/PlatformHero'
-import { ForMembers } from '@/components/public/ForMembers'
+import { FeatureGrid } from '@/components/public/FeatureGrid'
 import { FeaturedGyms } from '@/components/public/FeaturedGyms'
 import { ForGymOwners } from '@/components/public/ForGymOwners'
 import { getPricingPlans } from '@/lib/pricing'
@@ -80,7 +80,27 @@ export default async function HomePage() {
       <>
         <SchemaOrg ctx={ctx} settings={settings} />
         <PlatformHero />
-        <ForMembers />
+
+        <FeatureGrid
+          id="for-members"
+          eyebrow="Für Sportler"
+          headline={<>Eine App für <span style={{ color: '#dc2626' }}>dein Training</span>.</>}
+          subhead="Buche Klassen, tracke Sessions, sieh deinen Rang-Progress — egal welcher Kampfsport. Alles in einer App, jedes Gym, immer dabei."
+          features={PLATFORM.memberFeatures}
+          accent="crimson"
+          background="#0a0a0a"
+        />
+
+        <FeatureGrid
+          id="for-gyms"
+          eyebrow="Für Gym-Besitzer"
+          headline={<>Alles was dein Gym <span style={{ color: '#dc2626' }}>wirklich</span> braucht.</>}
+          subhead="Schluss mit WhatsApp-Gruppen, Excel-Tabellen und Insta-DMs. Eigenes Member-Portal mit deiner Subdomain, deinem Logo, deinen Preisen — egal ob BJJ, Boxen, Judo, Karate oder MMA."
+          features={PLATFORM.gymFeatures}
+          accent="chalk"
+          background="#111110"
+        />
+
         <FeaturedGyms excludeSlug={ctx.slug} />
         <ForGymOwners />
       </>
