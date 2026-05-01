@@ -7,10 +7,12 @@ import { PLATFORM } from '@/lib/platform'
 export function ForMembers() {
   return (
     <section
+      id="for-members"
       style={{
         background: '#111110',
         padding: '120px 24px',
         borderTop: '1px solid rgba(245,245,240,0.06)',
+        scrollMarginTop: 80,
       }}
     >
       <div style={{ maxWidth: 1120, margin: '0 auto' }}>

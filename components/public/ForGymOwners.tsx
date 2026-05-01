@@ -13,6 +13,7 @@ export function ForGymOwners() {
         background: '#0a0a0a',
         padding: '120px 24px',
         borderTop: '1px solid rgba(245,245,240,0.08)',
+        scrollMarginTop: 80,
       }}
     >
       <div style={{ maxWidth: 1120, margin: '0 auto' }}>
