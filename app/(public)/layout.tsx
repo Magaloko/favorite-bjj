@@ -6,6 +6,8 @@ import { CookieBanner } from '@/components/public/CookieBanner'
 import { resolveLang } from '@/lib/i18n/resolve-lang'
 import { getEnabledNavPages } from '@/lib/nav-pages'
 import { getLogoUrl } from '@/lib/logo-settings'
+import { getGymContext } from '@/lib/gym-context'
+import { isPlatformApex } from '@/lib/platform'
 
 const PUB_THEME_CSS = `
   :root {
@@ -22,6 +24,9 @@ const PUB_THEME_CSS = `
 export default async function PublicLayout({ children }: { children: React.ReactNode }) {
   const rawLang = (await cookies()).get('lang')?.value
   const lang = resolveLang(rawLang)
+  const ctx = await getGymContext()
+  const mode: 'platform' | 'gym' = isPlatformApex(ctx.slug) ? 'platform' : 'gym'
+
   const [enabledPages, logoUrl] = await Promise.all([
     getEnabledNavPages(),
     getLogoUrl(),
@@ -31,9 +36,9 @@ export default async function PublicLayout({ children }: { children: React.React
     <>
       {/* Theme CSS vars — always dark */}
       <style dangerouslySetInnerHTML={{ __html: PUB_THEME_CSS }} />
-      <NavBar currentLang={lang} enabledPages={enabledPages} logoUrl={logoUrl} />
+      <NavBar currentLang={lang} enabledPages={enabledPages} logoUrl={logoUrl} mode={mode} />
       <main style={{ paddingTop: 64 }}>{children}</main>
-      <Footer lang={lang} />
+      <Footer lang={lang} mode={mode} />
       <CookieBanner lang={lang} />
       <Script src="https://www.instagram.com/embed.js" strategy="afterInteractive" />
     </>

@@ -39,14 +39,23 @@ interface NavBarProps {
   currentLang: Lang
   enabledPages?: Set<NavPageKey>
   logoUrl?: string
+  mode?: 'platform' | 'gym'
 }
 
-export function NavBar({ currentLang, enabledPages, logoUrl }: NavBarProps) {
+const PLATFORM_NAV_LINKS = [
+  { href: '#for-members', label: 'Sportler', key: 'platform-members' },
+  { href: '#for-gyms', label: 'Gyms', key: 'platform-gyms' },
+] as const
+
+export function NavBar({ currentLang, enabledPages, logoUrl, mode = 'gym' }: NavBarProps) {
   const resolvedLogo = logoUrl ?? gymConfig.logoIcon
   const pathname = usePathname() ?? '/'
   const [open, setOpen] = useState(false)
   const t = translations[currentLang].public.navbar
-  const navLinks = getNavLinks(currentLang, enabledPages)
+  const isPlatform = mode === 'platform'
+  const navLinks = isPlatform
+    ? PLATFORM_NAV_LINKS.map(l => ({ href: l.href, label: l.label, key: l.key as unknown as NavPageKey }))
+    : getNavLinks(currentLang, enabledPages)
   const isPublicOnly = gymConfig.mode === 'public-only'
   const [scrolled, setScrolled] = useState(false)
   const [isMobile, setIsMobile] = useState(false)
@@ -122,19 +131,35 @@ export function NavBar({ currentLang, enabledPages, logoUrl }: NavBarProps) {
                 {t.login}
               </Link>
             )}
-            <Link
-              href="/trial"
-              className="hidden md:inline-flex"
-              style={{
-                alignItems: 'center', justifyContent: 'center',
-                background: C.crimson, padding: '10px 20px', height: 40,
-                fontFamily: 'var(--f-mono)', fontSize: 10, fontWeight: 700,
-                textTransform: 'uppercase', letterSpacing: '0.18em',
-                color: C.chalk, textDecoration: 'none',
-              }}
-            >
-              {t.trialCta}
-            </Link>
+            {isPlatform ? (
+              <a
+                href="#for-gyms"
+                className="hidden md:inline-flex"
+                style={{
+                  alignItems: 'center', justifyContent: 'center',
+                  background: C.crimson, padding: '10px 20px', height: 40,
+                  fontFamily: 'var(--f-mono)', fontSize: 10, fontWeight: 700,
+                  textTransform: 'uppercase', letterSpacing: '0.18em',
+                  color: C.chalk, textDecoration: 'none',
+                }}
+              >
+                Portal eröffnen
+              </a>
+            ) : (
+              <Link
+                href="/trial"
+                className="hidden md:inline-flex"
+                style={{
+                  alignItems: 'center', justifyContent: 'center',
+                  background: C.crimson, padding: '10px 20px', height: 40,
+                  fontFamily: 'var(--f-mono)', fontSize: 10, fontWeight: 700,
+                  textTransform: 'uppercase', letterSpacing: '0.18em',
+                  color: C.chalk, textDecoration: 'none',
+                }}
+              >
+                {t.trialCta}
+              </Link>
+            )}
           </div>
 
           {/* Logo centered */}
@@ -294,19 +319,35 @@ export function NavBar({ currentLang, enabledPages, logoUrl }: NavBarProps) {
               {t.login}
             </Link>
           )}
-          <Link
-            href="/trial"
-            onClick={() => setOpen(false)}
-            style={{
-              display: 'block', textAlign: 'center', padding: '16px 0',
-              background: C.crimson,
-              fontFamily: 'var(--f-mono)', fontSize: 11, fontWeight: 700,
-              textTransform: 'uppercase', letterSpacing: '0.18em',
-              color: C.chalk, textDecoration: 'none',
-            }}
-          >
-            {t.trialCta}
-          </Link>
+          {isPlatform ? (
+            <a
+              href="#for-gyms"
+              onClick={() => setOpen(false)}
+              style={{
+                display: 'block', textAlign: 'center', padding: '16px 0',
+                background: C.crimson,
+                fontFamily: 'var(--f-mono)', fontSize: 11, fontWeight: 700,
+                textTransform: 'uppercase', letterSpacing: '0.18em',
+                color: C.chalk, textDecoration: 'none',
+              }}
+            >
+              Portal eröffnen
+            </a>
+          ) : (
+            <Link
+              href="/trial"
+              onClick={() => setOpen(false)}
+              style={{
+                display: 'block', textAlign: 'center', padding: '16px 0',
+                background: C.crimson,
+                fontFamily: 'var(--f-mono)', fontSize: 11, fontWeight: 700,
+                textTransform: 'uppercase', letterSpacing: '0.18em',
+                color: C.chalk, textDecoration: 'none',
+              }}
+            >
+              {t.trialCta}
+            </Link>
+          )}
           <div style={{ marginTop: 8 }}>
             <LanguageSwitcher currentLang={currentLang} variant="full" />
           </div>

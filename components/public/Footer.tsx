@@ -5,15 +5,82 @@ import { getGymSettings } from '@/lib/gym-settings'
 import { DAY_LABELS_DE, groupIntoRanges } from '@/lib/opening-hours'
 import { translations, type Lang } from '@/lib/i18n'
 import gymConfig from '@/gym.config'
+import { PLATFORM } from '@/lib/platform'
 
 const C = {
   crimson: '#dc2626', chalk: 'var(--pub-text)', muted: 'var(--pub-muted)',
   dim: 'var(--pub-dim2)', ink: 'var(--pub-bg)', border: 'var(--pub-border-lg)',
 }
 
-interface FooterProps { lang: Lang }
+interface FooterProps {
+  lang: Lang
+  mode?: 'platform' | 'gym'
+}
 
-export async function Footer({ lang }: FooterProps) {
+function PlatformFooter({ lang }: { lang: Lang }) {
+  const year = new Date().getFullYear()
+  const t = translations[lang].public.footer
+  return (
+    <footer style={{ background: C.ink, borderTop: `1px solid ${C.border}` }}>
+      <div style={{ maxWidth: 1120, margin: '0 auto', padding: '64px 24px 32px' }}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: 14, marginBottom: 20 }}>
+          <div style={{ width: 10, height: 10, background: C.crimson, borderRadius: '50%' }} />
+          <span style={{
+            fontFamily: 'var(--f-display)', fontSize: 22, fontWeight: 900,
+            letterSpacing: '-0.01em', textTransform: 'uppercase', color: C.chalk,
+          }}>
+            {PLATFORM.name}
+          </span>
+        </div>
+        <p style={{
+          fontFamily: 'var(--f-mono)', fontSize: 12, color: C.muted, letterSpacing: '0.04em',
+          maxWidth: 540, margin: '0 0 32px', lineHeight: 1.65,
+        }}>
+          {PLATFORM.tagline}.
+        </p>
+        <div style={{ display: 'flex', flexWrap: 'wrap', gap: 24 }}>
+          <a href="#for-members" style={{
+            fontFamily: 'var(--f-mono)', fontSize: 11, color: C.muted,
+            textDecoration: 'none', letterSpacing: '0.14em', textTransform: 'uppercase',
+          }}>Für Sportler</a>
+          <a href="#for-gyms" style={{
+            fontFamily: 'var(--f-mono)', fontSize: 11, color: C.muted,
+            textDecoration: 'none', letterSpacing: '0.14em', textTransform: 'uppercase',
+          }}>Für Gyms</a>
+          <Link href="/login" style={{
+            fontFamily: 'var(--f-mono)', fontSize: 11, color: C.muted,
+            textDecoration: 'none', letterSpacing: '0.14em', textTransform: 'uppercase',
+          }}>Login</Link>
+        </div>
+      </div>
+
+      <div style={{ borderTop: `1px solid ${C.border}`, background: 'var(--pub-surface)' }}>
+        <div style={{
+          maxWidth: 1120, margin: '0 auto', padding: '14px 24px',
+          display: 'flex', alignItems: 'center', justifyContent: 'space-between',
+          flexWrap: 'wrap', gap: 8,
+        }}>
+          <span style={{ fontFamily: 'var(--f-mono)', fontSize: 9, color: C.dim, letterSpacing: '0.08em' }}>
+            © {year} {PLATFORM.name}. {t.allRightsReserved}
+          </span>
+          <div style={{ display: 'flex', gap: 20 }}>
+            <Link href="/impressum" style={{ fontFamily: 'var(--f-mono)', fontSize: 9, color: C.dim, textDecoration: 'none', letterSpacing: '0.08em' }}>
+              {t.impressum}
+            </Link>
+            <Link href="/datenschutz" style={{ fontFamily: 'var(--f-mono)', fontSize: 9, color: C.dim, textDecoration: 'none', letterSpacing: '0.08em' }}>
+              {t.privacy}
+            </Link>
+          </div>
+        </div>
+      </div>
+    </footer>
+  )
+}
+
+export async function Footer({ lang, mode = 'gym' }: FooterProps) {
+  if (mode === 'platform') {
+    return <PlatformFooter lang={lang} />
+  }
   const settings = await getGymSettings()
   const year = new Date().getFullYear()
   const t = translations[lang].public.footer
