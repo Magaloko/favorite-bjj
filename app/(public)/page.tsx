@@ -15,6 +15,8 @@ import { TimerPromo } from '@/components/public/TimerPromo'
 import { CountdownStrip } from '@/components/public/CountdownStrip'
 import { SchemaOrg } from '@/components/public/SchemaOrg'
 import { PlatformHero } from '@/components/public/PlatformHero'
+import { ForMembers } from '@/components/public/ForMembers'
+import { FeaturedGyms } from '@/components/public/FeaturedGyms'
 import { ForGymOwners } from '@/components/public/ForGymOwners'
 import { getPricingPlans } from '@/lib/pricing'
 import { getWeekSchedule, getNextClass } from '@/lib/schedule'
@@ -23,7 +25,7 @@ import { resolveLang } from '@/lib/i18n/resolve-lang'
 import { createClient } from '@/lib/supabase/server'
 import { getGymContext } from '@/lib/gym-context'
 import { getGymSettings } from '@/lib/gym-settings'
-import { isPlatformApex } from '@/lib/platform'
+import { isPlatformApex, PLATFORM } from '@/lib/platform'
 import type { Metadata } from 'next'
 
 export const revalidate = 3600
@@ -38,6 +40,17 @@ const SPORT_LABEL: Record<string, string> = {
 
 export async function generateMetadata(): Promise<Metadata> {
   const ctx = await getGymContext()
+
+  // Apex shows the platform pitch — different metadata
+  if (isPlatformApex(ctx.slug)) {
+    return {
+      title: { absolute: `${PLATFORM.name} — ${PLATFORM.tagline}` },
+      description: PLATFORM.heroSubhead,
+      alternates: { canonical: 'https://www.favbjj.at' },
+    }
+  }
+
+  // Subdomain gyms: gym-specific metadata
   const settings = await getGymSettings(ctx.id)
   const sport = SPORT_LABEL[ctx.sport] ?? ctx.sport.toUpperCase()
   const city = settings.city ?? ''
@@ -47,9 +60,7 @@ export async function generateMetadata(): Promise<Metadata> {
     description: settings.hero_tagline ??
       `${sport} lernen bei ${ctx.name}${cityPart ? `, ${city}` : ''}. 1 Woche gratis testen.`,
     alternates: {
-      canonical: ctx.slug === 'favbjj'
-        ? 'https://www.favbjj.at'
-        : `https://${ctx.slug}.favbjj.at`,
+      canonical: `https://${ctx.slug}.favbjj.at`,
     },
   }
 }
@@ -60,30 +71,39 @@ export default async function HomePage() {
 
   if (user) redirect('/dashboard')
 
+  const ctx = await getGymContext()
+
+  // ── Apex (platform pitch only — no gym-specific content) ─────────────────
+  if (isPlatformApex(ctx.slug)) {
+    const settings = await getGymSettings(ctx.id)
+    return (
+      <>
+        <SchemaOrg ctx={ctx} settings={settings} />
+        <PlatformHero />
+        <ForMembers />
+        <FeaturedGyms excludeSlug={ctx.slug} />
+        <ForGymOwners />
+      </>
+    )
+  }
+
+  // ── Subdomain gym (full landing for that gym) ─────────────────────────────
   const rawLang = (await cookies()).get('lang')?.value
   const lang = resolveLang(rawLang)
 
-  const [ctx, schedule, pricingPlans, slides, settings] = await Promise.all([
-    getGymContext(),
+  const [schedule, pricingPlans, slides, settings] = await Promise.all([
     getWeekSchedule(),
     getPricingPlans(),
     getActiveHeroSlides(),
-    (async () => {
-      const ctxInner = await getGymContext()
-      return getGymSettings(ctxInner.id)
-    })(),
+    getGymSettings(ctx.id),
   ])
 
   const nextClass = getNextClass(schedule)
   const enrollmentFee = settings.enrollment_fee ?? 0
 
-  const showPlatformPitch = isPlatformApex(ctx.slug)
-
   return (
     <>
       <SchemaOrg ctx={ctx} settings={settings} />
-      {showPlatformPitch && <PlatformHero />}
-      <div id="gym-landing" />
       <CountdownStrip nextClass={nextClass} />
       <Hero
         slides={slides}
@@ -103,7 +123,6 @@ export default async function HomePage() {
       <BlogSection />
       <InstagramSection />
       <TrialCTA lang={lang} />
-      {showPlatformPitch && <ForGymOwners />}
     </>
   )
 }
