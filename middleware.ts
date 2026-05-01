@@ -1,6 +1,7 @@
 import { createServerClient } from '@supabase/ssr'
 import { NextResponse, type NextRequest } from 'next/server'
 import gymConfig from '@/gym.config'
+import { resolveTenant } from '@/lib/tenant-resolver'
 
 const ADMIN_PUBLIC_WHITELIST = [
   '/admin/gym',
@@ -17,7 +18,19 @@ const MEMBER_PATHS = ['/dashboard', '/buchen', '/gurtel', '/konto', '/skills']
 export async function middleware(request: NextRequest) {
   const { pathname } = request.nextUrl
 
+  // ── Multi-tenant: resolve gym from host ────────────────────────────────
+  const host = request.headers.get('host') ?? ''
+  const tenant = await resolveTenant(host)
+  if (!tenant) {
+    return new NextResponse('Gym not found', { status: 404 })
+  }
+
   let supabaseResponse = NextResponse.next({ request })
+
+  // Stamp tenant headers so Server Components can read them via getGymContext()
+  supabaseResponse.headers.set('x-gym-id', tenant.id)
+  supabaseResponse.headers.set('x-gym-slug', tenant.slug)
+  supabaseResponse.headers.set('x-gym-name', tenant.name)
 
   const supabase = createServerClient(
     process.env.NEXT_PUBLIC_SUPABASE_URL!,
@@ -31,6 +44,10 @@ export async function middleware(request: NextRequest) {
           cookiesToSet.forEach(({ name, value, options }) =>
             supabaseResponse.cookies.set(name, value, options),
           )
+          // Re-stamp tenant headers since the response was just recreated
+          supabaseResponse.headers.set('x-gym-id', tenant.id)
+          supabaseResponse.headers.set('x-gym-slug', tenant.slug)
+          supabaseResponse.headers.set('x-gym-name', tenant.name)
         },
       },
     },
