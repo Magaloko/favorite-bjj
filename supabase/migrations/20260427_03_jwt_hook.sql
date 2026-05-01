@@ -7,8 +7,11 @@
 -- Both paths are tolerant of the other not yet existing during migration sequence:
 --   - JWT may not have the claim yet (returns NULL there, falls through)
 --   - profiles.gym_id may not exist yet (the column-existence check skips the query)
+--
+-- Lives in `public` schema (not `auth`) for Supabase Dashboard SQL Editor compatibility.
+-- RLS policies will reference it as `public.current_gym_id()`.
 
-CREATE OR REPLACE FUNCTION auth.gym_id()
+CREATE OR REPLACE FUNCTION public.current_gym_id()
 RETURNS UUID
 LANGUAGE plpgsql
 STABLE
@@ -39,7 +42,7 @@ BEGIN
 END;
 $$;
 
-GRANT EXECUTE ON FUNCTION auth.gym_id() TO authenticated, anon;
+GRANT EXECUTE ON FUNCTION public.current_gym_id() TO authenticated, anon;
 
-COMMENT ON FUNCTION auth.gym_id() IS
+COMMENT ON FUNCTION public.current_gym_id() IS
   'Returns current user gym_id from JWT app_metadata, fallback to profiles table';

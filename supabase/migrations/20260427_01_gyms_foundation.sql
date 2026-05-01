@@ -8,7 +8,7 @@ CREATE TABLE gyms (
   status       TEXT NOT NULL DEFAULT 'active' CHECK (status IN ('active','suspended','deleted')),
   plan         TEXT NOT NULL DEFAULT 'free' CHECK (plan IN ('free','pro')),
   created_at   TIMESTAMPTZ NOT NULL DEFAULT now(),
-  created_by   UUID REFERENCES auth.users(id)
+  created_by   UUID  -- references auth.users(id); FK omitted for Dashboard SQL Editor compatibility
 );
 
 CREATE INDEX gyms_slug_active_idx ON gyms (slug) WHERE status = 'active';
