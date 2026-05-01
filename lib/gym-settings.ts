@@ -1,4 +1,5 @@
 import { createClient } from '@/lib/supabase/server'
+import { getCurrentGymId } from '@/lib/gym-context'
 import type { Database } from '@/types/supabase'
 import type { Json } from '@/types/supabase'
 
@@ -196,13 +197,18 @@ export function toGymSettings(row: GymSettingsRow): GymSettings {
 /**
  * Load gym settings from the database. Returns a fully typed
  * GymSettings object, falling back to FALLBACK_SETTINGS on error.
+ *
+ * In multi-tenant mode the row is keyed by gym_id (PK). When called
+ * without an explicit gymId, resolves it from the request context.
  */
-export async function getGymSettings(): Promise<GymSettings> {
+export async function getGymSettings(gymId?: string): Promise<GymSettings> {
+  const id = gymId ?? await getCurrentGymId()
   const supabase = await createClient()
-  const { data, error } = await supabase
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  const { data, error } = await (supabase as any)
     .from('gym_settings')
     .select('*')
-    .eq('id', 1)
+    .eq('gym_id', id)
     .maybeSingle()
 
   if (error || !data) {
@@ -210,11 +216,11 @@ export async function getGymSettings(): Promise<GymSettings> {
     return FALLBACK_SETTINGS
   }
 
-  return toGymSettings(data)
+  return toGymSettings(data as GymSettingsRow)
 }
 
 /**
- * Apply a partial patch to gym_settings (row id=1).
+ * Apply a partial patch to gym_settings for the current gym.
  * Only the supplied keys are sent in the UPDATE; the database defaults
  * are preserved for everything else.
  *
@@ -222,15 +228,18 @@ export async function getGymSettings(): Promise<GymSettings> {
  */
 export async function patchGymSettings(
   patch: GymSettingsPatch,
+  gymId?: string,
 ): Promise<{ success?: true; error?: string }> {
+  const id = gymId ?? await getCurrentGymId()
   const supabase = await createClient()
 
   const serialised = serializePatch(patch)
 
-  const { error } = await supabase
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  const { error } = await (supabase as any)
     .from('gym_settings')
     .update(serialised)
-    .eq('id', 1)
+    .eq('gym_id', id)
 
   if (error) {
     console.error('[gym-settings] patchGymSettings error:', error)
