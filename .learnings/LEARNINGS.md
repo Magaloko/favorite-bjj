@@ -327,3 +327,113 @@ For scroll-based visual QA:
 - Pattern-Key: testing.screenshot-lazy-load-timing
 
 ---
+
+## [LRN-20260501-005] best_practice
+
+**Logged**: 2026-05-01T17:30:00Z
+**Priority**: high
+**Status**: resolved
+**Area**: backend
+
+### Summary
+Supabase Dashboard SQL Editor runs as a role without `auth` schema permissions. Migrations that reference `auth.users` (FK) or create functions in `auth.*` schema fail with `42501: permission denied for schema auth`.
+
+### Details
+When applying migrations via Dashboard SQL Editor (rather than `supabase db push` with proper service-role auth):
+- `REFERENCES auth.users(id)` in `CREATE TABLE` → permission denied
+- `CREATE FUNCTION auth.gym_id()` → permission denied
+- Solution: keep all custom code in `public` schema. Drop FKs to auth.users when not strictly needed (use plain UUID column with comment).
+
+### Suggested Action
+For multi-tenant migrations runnable via Dashboard:
+- Custom functions live in `public.*`, not `auth.*`
+- FK to `auth.users` only via `supabase db push` (privileged) or omit entirely
+- RLS policies reference `public.current_gym_id()` not `auth.gym_id()`
+
+### Metadata
+- Source: error
+- Related Files: supabase/migrations/20260427_01_gyms_foundation.sql, lib/rls/auth-helpers.sql
+- Tags: supabase, rls, multi-tenant, migrations
+
+---
+
+## [LRN-20260501-006] best_practice
+
+**Logged**: 2026-05-01T17:30:00Z
+**Priority**: medium
+**Status**: resolved
+**Area**: backend
+
+### Summary
+Migrations applied via Supabase Dashboard SQL Editor are NOT transactional across statements — partial failures leave the DB in inconsistent state. Always make migrations idempotent (`IF NOT EXISTS`, column-existence checks) so re-running is safe.
+
+### Details
+First attempt at `20260427_01_gyms_foundation.sql` failed at the `auth.users` FK reference. The earlier `CREATE TABLE gyms` succeeded and was committed. Re-run failed with `relation "gyms" already exists`.
+
+Fix patterns for multi-tenant migrations:
+- Wrap in `DO $$ ... END $$` blocks with column-existence checks
+- Use `to_regclass('public.tbl') IS NULL` to skip non-existent tables
+- Use `IF NOT EXISTS` on CREATE INDEX/TABLE
+- For PK changes: verify constraint exists before DROP
+- Provide explicit cleanup SQL (`DROP TABLE IF EXISTS ... CASCADE`) to user as fallback
+
+### Metadata
+- Source: error
+- Related Files: supabase/migrations/20260427_05_*..09_*.sql
+- Tags: supabase, idempotent, migrations
+
+---
+
+## [LRN-20260501-007] correction
+
+**Logged**: 2026-05-01T17:30:00Z
+**Priority**: high
+**Status**: resolved
+**Area**: backend
+
+### Summary
+When adding multi-tenant support to existing app, Next.js middleware must NOT be replaced wholesale — it likely contains auth/role guards that need preservation. Merge tenant resolution into existing middleware at the top, then preserve auth flow unchanged.
+
+### Details
+Original implementer subagent prompt instructed creating a fresh `middleware.ts`. Subagent correctly refused — existing `middleware.ts` had 109 lines of Supabase SSR auth, role guards, and white-label redirects.
+
+Pattern that works:
+1. Resolve tenant FIRST (before any DB queries that need RLS context)
+2. 404 if tenant not found
+3. Stamp `x-gym-id`/`slug`/`name` on `supabaseResponse`
+4. Re-stamp inside `cookies.setAll` callback (it reassigns supabaseResponse)
+5. Preserve all existing auth/redirect logic untouched
+
+### Metadata
+- Source: subagent feedback
+- Related Files: middleware.ts
+- Tags: nextjs, middleware, multi-tenant, supabase-ssr
+
+---
+
+## [LRN-20260501-008] knowledge_gap
+
+**Logged**: 2026-05-01T17:30:00Z
+**Priority**: medium
+**Status**: resolved
+**Area**: backend
+
+### Summary
+After applying Supabase migrations without `supabase gen types`, `types/supabase.ts` is stale and TypeScript build breaks with "table not assignable" errors. Project pattern: cast `(supabase as any).from(newTable)` until types regenerated.
+
+### Details
+We applied 9 migrations adding the `gyms` table, `gym_id` columns, etc. Without Docker we can't run `supabase gen types typescript --linked` in the worktree. TypeScript build fails:
+> Argument of type '"gyms"' is not assignable to parameter of type '"profiles" | "class_sessions" | ...'
+
+Workaround pattern (matches existing codebase, see `app/(public)/page.tsx:52`):
+```ts
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+const { data } = await (supabase as any).from('gyms').select(...)
+```
+
+Long-term: regenerate types in CI or document manual regen step. For now, the cast is acceptable — it isolates to specific call sites, doesn't propagate.
+
+### Metadata
+- Source: build error
+- Related Files: lib/gym-context.ts, lib/gym-settings.ts, app/(public)/page.tsx
+- Tags: supabase, typescript, types-stale
