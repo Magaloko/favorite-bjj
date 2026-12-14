@@ -11,6 +11,7 @@ const PRODUCTS = [
     price: 4900,
     sizes: ['XS', 'S', 'M', 'L', 'XL'],
     code: 'RG',
+    image: 'assets/images/product-rashguard.jpg',
     badge: 'Bestseller',
     badgeType: 'red',
   },
@@ -23,6 +24,7 @@ const PRODUCTS = [
     price: 4500,
     sizes: ['S', 'M', 'L', 'XL'],
     code: 'FS',
+    image: 'assets/images/product-shorts.jpg',
     badge: '',
     badgeType: '',
   },
@@ -35,6 +37,7 @@ const PRODUCTS = [
     price: 6900,
     sizes: ['10 oz', '12 oz', '14 oz', '16 oz'],
     code: 'BG',
+    image: 'assets/images/product-gloves.jpg',
     badge: 'Club-Tipp',
     badgeType: 'gold',
   },
@@ -47,6 +50,7 @@ const PRODUCTS = [
     price: 5900,
     sizes: ['128', '140', '152', 'S', 'M', 'L', 'XL'],
     code: 'HD',
+    image: 'assets/images/product-hoodie.jpg',
     badge: 'Neu',
     badgeType: 'gold',
   },
@@ -59,6 +63,7 @@ const PRODUCTS = [
     price: 2500,
     sizes: ['116', '128', '140', '152', '164'],
     code: 'KT',
+    image: 'assets/images/product-kids-tee.jpg',
     badge: 'Kids',
     badgeType: 'red',
   },
@@ -71,6 +76,7 @@ const PRODUCTS = [
     price: 1990,
     sizes: ['Standard'],
     code: 'SET',
+    image: 'assets/images/product-wraps.jpg',
     badge: '',
     badgeType: '',
   },
@@ -118,8 +124,7 @@ function renderProducts() {
   root.innerHTML = list.map((p) => `
     <article class="product-card">
       <div class="product-visual">
-        <strong>${p.code}</strong>
-        <span>${p.subtitle}</span>
+        <img src="${p.image}" alt="${p.name}" width="400" height="400" loading="lazy" />
       </div>
       <div>
         <h3>${p.name}</h3>
