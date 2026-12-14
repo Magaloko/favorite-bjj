@@ -1,0 +1,215 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Mein Kabinett | TBT Fight Club</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@700;800;900&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/assets/styles.css" />
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="/">
+        <span class="brand-badge" aria-hidden="true">
+          <svg viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <rect width="64" height="64" rx="14" fill="#111214" stroke="#D91E2A" stroke-width="2.5" />
+            <path d="M16 18H48L44 43L32 51L20 43L16 18Z" fill="#1B1D22" stroke="#FAF9F7" stroke-width="2" />
+            <text x="32" y="38" text-anchor="middle" fill="#FAF9F7" font-family="Barlow Condensed, Arial, sans-serif" font-weight="900" font-size="18">TBT</text>
+          </svg>
+        </span>
+        <span class="brand-copy">
+          <strong>TBT FIGHT CLUB</strong>
+          <span data-i18n="brand.dashSub">Mein Kabinett</span>
+        </span>
+      </a>
+      <div class="header-actions">
+        <a class="btn btn-gold btn-sm" id="admin-link" href="/admin" style="display:none;" data-i18n="nav.admin">Trainer-Panel</a>
+        <a class="btn btn-ghost btn-sm hide-mobile" href="/" data-i18n="nav.shopInfo">Shop &amp; Info</a>
+        <button class="btn btn-ghost btn-sm" type="button" id="logout-btn" data-i18n="nav.logout">Abmelden</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="section">
+    <div class="container" style="display:grid; gap:24px;">
+      <div class="section-head" style="margin-bottom:0;">
+        <span class="eyebrow" data-i18n="dash.eyebrow">Mitglieder-Bereich</span>
+        <h2 id="welcome-title">Lade Profil…</h2>
+        <p class="section-sub" id="welcome-sub" data-i18n="dash.sub">Scanne beim Training den QR-Code vom Trainer — dein Besuch wird automatisch hier gezählt.</p>
+      </div>
+
+      <div class="grid-2" style="grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));">
+        <div class="card card-accent-red">
+          <span class="eyebrow" data-i18n="dash.totalLabel">Trainings gesamt</span>
+          <div class="price-big" id="stat-total" style="margin-top:0;">–</div>
+          <p class="small muted" data-i18n="dash.totalSub">Alle erfassten QR-Check-Ins</p>
+        </div>
+        <div class="card card-accent-gold">
+          <span class="eyebrow eyebrow-gold" data-i18n="dash.monthLabel">Diesen Monat</span>
+          <div class="price-big" id="stat-month" style="margin-top:0; color:var(--gold-light);">–</div>
+          <p class="small muted" data-i18n="dash.monthSub">Besuche im laufenden Monat</p>
+        </div>
+      </div>
+
+      <div class="card card-accent-red" id="membership-card">
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
+          <div>
+            <span class="eyebrow eyebrow-gold">Mitgliedschaft &amp; Beiträge</span>
+            <h3 id="sub-title">Lade Tarif…</h3>
+            <p class="small muted" id="sub-meta" style="margin-top:2px;"></p>
+          </div>
+          <span class="pill pill-gold" id="pay-open-badge">Prüfe…</span>
+        </div>
+        <div id="bank-info-box" style="display:none;margin-top:12px;padding:12px;border-radius:10px;border:1px solid var(--border-strong);background:var(--bg);font-size:0.86rem;"></div>
+        <div id="member-payments-list" style="margin-top:12px;display:grid;gap:8px;"></div>
+      </div>
+
+      <div class="card">
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px;">
+          <div>
+            <span class="eyebrow eyebrow-gold" data-i18n="dash.histEyebrow">Check-In Historie</span>
+            <h3 data-i18n="dash.histTitle">Deine letzten Trainings</h3>
+          </div>
+          <a class="btn btn-red btn-sm" href="/scan" data-i18n="dash.scanBtn">QR-Code öffnen</a>
+        </div>
+
+        <div class="schedule-wrap" style="margin-top:12px;">
+          <table class="schedule-table">
+            <thead>
+              <tr>
+                <th data-i18n="dash.thDate">Datum &amp; Zeit</th>
+                <th data-i18n="dash.thSession">Training</th>
+                <th data-i18n="dash.thLocation">Standort</th>
+              </tr>
+            </thead>
+            <tbody id="history-body">
+              <tr><td colspan="3" class="muted">Lade Trainings…</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <script src="/assets/i18n.js"></script>
+  <script src="/assets/auth.js"></script>
+  <script>
+    document.getElementById('logout-btn').addEventListener('click', () => window.TBTAuth.signOut());
+
+    async function load() {
+      if (!window.TBTAuth.getAccessToken()) {
+        window.location.href = '/login?next=/dashboard';
+        return;
+      }
+      const r = await window.TBTAuth.apiFetch('/api/me');
+      if (r.status === 401) {
+        window.location.href = '/login?next=/dashboard';
+        return;
+      }
+      const data = await r.json();
+      const p = data.profile || {};
+      document.getElementById('welcome-title').textContent = window.TBTI18n.t('dash.hello', { name: p.full_name || 'Member' });
+      document.getElementById('stat-total').textContent = String(data.stats?.total ?? 0);
+      document.getElementById('stat-month').textContent = String(data.stats?.thisMonth ?? 0);
+
+      if (['owner', 'coach', 'trainer', 'developer'].includes(p.role)) {
+        document.getElementById('admin-link').style.display = 'inline-flex';
+      }
+
+      // Membership & Payments
+      const CAT_LABELS = { students: 'Studenten', adults: 'Erwachsene', kids: 'Kinder' };
+      const METHOD_LABELS = { bar: 'Bar', ueberweisung: 'Überweisung / Karte', karte: 'Karte (vor Ort)', sepa: 'SEPA' };
+      const STATUS_LABELS = { pending: 'Offen', awaiting_confirmation: 'Prüfung', paid: 'Bezahlt', partial: 'Teilzahlung', overdue: 'Überfällig', waived: 'Erlassen' };
+      const fmtEur = (n) => new Intl.NumberFormat('de-AT', { style: 'currency', currency: 'EUR' }).format(Number(n || 0));
+      const sub = data.subscription;
+      const openTotal = Number(data.openTotal || 0);
+      document.getElementById('sub-title').textContent = sub
+        ? `${CAT_LABELS[sub.category] || sub.category} · ${fmtEur(sub.price_per_month)} / Mon.`
+        : 'Kein aktiver Tarif hinterlegt';
+      document.getElementById('sub-meta').textContent = [
+        sub && sub.payment_method ? `Zahlungsart: ${METHOD_LABELS[sub.payment_method] || sub.payment_method}` : '',
+        p.created_at ? `Registriert: ${window.TBTAuth.fmtDateTime(p.created_at)}` : '',
+      ].filter(Boolean).join(' · ');
+
+      const badge = document.getElementById('pay-open-badge');
+      if (openTotal > 0) {
+        badge.className = 'pill pill-red';
+        badge.textContent = `Offene Beiträge: ${fmtEur(openTotal)}`;
+      } else {
+        badge.className = 'pill pill-gold';
+        badge.textContent = 'Alle Beiträge bezahlt';
+      }
+
+      const bank = data.bankInfo;
+      const bankBox = document.getElementById('bank-info-box');
+      if (bank && (bank.bank_iban || bank.bank_account_holder)) {
+        bankBox.style.display = 'block';
+        bankBox.innerHTML = [
+          '<strong>Überweisung / Karte oder Bar im Training</strong>',
+          bank.bank_account_holder ? `Empfänger: ${bank.bank_account_holder}` : '',
+          bank.bank_iban ? `IBAN: <code>${bank.bank_iban}</code>` : '',
+          bank.bank_bic ? `BIC: <code>${bank.bank_bic}</code>` : '',
+          bank.payment_instructions || '',
+        ].filter(Boolean).join('<br>');
+      } else {
+        bankBox.style.display = 'none';
+      }
+
+      const payList = document.getElementById('member-payments-list');
+      const payments = data.payments || [];
+      if (!payments.length) {
+        payList.innerHTML = '<p class="small muted">Noch keine Zahlungen erfasst.</p>';
+      } else {
+        payList.innerHTML = payments.map((pay) => {
+          const canReport = ['pending', 'overdue', 'partial'].includes(pay.status);
+          const period = pay.month ? `${String(pay.month).padStart(2, '0')}/${pay.year}` : String(pay.year);
+          const amt = canReport ? Math.max(0, Number(pay.expected_amount || 0) - Number(pay.amount || 0)) : Number(pay.amount || 0);
+          return `
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;padding:10px 12px;border-radius:10px;border:1px solid var(--border);background:var(--bg);font-size:0.86rem;">
+              <div>
+                <strong>${period} · ${fmtEur(amt)}</strong>
+                <div class="small muted">${METHOD_LABELS[pay.payment_method] || '—'} · ${pay.paid_at ? `Bezahlt: ${window.TBTAuth.fmtDateTime(pay.paid_at)}` : (pay.due_date ? `Fällig: ${pay.due_date}` : '—')}</div>
+                ${pay.reference_code && canReport ? `<div class="small muted">Verwendungszweck: <code>${pay.reference_code}</code></div>` : ''}
+              </div>
+              <div style="display:flex;gap:8px;align-items:center;">
+                <span class="pill ${pay.status === 'paid' ? 'pill-gold' : (pay.status === 'overdue' ? 'pill-red' : 'pill-gold')}">${STATUS_LABELS[pay.status] || pay.status}</span>
+                ${canReport ? `<button type="button" class="btn btn-red btn-sm" data-transfer-sent="${pay.id}">Ich habe überwiesen</button>` : ''}
+              </div>
+            </div>
+          `;
+        }).join('');
+        payList.querySelectorAll('[data-transfer-sent]').forEach((btn) => {
+          btn.addEventListener('click', async () => {
+            const res = await window.TBTAuth.apiFetch(`/api/me/payments/${encodeURIComponent(btn.dataset.transferSent)}/transfer-sent`, { method: 'POST' });
+            if (!res.ok) {
+              const e = await res.json().catch(() => ({}));
+              alert(e.error || 'Fehler');
+              return;
+            }
+            await load();
+          });
+        });
+      }
+
+      const tbody = document.getElementById('history-body');
+      const rows = data.attendances || [];
+      if (!rows.length) {
+        tbody.innerHTML = `<tr><td colspan="3" class="muted">${window.TBTI18n.t('dash.empty')}</td></tr>`;
+        return;
+      }
+      tbody.innerHTML = rows.map((row) => `
+        <tr>
+          <td><span class="time-badge gold">${window.TBTAuth.fmtDateTime(row.checked_in_at)}</span></td>
+          <td><strong>${row.session_name}</strong></td>
+          <td class="muted">${row.location}</td>
+        </tr>
+      `).join('');
+    }
+    if (window.TBTI18n) window.TBTI18n.onChange(() => load());
+    load();
+  </script>
+</body>
+</html>

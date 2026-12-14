@@ -1,0 +1,618 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Trainer-Panel &amp; Mitglieder | TBT Fight Club</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@700;800;900&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/assets/styles.css" />
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="/">
+        <span class="brand-badge" aria-hidden="true">
+          <svg viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <rect width="64" height="64" rx="14" fill="#111214" stroke="#D91E2A" stroke-width="2.5" />
+            <path d="M16 18H48L44 43L32 51L20 43L16 18Z" fill="#1B1D22" stroke="#FAF9F7" stroke-width="2" />
+            <text x="32" y="38" text-anchor="middle" fill="#FAF9F7" font-family="Barlow Condensed, Arial, sans-serif" font-weight="900" font-size="18">TBT</text>
+          </svg>
+        </span>
+        <span class="brand-copy">
+          <strong>TBT FIGHT CLUB</strong>
+          <span>Owner &amp; Trainer · Mitglieder &amp; QR</span>
+        </span>
+      </a>
+      <div class="header-actions">
+        <a class="btn btn-ghost btn-sm hide-mobile" href="/dashboard">Mein Kabinett</a>
+        <button class="btn btn-ghost btn-sm" type="button" id="logout-btn">Abmelden</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="section">
+    <div class="container" style="display:grid; grid-template-columns:minmax(0, 1fr); gap:20px;">
+      <div class="section-head" style="margin-bottom:0;">
+        <span class="eyebrow eyebrow-gold">Owner &amp; Trainer</span>
+        <h2>Mitglieder, Einmal-Codes &amp; Live QR-Check-In</h2>
+        <p class="section-sub">Lege neue Mitglieder mit Einmal-Einladungscode an (wird nach erstem Login automatisch deaktiviert) und steuere den Live-QR-Check-In.</p>
+      </div>
+
+      <!-- Create Member (Owner/Developer only) -->
+      <div class="card card-accent-gold" id="create-member-card" style="display:none;">
+        <span class="eyebrow eyebrow-gold">Neues Mitglied</span>
+        <h3>Mitglied anlegen &amp; Einmal-Code erstellen</h3>
+        <p class="small muted" style="margin-top:2px;">Ohne E-Mail (z. B. bei Kindern)? Einfach die <strong>Telefonnummer</strong> (z. B. der Eltern) eintragen — der Login erfolgt über den Einmal-Code.</p>
+        <form id="new-member-form" class="admin-form-grid">
+          <div>
+            <label class="small muted" for="nm-name">Vollständiger Name *</label>
+            <input id="nm-name" type="text" required placeholder="z. B. Max Mustermann" style="width:100%;margin-top:6px;padding:10px 12px;border-radius:8px;border:1px solid var(--border-strong);background:var(--bg);color:var(--text);" />
+          </div>
+          <div>
+            <label class="small muted" for="nm-phone">Telefonnummer / WhatsApp</label>
+            <input id="nm-phone" type="tel" placeholder="+43 676 ..." style="width:100%;margin-top:6px;padding:10px 12px;border-radius:8px;border:1px solid var(--border-strong);background:var(--bg);color:var(--text);" />
+          </div>
+          <div>
+            <label class="small muted" for="nm-email">E-Mail (optional)</label>
+            <input id="nm-email" type="email" placeholder="leer lassen falls keine E-Mail" style="width:100%;margin-top:6px;padding:10px 12px;border-radius:8px;border:1px solid var(--border-strong);background:var(--bg);color:var(--text);" />
+          </div>
+          <button class="btn btn-red" type="submit" id="nm-submit" style="width:100%;">+ Neues Mitglied</button>
+        </form>
+        <div id="nm-error" style="display:none;margin-top:12px;padding:10px 12px;border-radius:10px;background:rgba(217,30,42,0.16);border:1px solid rgba(217,30,42,0.45);color:#ff9ea4;font-size:0.88rem;"></div>
+        <div id="nm-result" style="display:none;margin-top:16px;padding:16px;border-radius:12px;background:var(--bg);border:1px solid var(--border-strong);">
+          <div style="display:flex;flex-wrap:wrap;gap:20px;align-items:center;">
+            <img id="nm-qr" alt="Invite QR Code" width="140" height="140" style="background:#fff;padding:8px;border-radius:10px;" />
+            <div style="flex:1;min-width:0;">
+              <p class="small muted" style="margin:0 0 4px;">Einmal-Code für <strong id="nm-res-name"></strong>:</p>
+              <p id="nm-res-code" style="font-size:1.8rem;font-weight:900;letter-spacing:0.16em;margin:0 0 6px;color:var(--gold);"></p>
+              <p class="small muted" id="nm-res-url" style="word-break:break-all;margin:0 0 10px;"></p>
+              <button type="button" class="btn btn-ghost btn-sm" id="nm-copy-btn">Link kopieren</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Payments & Open Dues (Owner/Developer only) -->
+      <div class="card card-accent-red" id="payments-card" style="display:none;">
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;">
+          <div>
+            <span class="eyebrow">Zahlungen &amp; Offene Beiträge</span>
+            <h3>Barzahlung, Überweisung / Karte &amp; Prüf-Warteschlange</h3>
+          </div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <span class="pill pill-gold" id="pay-kpi-collected">Bezahlt: €0</span>
+            <span class="pill pill-red" id="pay-kpi-open">Offen: €0</span>
+            <span class="pill pill-gold" id="pay-kpi-awaiting">Prüfung: 0</span>
+          </div>
+        </div>
+        <div id="pay-migration-warning" style="display:none;margin-top:10px;padding:10px 12px;border-radius:10px;background:rgba(217,30,42,0.16);border:1px solid rgba(217,30,42,0.45);color:#ff9ea4;font-size:0.86rem;"></div>
+        <div id="pay-awaiting-box" style="display:none;margin-top:12px;">
+          <p class="small" style="font-weight:700;color:var(--gold);margin:0 0 8px;">Wartet auf Bestätigung (Überweisung / Bar vom Trainer)</p>
+          <div id="pay-awaiting-list" style="display:grid;gap:8px;"></div>
+        </div>
+        <form id="new-payment-form" class="admin-form-grid" style="margin-top:14px;">
+          <div>
+            <label class="small muted" for="np-member">Mitglied</label>
+            <select id="np-member" required style="width:100%;margin-top:6px;padding:10px 12px;border-radius:8px;border:1px solid var(--border-strong);background:var(--bg);color:var(--text);"></select>
+          </div>
+          <div>
+            <label class="small muted" for="np-method">Zahlungsart</label>
+            <select id="np-method" style="width:100%;margin-top:6px;padding:10px 12px;border-radius:8px;border:1px solid var(--border-strong);background:var(--bg);color:var(--text);">
+              <option value="bar">Bar</option>
+              <option value="ueberweisung">Überweisung / Karte</option>
+              <option value="karte">Karte (vor Ort)</option>
+              <option value="sepa">SEPA</option>
+            </select>
+          </div>
+          <div>
+            <label class="small muted" for="np-amount">Betrag (€)</label>
+            <input id="np-amount" type="number" step="0.01" min="0" required placeholder="80" style="width:100%;margin-top:6px;padding:10px 12px;border-radius:8px;border:1px solid var(--border-strong);background:var(--bg);color:var(--text);" />
+          </div>
+          <div>
+            <label class="small muted" for="np-status">Status</label>
+            <select id="np-status" style="width:100%;margin-top:6px;padding:10px 12px;border-radius:8px;border:1px solid var(--border-strong);background:var(--bg);color:var(--text);">
+              <option value="paid">Bezahlt (jetzt)</option>
+              <option value="overdue">Offen / Überfällig</option>
+              <option value="pending">Offen (fällig)</option>
+              <option value="partial">Teilzahlung</option>
+              <option value="waived">Erlassen</option>
+            </select>
+          </div>
+          <div>
+            <label class="small muted" for="np-month">Monat</label>
+            <input id="np-month" type="month" style="width:100%;margin-top:6px;padding:10px 12px;border-radius:8px;border:1px solid var(--border-strong);background:var(--bg);color:var(--text);" />
+          </div>
+          <button class="btn btn-red" type="submit" id="np-submit">Zahlung speichern</button>
+        </form>
+      </div>
+
+      <!-- Members Table -->
+      <div class="card">
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;">
+          <div>
+            <span class="eyebrow eyebrow-gold">Anwesenheits-Übersicht</span>
+            <h3>Mitglieder, Tarife &amp; Besuche</h3>
+          </div>
+          <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;">
+            <label id="only-open-wrap" style="display:none;font-size:0.8rem;cursor:pointer;align-items:center;gap:6px;">
+              <input type="checkbox" id="only-open-filter" /> Nur offene Beiträge
+            </label>
+            <span class="pill pill-gold" id="member-count-pill">0 Mitglieder</span>
+          </div>
+        </div>
+        <div class="schedule-wrap" style="margin-top:10px;">
+          <table class="schedule-table">
+            <thead>
+              <tr>
+                <th>Name</th>
+                <th>Kontakt (E-Mail / Telefon)</th>
+                <th>Registriert am</th>
+                <th id="th-tariff">Tarif / Status</th>
+                <th id="th-open" style="display:none;">Offene Beiträge</th>
+                <th>Rolle</th>
+                <th>Einladungscode</th>
+                <th>Trainings</th>
+                <th>Letzter Check-In</th>
+                <th>Aktion</th>
+              </tr>
+            </thead>
+            <tbody id="members-body">
+              <tr><td colspan="10" class="muted">Lade Mitglieder…</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="grid-2" style="align-items:start;">
+        <!-- Live QR Box -->
+        <div class="card" style="align-items:center; text-align:center;">
+          <span class="pill pill-gold" id="qr-session-label">Training wählen</span>
+          <div style="background:#fff; padding:14px; border-radius:16px; display:inline-flex; align-items:center; justify-content:center; width:100%; max-width:268px; aspect-ratio:1 / 1; margin:8px 0;">
+            <img id="qr-img" alt="TBT Check-In QR Code" width="240" height="240" style="display:none; width:100%; max-width:240px; height:auto;" />
+            <span id="qr-placeholder" class="muted" style="color:#333;">Wähle rechts eine Session</span>
+          </div>
+          <div style="width:100%; max-width:280px;">
+            <div style="height:6px; background:rgba(255,255,255,0.12); border-radius:999px; overflow:hidden;">
+              <div id="qr-bar" style="height:100%; width:100%; background:var(--red); transition:width 1s linear;"></div>
+            </div>
+            <p class="small muted" id="qr-timer" style="margin-top:6px;">–</p>
+          </div>
+          <a id="qr-direct-link" class="btn btn-ghost btn-sm" href="#" target="_blank" rel="noopener" style="display:none;">Check-In-Link testen</a>
+        </div>
+
+        <!-- Sessions list -->
+        <div class="card">
+          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
+            <div>
+              <span class="eyebrow">Trainingsplan</span>
+              <h3>Sessions (heute &amp; kommend)</h3>
+            </div>
+            <span class="pill pill-red" id="total-checkins-pill">0 Check-Ins</span>
+          </div>
+          <div id="sessions-list" style="display:grid; gap:10px; max-height:420px; overflow-y:auto;"></div>
+        </div>
+      </div>
+
+      <!-- Create Session -->
+      <div class="card">
+        <span class="eyebrow">Schnell anlegen</span>
+        <h3>Neue Trainingseinheit erstellen</h3>
+        <form id="new-session-form" class="admin-form-grid">
+          <div>
+            <label class="small muted" for="ns-type">Gruppe</label>
+            <select id="ns-type" required style="width:100%;margin-top:6px;padding:10px 12px;border-radius:8px;border:1px solid var(--border-strong);background:var(--bg);color:var(--text);"></select>
+          </div>
+          <div>
+            <label class="small muted" for="ns-start">Datum &amp; Uhrzeit</label>
+            <input id="ns-start" type="datetime-local" required style="width:100%;margin-top:6px;padding:10px 12px;border-radius:8px;border:1px solid var(--border-strong);background:var(--bg);color:var(--text);" />
+          </div>
+          <div>
+            <label class="small muted" for="ns-duration">Dauer (Min.)</label>
+            <input id="ns-duration" type="number" value="60" min="30" max="180" style="width:100%;margin-top:6px;padding:10px 12px;border-radius:8px;border:1px solid var(--border-strong);background:var(--bg);color:var(--text);" />
+          </div>
+          <button class="btn btn-red" type="submit">Session hinzufügen</button>
+        </form>
+      </div>
+    </div>
+  </main>
+
+  <script src="/assets/auth.js"></script>
+  <script>
+    document.getElementById('logout-btn').addEventListener('click', () => window.TBTAuth.signOut());
+
+    let selectedSessionId = null;
+    let secondsLeft = 0;
+    let windowSeconds = 120;
+    let ticker = null;
+    let lastInviteUrl = '';
+
+    function esc(str) {
+      return String(str ?? '').replace(/[&<>"']/g, (c) => ({
+        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;',
+      }[c]));
+    }
+
+    function showInviteResult(name, code, url) {
+      lastInviteUrl = url;
+      document.getElementById('nm-res-name').textContent = name;
+      document.getElementById('nm-res-code').textContent = code;
+      document.getElementById('nm-res-url').textContent = url;
+      document.getElementById('nm-qr').src = `https://api.qrserver.com/v1/create-qr-code/?size=220x220&data=${encodeURIComponent(url)}`;
+      document.getElementById('nm-result').style.display = 'block';
+    }
+
+    document.getElementById('nm-copy-btn').addEventListener('click', async () => {
+      if (!lastInviteUrl) return;
+      try {
+        await navigator.clipboard.writeText(lastInviteUrl);
+        document.getElementById('nm-copy-btn').textContent = 'Kopiert ✓';
+        setTimeout(() => { document.getElementById('nm-copy-btn').textContent = 'Link kopieren'; }, 2000);
+      } catch {
+        prompt('Einladungslink kopieren:', lastInviteUrl);
+      }
+    });
+
+    async function refreshQR() {
+      if (!selectedSessionId) return;
+      const r = await window.TBTAuth.apiFetch(`/api/qr?sessionId=${encodeURIComponent(selectedSessionId)}`);
+      if (!r.ok) return;
+      const data = await r.json();
+      secondsLeft = data.secondsLeft || 120;
+      windowSeconds = data.windowSeconds || 120;
+
+      const img = document.getElementById('qr-img');
+      const ph = document.getElementById('qr-placeholder');
+      const link = document.getElementById('qr-direct-link');
+      img.src = `https://api.qrserver.com/v1/create-qr-code/?size=280x280&data=${encodeURIComponent(data.url)}`;
+      img.style.display = 'block';
+      ph.style.display = 'none';
+      link.href = data.url;
+      link.style.display = 'inline-flex';
+      updateTimerUI();
+    }
+
+    function updateTimerUI() {
+      const pct = Math.max(0, Math.min(100, (secondsLeft / windowSeconds) * 100));
+      document.getElementById('qr-bar').style.width = `${pct}%`;
+      document.getElementById('qr-timer').textContent = `Neuer QR-Code in ${secondsLeft} Sek.`;
+    }
+
+    function startTicker() {
+      if (ticker) clearInterval(ticker);
+      ticker = setInterval(() => {
+        if (!selectedSessionId) return;
+        secondsLeft -= 1;
+        if (secondsLeft <= 0) {
+          refreshQR();
+        } else {
+          updateTimerUI();
+        }
+      }, 1000);
+    }
+
+    function selectSession(s) {
+      selectedSessionId = s.id;
+      document.getElementById('qr-session-label').textContent = `${s.name} · ${window.TBTAuth.fmtDateTime(s.starts_at)}`;
+      document.querySelectorAll('[data-session-btn]').forEach((b) => {
+        b.style.borderColor = b.dataset.sessionBtn === s.id ? 'var(--gold)' : 'var(--border)';
+      });
+      refreshQR();
+    }
+
+    async function regenerateCode(profileId, name) {
+      const r = await window.TBTAuth.apiFetch(`/api/admin/members/${encodeURIComponent(profileId)}/invite`, { method: 'POST' });
+      const data = await r.json().catch(() => ({}));
+      if (!r.ok) {
+        alert(data.error || 'Code konnte nicht erneuert werden.');
+        return;
+      }
+      showInviteResult(name, data.inviteCode, data.inviteUrl);
+      await loadOverview();
+    }
+
+    async function loadOverview() {
+      if (!window.TBTAuth.getAccessToken()) {
+        window.location.href = '/login?next=' + encodeURIComponent(window.location.pathname);
+        return;
+      }
+      const r = await window.TBTAuth.apiFetch('/api/admin/overview');
+      if (r.status === 401) {
+        window.location.href = '/login?next=' + encodeURIComponent(window.location.pathname);
+        return;
+      }
+      if (r.status === 403) {
+        window.location.href = '/dashboard';
+        return;
+      }
+      const data = await r.json();
+      const isOwner = Boolean(data.isOwner);
+      const CAT_LABELS = { students: 'Student', adults: 'Erwachsene', kids: 'Kinder' };
+      const METHOD_LABELS = { bar: 'Bar', ueberweisung: 'Überweisung / Karte', karte: 'Karte', sepa: 'SEPA' };
+      const fmtEur = (n) => new Intl.NumberFormat('de-AT', { style: 'currency', currency: 'EUR' }).format(Number(n || 0));
+
+      document.getElementById('create-member-card').style.display = isOwner ? 'flex' : 'none';
+      document.getElementById('payments-card').style.display = isOwner ? 'flex' : 'none';
+      document.getElementById('th-open').style.display = isOwner ? '' : 'none';
+      document.getElementById('only-open-wrap').style.display = isOwner ? 'inline-flex' : 'none';
+      document.getElementById('total-checkins-pill').textContent = `${data.totalCheckins || 0} Check-Ins`;
+
+      const typeSelect = document.getElementById('ns-type');
+      typeSelect.innerHTML = (data.classTypes || []).map((c) => `<option value="${esc(c.id)}">${esc(c.name)}</option>`).join('');
+
+      const listEl = document.getElementById('sessions-list');
+      const sessions = data.sessions || [];
+      if (!sessions.length) {
+        listEl.innerHTML = '<p class="muted small">Keine kommenden Sessions gefunden.</p>';
+      } else {
+        listEl.innerHTML = sessions.map((s) => `
+          <button type="button" data-session-btn="${esc(s.id)}" style="text-align:left;width:100%;padding:12px 14px;border-radius:12px;border:1px solid var(--border);background:var(--bg);color:var(--text);cursor:pointer;display:flex;justify-content:space-between;align-items:center;gap:12px;">
+            <div>
+              <strong>${esc(s.name)}</strong>
+              <div class="small muted">${window.TBTAuth.fmtDateTime(s.starts_at)}</div>
+            </div>
+            <span class="time-badge gold">${s.checkin_count} da</span>
+          </button>
+        `).join('');
+        sessions.forEach((s) => {
+          listEl.querySelector(`[data-session-btn="${s.id}"]`).addEventListener('click', () => selectSession(s));
+        });
+        if (!selectedSessionId) selectSession(sessions[0]);
+      }
+
+      const allMembers = data.members || [];
+      const onlyOpen = isOwner && document.getElementById('only-open-filter').checked;
+      const members = onlyOpen ? allMembers.filter((m) => Number(m.open_total || 0) > 0) : allMembers;
+      document.getElementById('member-count-pill').textContent = `${members.length} Mitglied${members.length !== 1 ? 'er' : ''}`;
+
+      const npMember = document.getElementById('np-member');
+      if (isOwner && npMember) {
+        npMember.innerHTML = allMembers.map((m) => `<option value="${esc(m.id)}">${esc(m.full_name)}</option>`).join('');
+        const npMonth = document.getElementById('np-month');
+        if (!npMonth.value) npMonth.value = new Date().toISOString().slice(0, 7);
+      }
+
+      const mBody = document.getElementById('members-body');
+      function formatContact(m) {
+        const email = String(m.email || '');
+        const isInternal = /@(tbt|fbjj)\.internal$/i.test(email);
+        const parts = [];
+        if (m.phone) parts.push(`<strong>${esc(m.phone)}</strong>`);
+        if (email && !isInternal) parts.push(esc(email));
+        return parts.length ? parts.join('<br>') : '<span class="muted">—</span>';
+      }
+      function formatTariff(m) {
+        if (!isOwner) {
+          const st = m.access_status || 'none';
+          if (st === 'active') return '<span class="pill pill-gold">Aktiv</span>';
+          if (st === 'paused') return '<span class="muted">Pausiert</span>';
+          return '<span class="muted">—</span>';
+        }
+        const sub = m.subscription;
+        if (!sub) return '<span class="muted">Kein Tarif</span>';
+        const pm = sub.payment_method ? ` · ${METHOD_LABELS[sub.payment_method] || sub.payment_method}` : '';
+        return `<strong>${esc(CAT_LABELS[sub.category] || sub.category)}</strong><br><span class="small muted">${fmtEur(sub.price_per_month)}/Mon.${esc(pm)}</span>`;
+      }
+      mBody.innerHTML = members.map((m) => `
+        <tr>
+          <td><strong>${esc(m.full_name)}</strong></td>
+          <td class="muted">${formatContact(m)}</td>
+          <td class="small muted">${m.created_at ? window.TBTAuth.fmtDateTime(m.created_at) : '—'}</td>
+          <td>${formatTariff(m)}</td>
+          ${isOwner ? `<td>${Number(m.open_total || 0) > 0 ? `<strong style="color:#ff6b74;">${fmtEur(m.open_total)}</strong>` : '<span class="muted">€0</span>'}${m.last_paid_at ? `<div class="small muted">Zuletzt: ${window.TBTAuth.fmtDateTime(m.last_paid_at)}</div>` : ''}</td>` : ''}
+          <td><span class="pill ${m.role === 'owner' || m.role === 'developer' ? 'pill-gold' : 'pill-red'}">${esc(m.role)}</span></td>
+          <td>${m.invite_code ? `<code style="color:var(--gold);font-weight:700;">${esc(m.invite_code)}</code>` : '<span class="muted">Eingelöst / kein Code</span>'}</td>
+          <td><strong>${m.checkin_count}</strong></td>
+          <td class="muted">${m.last_checkin_at ? window.TBTAuth.fmtDateTime(m.last_checkin_at) : '—'}</td>
+          <td style="display:flex;gap:6px;flex-wrap:wrap;">
+            <button type="button" class="btn btn-ghost btn-sm" data-cash-id="${esc(m.id)}" data-cash-name="${esc(m.full_name)}">Bar €</button>
+            ${isOwner ? `<button type="button" class="btn btn-ghost btn-sm" data-tariff-id="${esc(m.id)}" data-tariff-name="${esc(m.full_name)}">Tarif</button>` : ''}
+            ${isOwner ? `<button type="button" class="btn btn-ghost btn-sm" data-regen-id="${esc(m.id)}" data-regen-name="${esc(m.full_name)}">Code</button>` : ''}
+          </td>
+        </tr>
+      `).join('');
+
+      mBody.querySelectorAll('[data-cash-id]').forEach((btn) => {
+        btn.addEventListener('click', async () => {
+          const raw = prompt(`Barzahlung von ${btn.dataset.cashName} (€):`, '80');
+          if (!raw) return;
+          const amount = Number(String(raw).replace(',', '.'));
+          if (!Number.isFinite(amount) || amount <= 0) { alert('Ungültiger Betrag'); return; }
+          const now = new Date();
+          const res = await window.TBTAuth.apiFetch('/api/staff/cash-payment', {
+            method: 'POST',
+            body: JSON.stringify({
+              profile_id: btn.dataset.cashId,
+              year: now.getFullYear(),
+              month: now.getMonth() + 1,
+              amount,
+            }),
+          });
+          const d = await res.json().catch(() => ({}));
+          if (!res.ok) { alert(d.error || 'Fehler'); return; }
+          alert(d.status === 'paid' ? `€${amount} Bar bestätigt.` : `€${amount} Bar zur Bestätigung an Owner gemeldet.`);
+          await loadOverview();
+        });
+      });
+
+      if (isOwner) {
+        mBody.querySelectorAll('[data-regen-id]').forEach((btn) => {
+          btn.addEventListener('click', () => regenerateCode(btn.dataset.regenId, btn.dataset.regenName));
+        });
+        mBody.querySelectorAll('[data-tariff-id]').forEach((btn) => {
+          btn.addEventListener('click', async () => {
+            const m = allMembers.find((x) => x.id === btn.dataset.tariffId);
+            const cur = m?.subscription;
+            const category = prompt('Kategorie (adults / students / kids):', cur?.category || 'adults');
+            if (!category) return;
+            const priceRaw = prompt('Preis pro Monat (€):', String(cur?.price_per_month ?? 80));
+            if (!priceRaw) return;
+            const method = prompt('Zahlungsart (bar / ueberweisung / karte / sepa):', cur?.payment_method || 'bar');
+            if (!method) return;
+            const res = await window.TBTAuth.apiFetch('/api/admin/subscriptions', {
+              method: 'POST',
+              body: JSON.stringify({
+                ...(cur?.id ? { id: cur.id } : {}),
+                profile_id: btn.dataset.tariffId,
+                category: category.trim(),
+                duration_months: Number(cur?.duration_months || 1),
+                price_per_month: Number(String(priceRaw).replace(',', '.')),
+                payment_method: method.trim(),
+                status: 'active',
+              }),
+            });
+            const d = await res.json().catch(() => ({}));
+            if (!res.ok) { alert(d.error || 'Fehler'); return; }
+            await loadOverview();
+          });
+        });
+        await loadPayments();
+      }
+    }
+
+    document.getElementById('new-member-form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const errEl = document.getElementById('nm-error');
+      const btn = document.getElementById('nm-submit');
+      errEl.style.display = 'none';
+      btn.disabled = true;
+      btn.textContent = 'Erstelle…';
+
+      const full_name = document.getElementById('nm-name').value.trim();
+      const phone = document.getElementById('nm-phone').value.trim();
+      const email = document.getElementById('nm-email').value.trim();
+
+      if (!email && !phone) {
+        errEl.textContent = 'Bitte mindestens eine Telefonnummer oder eine E-Mail-Adresse angeben.';
+        errEl.style.display = 'block';
+        btn.disabled = false;
+        btn.textContent = '+ Neues Mitglied';
+        return;
+      }
+
+      const r = await window.TBTAuth.apiFetch('/api/admin/members', {
+        method: 'POST',
+        body: JSON.stringify({ full_name, phone, email }),
+      });
+      const data = await r.json().catch(() => ({}));
+      btn.disabled = false;
+      btn.textContent = '+ Neues Mitglied';
+
+      if (!r.ok) {
+        errEl.textContent = data.error || 'Mitglied konnte nicht angelegt werden.';
+        errEl.style.display = 'block';
+        return;
+      }
+
+      document.getElementById('nm-name').value = '';
+      document.getElementById('nm-phone').value = '';
+      document.getElementById('nm-email').value = '';
+      showInviteResult(data.fullName, data.inviteCode, data.inviteUrl);
+      await loadOverview();
+    });
+
+    document.getElementById('new-session-form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const class_type_id = document.getElementById('ns-type').value;
+      const startsRaw = document.getElementById('ns-start').value;
+      const duration_min = Number(document.getElementById('ns-duration').value) || 60;
+      if (!startsRaw) return;
+      const r = await window.TBTAuth.apiFetch('/api/admin/sessions', {
+        method: 'POST',
+        body: JSON.stringify({ class_type_id, starts_at: new Date(startsRaw).toISOString(), duration_min }),
+      });
+      if (r.ok) {
+        await loadOverview();
+      } else {
+        const err = await r.json().catch(() => ({}));
+        alert(err.error || 'Fehler beim Erstellen');
+      }
+    });
+
+    async function loadPayments() {
+      const year = new Date().getFullYear();
+      const r = await window.TBTAuth.apiFetch(`/api/admin/payments?year=${year}`);
+      if (!r.ok) return;
+      const d = await r.json();
+      const warn = document.getElementById('pay-migration-warning');
+      if (!d.available) {
+        warn.textContent = d.error || 'member_payments Tabelle fehlt.';
+        warn.style.display = 'block';
+        return;
+      }
+      warn.style.display = 'none';
+      const fmtEur = (n) => new Intl.NumberFormat('de-AT', { style: 'currency', currency: 'EUR' }).format(Number(n || 0));
+      document.getElementById('pay-kpi-collected').textContent = `Bezahlt: ${fmtEur(d.stats?.collected)}`;
+      document.getElementById('pay-kpi-open').textContent = `Offen: ${fmtEur(d.stats?.openTotal)}`;
+      document.getElementById('pay-kpi-awaiting').textContent = `Prüfung: ${d.stats?.awaitingCount || 0}`;
+
+      const awaiting = d.awaiting || [];
+      const box = document.getElementById('pay-awaiting-box');
+      const list = document.getElementById('pay-awaiting-list');
+      if (!awaiting.length) {
+        box.style.display = 'none';
+      } else {
+        box.style.display = 'block';
+        list.innerHTML = awaiting.map((p) => `
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;padding:10px 12px;border-radius:10px;border:1px solid var(--border-strong);background:var(--bg);">
+            <div class="small">
+              <strong>${esc(p.member_name)}</strong> · ${fmtEur(p.amount || p.expected_amount)} · ${esc(p.payment_method || '—')}
+              ${p.reference_code ? `<br><span class="muted">Ref: ${esc(p.reference_code)}</span>` : ''}
+              ${p.received_by_name ? `<span class="muted"> · Kassiert: ${esc(p.received_by_name)}</span>` : ''}
+            </div>
+            <div style="display:flex;gap:6px;">
+              <button type="button" class="btn btn-gold btn-sm" data-confirm-pay="${esc(p.id)}">Bestätigen</button>
+              <button type="button" class="btn btn-ghost btn-sm" data-reject-pay="${esc(p.id)}">Ablehnen</button>
+            </div>
+          </div>
+        `).join('');
+        list.querySelectorAll('[data-confirm-pay]').forEach((b) => {
+          b.addEventListener('click', async () => {
+            await window.TBTAuth.apiFetch(`/api/admin/payments/${encodeURIComponent(b.dataset.confirmPay)}/confirm`, { method: 'POST' });
+            await loadOverview();
+          });
+        });
+        list.querySelectorAll('[data-reject-pay]').forEach((b) => {
+          b.addEventListener('click', async () => {
+            const reason = prompt('Grund (optional):') || '';
+            await window.TBTAuth.apiFetch(`/api/admin/payments/${encodeURIComponent(b.dataset.rejectPay)}/reject`, {
+              method: 'POST',
+              body: JSON.stringify({ reason }),
+            });
+            await loadOverview();
+          });
+        });
+      }
+    }
+
+    document.getElementById('only-open-filter').addEventListener('change', () => loadOverview());
+
+    document.getElementById('new-payment-form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const profile_id = document.getElementById('np-member').value;
+      const payment_method = document.getElementById('np-method').value;
+      const amount = Number(document.getElementById('np-amount').value);
+      const status = document.getElementById('np-status').value;
+      const monthVal = document.getElementById('np-month').value;
+      let year = new Date().getFullYear();
+      let month = new Date().getMonth() + 1;
+      if (/^\d{4}-\d{2}$/.test(monthVal)) {
+        const parts = monthVal.split('-');
+        year = Number(parts[0]);
+        month = Number(parts[1]);
+      }
+      const r = await window.TBTAuth.apiFetch('/api/admin/payments', {
+        method: 'POST',
+        body: JSON.stringify({ profile_id, year, month, payment_method, expected_amount: amount, amount, status }),
+      });
+      const d = await r.json().catch(() => ({}));
+      if (!r.ok) { alert(d.error || 'Zahlung konnte nicht gespeichert werden.'); return; }
+      await loadOverview();
+    });
+
+    loadOverview();
+    startTicker();
+  </script>
+</body>
+</html>
