@@ -36,20 +36,20 @@
   <main class="section">
     <div class="container" style="display:grid; gap:24px;">
       <div class="section-head" style="margin-bottom:0;">
-        <span class="eyebrow" data-i18n="dash.eyebrow">Mitglieder-Bereich</span>
-        <h2 id="welcome-title">Lade Profil…</h2>
-        <p class="section-sub" id="welcome-sub" data-i18n="dash.sub">Scanne beim Training den QR-Code vom Trainer — dein Besuch wird automatisch hier gezählt.</p>
+        <h1 class="page-title" id="welcome-title">Lade Profil...</h1>
+        <p class="section-sub" id="welcome-sub" data-i18n="dash.sub">Scanne beim Training den QR-Code vom Trainer. Dein Besuch wird automatisch hier gezählt.</p>
       </div>
+      <div id="dash-status" class="inline-status" role="status" aria-live="polite" style="display:none;margin-top:0;"></div>
 
       <div class="grid-2" style="grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));">
         <div class="card card-accent-red">
-          <span class="eyebrow" data-i18n="dash.totalLabel">Trainings gesamt</span>
-          <div class="price-big" id="stat-total" style="margin-top:0;">–</div>
+          <span class="small muted" data-i18n="dash.totalLabel">Trainings gesamt</span>
+          <div class="price-big" id="stat-total" style="margin-top:0;">0</div>
           <p class="small muted" data-i18n="dash.totalSub">Alle erfassten QR-Check-Ins</p>
         </div>
         <div class="card card-accent-gold">
-          <span class="eyebrow eyebrow-gold" data-i18n="dash.monthLabel">Diesen Monat</span>
-          <div class="price-big" id="stat-month" style="margin-top:0; color:var(--gold-light);">–</div>
+          <span class="small muted" data-i18n="dash.monthLabel">Diesen Monat</span>
+          <div class="price-big" id="stat-month" style="margin-top:0; color:var(--gold-light);">0</div>
           <p class="small muted" data-i18n="dash.monthSub">Besuche im laufenden Monat</p>
         </div>
       </div>
@@ -57,22 +57,18 @@
       <div class="card card-accent-red" id="membership-card">
         <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
           <div>
-            <span class="eyebrow eyebrow-gold">Mitgliedschaft &amp; Beiträge</span>
-            <h3 id="sub-title">Lade Tarif…</h3>
+            <h3 id="sub-title">Lade Tarif...</h3>
             <p class="small muted" id="sub-meta" style="margin-top:2px;"></p>
           </div>
-          <span class="pill pill-gold" id="pay-open-badge">Prüfe…</span>
+          <span class="pill pill-gold" id="pay-open-badge">Prüfe...</span>
         </div>
-        <div id="bank-info-box" style="display:none;margin-top:12px;padding:12px;border-radius:10px;border:1px solid var(--border-strong);background:var(--bg);font-size:0.86rem;"></div>
-        <div id="member-payments-list" style="margin-top:12px;display:grid;gap:8px;"></div>
+        <div id="bank-info-box" style="display:none;margin-top:12px;padding-top:12px;border-top:1px solid var(--border);font-size:0.88rem;line-height:1.6;"></div>
+        <div id="member-payments-list" class="flat-list" style="margin-top:12px;"></div>
       </div>
 
       <div class="card">
         <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px;">
-          <div>
-            <span class="eyebrow eyebrow-gold" data-i18n="dash.histEyebrow">Check-In Historie</span>
-            <h3 data-i18n="dash.histTitle">Deine letzten Trainings</h3>
-          </div>
+          <h3 data-i18n="dash.histTitle">Deine letzten Trainings</h3>
           <a class="btn btn-red btn-sm" href="/scan" data-i18n="dash.scanBtn">QR-Code öffnen</a>
         </div>
 
@@ -168,10 +164,10 @@
           const period = pay.month ? `${String(pay.month).padStart(2, '0')}/${pay.year}` : String(pay.year);
           const amt = canReport ? Math.max(0, Number(pay.expected_amount || 0) - Number(pay.amount || 0)) : Number(pay.amount || 0);
           return `
-            <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;padding:10px 12px;border-radius:10px;border:1px solid var(--border);background:var(--bg);font-size:0.86rem;">
+            <div class="flat-list-row" style="font-size:0.88rem;">
               <div>
                 <strong>${period} · ${fmtEur(amt)}</strong>
-                <div class="small muted">${METHOD_LABELS[pay.payment_method] || '—'} · ${pay.paid_at ? `Bezahlt: ${window.TBTAuth.fmtDateTime(pay.paid_at)}` : (pay.due_date ? `Fällig: ${pay.due_date}` : '—')}</div>
+                <div class="small muted">${METHOD_LABELS[pay.payment_method] || 'k. A.'} · ${pay.paid_at ? `Bezahlt: ${window.TBTAuth.fmtDateTime(pay.paid_at)}` : (pay.due_date ? `Fällig: ${pay.due_date}` : 'Offen')}</div>
                 ${pay.reference_code && canReport ? `<div class="small muted">Verwendungszweck: <code>${pay.reference_code}</code></div>` : ''}
               </div>
               <div style="display:flex;gap:8px;align-items:center;">
@@ -183,12 +179,20 @@
         }).join('');
         payList.querySelectorAll('[data-transfer-sent]').forEach((btn) => {
           btn.addEventListener('click', async () => {
+            btn.disabled = true;
             const res = await window.TBTAuth.apiFetch(`/api/me/payments/${encodeURIComponent(btn.dataset.transferSent)}/transfer-sent`, { method: 'POST' });
+            const st = document.getElementById('dash-status');
             if (!res.ok) {
               const e = await res.json().catch(() => ({}));
-              alert(e.error || 'Fehler');
+              btn.disabled = false;
+              st.className = 'inline-status is-error';
+              st.textContent = e.error || 'Überweisung konnte nicht gemeldet werden.';
+              st.style.display = 'block';
               return;
             }
+            st.className = 'inline-status is-ok';
+            st.textContent = 'Danke. Deine Überweisung wurde zur Bestätigung gemeldet.';
+            st.style.display = 'block';
             await load();
           });
         });

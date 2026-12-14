@@ -35,16 +35,15 @@
   <main class="section">
     <div class="container" style="display:grid; grid-template-columns:minmax(0, 1fr); gap:20px;">
       <div class="section-head" style="margin-bottom:0;">
-        <span class="eyebrow eyebrow-gold">Owner &amp; Trainer</span>
-        <h2>Mitglieder, Einmal-Codes &amp; Live QR-Check-In</h2>
-        <p class="section-sub">Lege neue Mitglieder mit Einmal-Einladungscode an (wird nach erstem Login automatisch deaktiviert) und steuere den Live-QR-Check-In.</p>
+        <h1 class="page-title">Mitglieder, Tarife &amp; Live QR-Check-In</h1>
+        <p class="section-sub">Lege neue Mitglieder mit Einmal-Einladungscode an (wird nach erstem Login automatisch deaktiviert) und steuere Zahlungen sowie Check-In.</p>
       </div>
+      <div id="admin-status" class="inline-status" role="status" aria-live="polite" style="display:none;margin-top:0;"></div>
 
       <!-- Create Member (Owner/Developer only) -->
       <div class="card card-accent-gold" id="create-member-card" style="display:none;">
-        <span class="eyebrow eyebrow-gold">Neues Mitglied</span>
         <h3>Mitglied anlegen &amp; Einmal-Code erstellen</h3>
-        <p class="small muted" style="margin-top:2px;">Ohne E-Mail (z. B. bei Kindern)? Einfach die <strong>Telefonnummer</strong> (z. B. der Eltern) eintragen — der Login erfolgt über den Einmal-Code.</p>
+        <p class="small muted" style="margin-top:2px;">Ohne E-Mail (z. B. bei Kindern)? Einfach die <strong>Telefonnummer</strong> (z. B. der Eltern) eintragen: der Login erfolgt über den Einmal-Code.</p>
         <form id="new-member-form" class="admin-form-grid">
           <div>
             <label class="small muted" for="nm-name">Vollständiger Name *</label>
@@ -77,20 +76,17 @@
       <!-- Payments & Open Dues (Owner/Developer only) -->
       <div class="card card-accent-red" id="payments-card" style="display:none;">
         <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;">
-          <div>
-            <span class="eyebrow">Zahlungen &amp; Offene Beiträge</span>
-            <h3>Barzahlung, Überweisung / Karte &amp; Prüf-Warteschlange</h3>
-          </div>
+          <h3>Zahlungen &amp; Offene Beiträge</h3>
           <div style="display:flex;gap:8px;flex-wrap:wrap;">
             <span class="pill pill-gold" id="pay-kpi-collected">Bezahlt: €0</span>
             <span class="pill pill-red" id="pay-kpi-open">Offen: €0</span>
             <span class="pill pill-gold" id="pay-kpi-awaiting">Prüfung: 0</span>
           </div>
         </div>
-        <div id="pay-migration-warning" style="display:none;margin-top:10px;padding:10px 12px;border-radius:10px;background:rgba(217,30,42,0.16);border:1px solid rgba(217,30,42,0.45);color:#ff9ea4;font-size:0.86rem;"></div>
+        <div id="pay-migration-warning" class="inline-status is-error" role="alert" style="display:none;"></div>
         <div id="pay-awaiting-box" style="display:none;margin-top:12px;">
-          <p class="small" style="font-weight:700;color:var(--gold);margin:0 0 8px;">Wartet auf Bestätigung (Überweisung / Bar vom Trainer)</p>
-          <div id="pay-awaiting-list" style="display:grid;gap:8px;"></div>
+          <p class="small" style="font-weight:700;color:var(--gold);margin:0 0 6px;">Wartet auf Bestätigung (Überweisung oder Bar vom Trainer)</p>
+          <div id="pay-awaiting-list" class="flat-list"></div>
         </div>
         <form id="new-payment-form" class="admin-form-grid" style="margin-top:14px;">
           <div>
@@ -128,16 +124,52 @@
         </form>
       </div>
 
+      <!-- Inline Quick Cash / Tariff Panel (replaces prompt/alert) -->
+      <div class="card" id="quick-action-card" style="display:none;">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;">
+          <h3 id="qa-title">Aktion</h3>
+          <button type="button" class="btn btn-ghost btn-sm" id="qa-close">Schließen</button>
+        </div>
+        <form id="qa-cash-form" class="admin-form-grid" style="display:none;margin-top:12px;">
+          <div>
+            <label class="small muted" for="qa-cash-amount">Barbetrag (€)</label>
+            <input id="qa-cash-amount" type="number" step="0.01" min="0.01" required value="80" style="width:100%;margin-top:6px;padding:10px 12px;border-radius:10px;border:1px solid var(--border-strong);background:var(--bg);color:var(--text);" />
+          </div>
+          <button class="btn btn-red" type="submit" id="qa-cash-submit">Barzahlung speichern</button>
+        </form>
+        <form id="qa-tariff-form" class="admin-form-grid" style="display:none;margin-top:12px;">
+          <div>
+            <label class="small muted" for="qa-tariff-cat">Kategorie</label>
+            <select id="qa-tariff-cat" style="width:100%;margin-top:6px;padding:10px 12px;border-radius:10px;border:1px solid var(--border-strong);background:var(--bg);color:var(--text);">
+              <option value="adults">Erwachsene</option>
+              <option value="students">Studenten</option>
+              <option value="kids">Kinder</option>
+            </select>
+          </div>
+          <div>
+            <label class="small muted" for="qa-tariff-price">Preis / Monat (€)</label>
+            <input id="qa-tariff-price" type="number" step="0.01" min="0" required value="80" style="width:100%;margin-top:6px;padding:10px 12px;border-radius:10px;border:1px solid var(--border-strong);background:var(--bg);color:var(--text);" />
+          </div>
+          <div>
+            <label class="small muted" for="qa-tariff-method">Zahlungsart</label>
+            <select id="qa-tariff-method" style="width:100%;margin-top:6px;padding:10px 12px;border-radius:10px;border:1px solid var(--border-strong);background:var(--bg);color:var(--text);">
+              <option value="bar">Bar</option>
+              <option value="ueberweisung">Überweisung / Karte</option>
+              <option value="karte">Karte (vor Ort)</option>
+              <option value="sepa">SEPA</option>
+            </select>
+          </div>
+          <button class="btn btn-red" type="submit" id="qa-tariff-submit">Tarif speichern</button>
+        </form>
+      </div>
+
       <!-- Members Table -->
       <div class="card">
         <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;">
-          <div>
-            <span class="eyebrow eyebrow-gold">Anwesenheits-Übersicht</span>
-            <h3>Mitglieder, Tarife &amp; Besuche</h3>
-          </div>
+          <h3>Mitglieder, Tarife &amp; Besuche</h3>
           <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;">
-            <label id="only-open-wrap" style="display:none;font-size:0.8rem;cursor:pointer;align-items:center;gap:6px;">
-              <input type="checkbox" id="only-open-filter" /> Nur offene Beiträge
+            <label id="only-open-wrap" style="display:none;font-size:0.86rem;cursor:pointer;align-items:center;gap:8px;min-height:44px;">
+              <input type="checkbox" id="only-open-filter" style="width:18px;height:18px;" /> Nur offene Beiträge
             </label>
             <span class="pill pill-gold" id="member-count-pill">0 Mitglieder</span>
           </div>
@@ -185,10 +217,7 @@
         <!-- Sessions list -->
         <div class="card">
           <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
-            <div>
-              <span class="eyebrow">Trainingsplan</span>
-              <h3>Sessions (heute &amp; kommend)</h3>
-            </div>
+            <h3>Sessions (heute &amp; kommend)</h3>
             <span class="pill pill-red" id="total-checkins-pill">0 Check-Ins</span>
           </div>
           <div id="sessions-list" style="display:grid; gap:10px; max-height:420px; overflow-y:auto;"></div>
@@ -197,7 +226,6 @@
 
       <!-- Create Session -->
       <div class="card">
-        <span class="eyebrow">Schnell anlegen</span>
         <h3>Neue Trainingseinheit erstellen</h3>
         <form id="new-session-form" class="admin-form-grid">
           <div>
@@ -301,14 +329,119 @@
       refreshQR();
     }
 
+    let qaMemberId = null;
+    let qaMemberName = '';
+
+    function showStatus(msg, type = 'ok') {
+      const el = document.getElementById('admin-status');
+      if (!el) return;
+      el.className = 'inline-status ' + (type === 'error' ? 'is-error' : 'is-ok');
+      el.textContent = msg;
+      el.style.display = 'block';
+    }
+
+    document.getElementById('qa-close').addEventListener('click', () => {
+      document.getElementById('quick-action-card').style.display = 'none';
+      qaMemberId = null;
+    });
+
+    function openCashPanel(id, name) {
+      qaMemberId = id;
+      qaMemberName = name;
+      document.getElementById('qa-title').textContent = `Barzahlung: ${name}`;
+      document.getElementById('qa-cash-form').style.display = 'grid';
+      document.getElementById('qa-tariff-form').style.display = 'none';
+      document.getElementById('qa-cash-amount').value = '80';
+      const card = document.getElementById('quick-action-card');
+      card.style.display = 'block';
+      card.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    }
+
+    function openTariffPanel(member) {
+      qaMemberId = member.id;
+      qaMemberName = member.full_name;
+      const cur = member.subscription;
+      document.getElementById('qa-title').textContent = `Tarif: ${member.full_name}`;
+      document.getElementById('qa-cash-form').style.display = 'none';
+      document.getElementById('qa-tariff-form').style.display = 'grid';
+      document.getElementById('qa-tariff-cat').value = cur?.category || 'adults';
+      document.getElementById('qa-tariff-price').value = String(cur?.price_per_month ?? 80);
+      document.getElementById('qa-tariff-method').value = cur?.payment_method || 'bar';
+      document.getElementById('qa-tariff-form').dataset.subId = cur?.id || '';
+      document.getElementById('qa-tariff-form').dataset.duration = String(cur?.duration_months || 1);
+      const card = document.getElementById('quick-action-card');
+      card.style.display = 'block';
+      card.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    }
+
+    document.getElementById('qa-cash-form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      if (!qaMemberId) return;
+      const amount = Number(document.getElementById('qa-cash-amount').value);
+      if (!Number.isFinite(amount) || amount <= 0) {
+        showStatus('Bitte einen gültigen Betrag größer als 0 eingeben.', 'error');
+        return;
+      }
+      const btn = document.getElementById('qa-cash-submit');
+      btn.disabled = true;
+      btn.textContent = 'Speichere...';
+      const now = new Date();
+      const res = await window.TBTAuth.apiFetch('/api/staff/cash-payment', {
+        method: 'POST',
+        body: JSON.stringify({ profile_id: qaMemberId, year: now.getFullYear(), month: now.getMonth() + 1, amount }),
+      });
+      const d = await res.json().catch(() => ({}));
+      btn.disabled = false;
+      btn.textContent = 'Barzahlung speichern';
+      if (!res.ok) {
+        showStatus(d.error || 'Barzahlung konnte nicht gespeichert werden.', 'error');
+        return;
+      }
+      document.getElementById('quick-action-card').style.display = 'none';
+      showStatus(d.status === 'paid' ? `€${amount} Barzahlung für ${qaMemberName} bestätigt.` : `€${amount} Barzahlung für ${qaMemberName} zur Bestätigung gemeldet.`);
+      await loadOverview();
+    });
+
+    document.getElementById('qa-tariff-form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      if (!qaMemberId) return;
+      const form = e.target;
+      const btn = document.getElementById('qa-tariff-submit');
+      btn.disabled = true;
+      btn.textContent = 'Speichere...';
+      const res = await window.TBTAuth.apiFetch('/api/admin/subscriptions', {
+        method: 'POST',
+        body: JSON.stringify({
+          ...(form.dataset.subId ? { id: form.dataset.subId } : {}),
+          profile_id: qaMemberId,
+          category: document.getElementById('qa-tariff-cat').value,
+          duration_months: Number(form.dataset.duration || 1),
+          price_per_month: Number(document.getElementById('qa-tariff-price').value),
+          payment_method: document.getElementById('qa-tariff-method').value,
+          status: 'active',
+        }),
+      });
+      const d = await res.json().catch(() => ({}));
+      btn.disabled = false;
+      btn.textContent = 'Tarif speichern';
+      if (!res.ok) {
+        showStatus(d.error || 'Tarif konnte nicht gespeichert werden.', 'error');
+        return;
+      }
+      document.getElementById('quick-action-card').style.display = 'none';
+      showStatus(`Tarif für ${qaMemberName} gespeichert.`);
+      await loadOverview();
+    });
+
     async function regenerateCode(profileId, name) {
       const r = await window.TBTAuth.apiFetch(`/api/admin/members/${encodeURIComponent(profileId)}/invite`, { method: 'POST' });
       const data = await r.json().catch(() => ({}));
       if (!r.ok) {
-        alert(data.error || 'Code konnte nicht erneuert werden.');
+        showStatus(data.error || 'Code konnte nicht erneuert werden.', 'error');
         return;
       }
       showInviteResult(name, data.inviteCode, data.inviteUrl);
+      showStatus(`Neuer Einmal-Code für ${name} erstellt.`);
       await loadOverview();
     }
 
@@ -380,60 +513,45 @@
         const parts = [];
         if (m.phone) parts.push(`<strong>${esc(m.phone)}</strong>`);
         if (email && !isInternal) parts.push(esc(email));
-        return parts.length ? parts.join('<br>') : '<span class="muted">—</span>';
+        return parts.length ? parts.join('<br>') : '<span class="muted">k. A.</span>';
       }
       function formatTariff(m) {
         if (!isOwner) {
           const st = m.access_status || 'none';
           if (st === 'active') return '<span class="pill pill-gold">Aktiv</span>';
           if (st === 'paused') return '<span class="muted">Pausiert</span>';
-          return '<span class="muted">—</span>';
+          return '<span class="muted">k. A.</span>';
         }
         const sub = m.subscription;
         if (!sub) return '<span class="muted">Kein Tarif</span>';
         const pm = sub.payment_method ? ` · ${METHOD_LABELS[sub.payment_method] || sub.payment_method}` : '';
         return `<strong>${esc(CAT_LABELS[sub.category] || sub.category)}</strong><br><span class="small muted">${fmtEur(sub.price_per_month)}/Mon.${esc(pm)}</span>`;
       }
-      mBody.innerHTML = members.map((m) => `
-        <tr>
-          <td data-label="Name"><strong>${esc(m.full_name)}</strong><span class="pill mobile-only-pill ${m.role === 'owner' || m.role === 'developer' ? 'pill-gold' : 'pill-red'}">${esc(m.role)}</span></td>
-          <td data-label="Kontakt" class="muted">${formatContact(m)}</td>
-          <td data-label="Registriert" class="small muted">${m.created_at ? window.TBTAuth.fmtDateTime(m.created_at) : '—'}</td>
-          <td data-label="Tarif">${formatTariff(m)}</td>
-          ${isOwner ? `<td data-label="Offen">${Number(m.open_total || 0) > 0 ? `<strong style="color:#ff6b74;">${fmtEur(m.open_total)}</strong>` : '<span class="muted">€0</span>'}${m.last_paid_at ? `<div class="small muted">Zuletzt: ${window.TBTAuth.fmtDateTime(m.last_paid_at)}</div>` : ''}</td>` : ''}
-          <td data-label="Rolle"><span class="pill ${m.role === 'owner' || m.role === 'developer' ? 'pill-gold' : 'pill-red'}">${esc(m.role)}</span></td>
-          <td data-label="Code">${m.invite_code ? `<code style="color:var(--gold);font-weight:700;">${esc(m.invite_code)}</code>` : '<span class="muted">—</span>'}</td>
-          <td data-label="Trainings"><strong>${m.checkin_count}</strong></td>
-          <td data-label="Check-In" class="muted">${m.last_checkin_at ? window.TBTAuth.fmtDateTime(m.last_checkin_at) : '—'}</td>
-          <td data-label="Aktion" style="display:flex;gap:6px;flex-wrap:wrap;">
-            <button type="button" class="btn btn-ghost btn-sm" data-cash-id="${esc(m.id)}" data-cash-name="${esc(m.full_name)}">Bar €</button>
-            ${isOwner ? `<button type="button" class="btn btn-ghost btn-sm" data-tariff-id="${esc(m.id)}" data-tariff-name="${esc(m.full_name)}">Tarif</button>` : ''}
-            ${isOwner ? `<button type="button" class="btn btn-ghost btn-sm" data-regen-id="${esc(m.id)}" data-regen-name="${esc(m.full_name)}">Code</button>` : ''}
-          </td>
-        </tr>
-      `).join('');
+      if (!members.length) {
+        mBody.innerHTML = `<tr><td colspan="10" class="muted" style="text-align:center;padding:18px;">${onlyOpen ? 'Keine offenen Beiträge gefunden.' : 'Noch keine Mitglieder vorhanden.'}</td></tr>`;
+      } else {
+        mBody.innerHTML = members.map((m) => `
+          <tr>
+            <td data-label="Name"><strong>${esc(m.full_name)}</strong><span class="pill mobile-only-pill ${m.role === 'owner' || m.role === 'developer' ? 'pill-gold' : 'pill-red'}">${esc(m.role)}</span></td>
+            <td data-label="Kontakt" class="muted">${formatContact(m)}</td>
+            <td data-label="Registriert" class="small muted">${m.created_at ? window.TBTAuth.fmtDateTime(m.created_at) : 'k. A.'}</td>
+            <td data-label="Tarif">${formatTariff(m)}</td>
+            ${isOwner ? `<td data-label="Offen">${Number(m.open_total || 0) > 0 ? `<strong style="color:#ff6b74;">${fmtEur(m.open_total)}</strong>` : '<span class="muted">€0</span>'}${m.last_paid_at ? `<div class="small muted">Zuletzt: ${window.TBTAuth.fmtDateTime(m.last_paid_at)}</div>` : ''}</td>` : ''}
+            <td data-label="Rolle"><span class="pill ${m.role === 'owner' || m.role === 'developer' ? 'pill-gold' : 'pill-red'}">${esc(m.role)}</span></td>
+            <td data-label="Code">${m.invite_code ? `<code style="color:var(--gold);font-weight:700;">${esc(m.invite_code)}</code>` : '<span class="muted">Eingelöst</span>'}</td>
+            <td data-label="Trainings"><strong>${m.checkin_count}</strong></td>
+            <td data-label="Check-In" class="muted">${m.last_checkin_at ? window.TBTAuth.fmtDateTime(m.last_checkin_at) : 'k. A.'}</td>
+            <td data-label="Aktion" style="display:flex;gap:6px;flex-wrap:wrap;">
+              <button type="button" class="btn btn-ghost btn-sm" data-cash-id="${esc(m.id)}" data-cash-name="${esc(m.full_name)}">Bar €</button>
+              ${isOwner ? `<button type="button" class="btn btn-ghost btn-sm" data-tariff-id="${esc(m.id)}">Tarif</button>` : ''}
+              ${isOwner ? `<button type="button" class="btn btn-ghost btn-sm" data-regen-id="${esc(m.id)}" data-regen-name="${esc(m.full_name)}">Code</button>` : ''}
+            </td>
+          </tr>
+        `).join('');
+      }
 
       mBody.querySelectorAll('[data-cash-id]').forEach((btn) => {
-        btn.addEventListener('click', async () => {
-          const raw = prompt(`Barzahlung von ${btn.dataset.cashName} (€):`, '80');
-          if (!raw) return;
-          const amount = Number(String(raw).replace(',', '.'));
-          if (!Number.isFinite(amount) || amount <= 0) { alert('Ungültiger Betrag'); return; }
-          const now = new Date();
-          const res = await window.TBTAuth.apiFetch('/api/staff/cash-payment', {
-            method: 'POST',
-            body: JSON.stringify({
-              profile_id: btn.dataset.cashId,
-              year: now.getFullYear(),
-              month: now.getMonth() + 1,
-              amount,
-            }),
-          });
-          const d = await res.json().catch(() => ({}));
-          if (!res.ok) { alert(d.error || 'Fehler'); return; }
-          alert(d.status === 'paid' ? `€${amount} Bar bestätigt.` : `€${amount} Bar zur Bestätigung an Owner gemeldet.`);
-          await loadOverview();
-        });
+        btn.addEventListener('click', () => openCashPanel(btn.dataset.cashId, btn.dataset.cashName));
       });
 
       if (isOwner) {
@@ -441,30 +559,9 @@
           btn.addEventListener('click', () => regenerateCode(btn.dataset.regenId, btn.dataset.regenName));
         });
         mBody.querySelectorAll('[data-tariff-id]').forEach((btn) => {
-          btn.addEventListener('click', async () => {
+          btn.addEventListener('click', () => {
             const m = allMembers.find((x) => x.id === btn.dataset.tariffId);
-            const cur = m?.subscription;
-            const category = prompt('Kategorie (adults / students / kids):', cur?.category || 'adults');
-            if (!category) return;
-            const priceRaw = prompt('Preis pro Monat (€):', String(cur?.price_per_month ?? 80));
-            if (!priceRaw) return;
-            const method = prompt('Zahlungsart (bar / ueberweisung / karte / sepa):', cur?.payment_method || 'bar');
-            if (!method) return;
-            const res = await window.TBTAuth.apiFetch('/api/admin/subscriptions', {
-              method: 'POST',
-              body: JSON.stringify({
-                ...(cur?.id ? { id: cur.id } : {}),
-                profile_id: btn.dataset.tariffId,
-                category: category.trim(),
-                duration_months: Number(cur?.duration_months || 1),
-                price_per_month: Number(String(priceRaw).replace(',', '.')),
-                payment_method: method.trim(),
-                status: 'active',
-              }),
-            });
-            const d = await res.json().catch(() => ({}));
-            if (!res.ok) { alert(d.error || 'Fehler'); return; }
-            await loadOverview();
+            if (m) openTariffPanel(m);
           });
         });
         await loadPayments();
@@ -555,9 +652,9 @@
       } else {
         box.style.display = 'block';
         list.innerHTML = awaiting.map((p) => `
-          <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;padding:10px 12px;border-radius:10px;border:1px solid var(--border-strong);background:var(--bg);">
+          <div class="flat-list-row">
             <div class="small">
-              <strong>${esc(p.member_name)}</strong> · ${fmtEur(p.amount || p.expected_amount)} · ${esc(p.payment_method || '—')}
+              <strong>${esc(p.member_name)}</strong> · ${fmtEur(p.amount || p.expected_amount)} · ${esc(p.payment_method || 'k. A.')}
               ${p.reference_code ? `<br><span class="muted">Ref: ${esc(p.reference_code)}</span>` : ''}
               ${p.received_by_name ? `<span class="muted"> · Kassiert: ${esc(p.received_by_name)}</span>` : ''}
             </div>
@@ -570,16 +667,17 @@
         list.querySelectorAll('[data-confirm-pay]').forEach((b) => {
           b.addEventListener('click', async () => {
             await window.TBTAuth.apiFetch(`/api/admin/payments/${encodeURIComponent(b.dataset.confirmPay)}/confirm`, { method: 'POST' });
+            showStatus('Zahlung bestätigt.');
             await loadOverview();
           });
         });
         list.querySelectorAll('[data-reject-pay]').forEach((b) => {
           b.addEventListener('click', async () => {
-            const reason = prompt('Grund (optional):') || '';
             await window.TBTAuth.apiFetch(`/api/admin/payments/${encodeURIComponent(b.dataset.rejectPay)}/reject`, {
               method: 'POST',
-              body: JSON.stringify({ reason }),
+              body: JSON.stringify({ reason: '' }),
             });
+            showStatus('Zahlungsmeldung abgelehnt und wieder als offen markiert.', 'error');
             await loadOverview();
           });
         });
@@ -590,6 +688,9 @@
 
     document.getElementById('new-payment-form').addEventListener('submit', async (e) => {
       e.preventDefault();
+      const submitBtn = document.getElementById('np-submit');
+      submitBtn.disabled = true;
+      submitBtn.textContent = 'Speichere...';
       const profile_id = document.getElementById('np-member').value;
       const payment_method = document.getElementById('np-method').value;
       const amount = Number(document.getElementById('np-amount').value);
@@ -607,7 +708,10 @@
         body: JSON.stringify({ profile_id, year, month, payment_method, expected_amount: amount, amount, status }),
       });
       const d = await r.json().catch(() => ({}));
-      if (!r.ok) { alert(d.error || 'Zahlung konnte nicht gespeichert werden.'); return; }
+      submitBtn.disabled = false;
+      submitBtn.textContent = 'Zahlung speichern';
+      if (!r.ok) { showStatus(d.error || 'Zahlung konnte nicht gespeichert werden.', 'error'); return; }
+      showStatus('Zahlung gespeichert.');
       await loadOverview();
     });
 

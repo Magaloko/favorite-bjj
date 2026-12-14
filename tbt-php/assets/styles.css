@@ -265,10 +265,80 @@ a {
   color: var(--text);
 }
 
-/* Event strip */
+/* Keyboard focus & base pointer affordance (R-32, R-39) */
+a[href],
+button,
+select,
+summary,
+label[for],
+input[type="checkbox"],
+input[type="radio"] {
+  cursor: pointer;
+}
+
+button:disabled,
+input:disabled,
+select:disabled {
+  cursor: not-allowed;
+  opacity: 0.6;
+}
+
+:focus-visible {
+  outline: 2px solid var(--gold-light);
+  outline-offset: 2px;
+}
+
+/* Inline feedback & flat list rows (R-14, R-27) */
+.inline-status {
+  margin-top: 12px;
+  padding: 10px 14px;
+  border-radius: 10px;
+  font-size: 0.88rem;
+  font-weight: 600;
+  border: 1px solid var(--border-strong);
+  background: var(--bg);
+  color: var(--text);
+}
+.inline-status.is-error {
+  border-color: rgba(217, 30, 42, 0.55);
+  background: rgba(217, 30, 42, 0.14);
+  color: #ff9ea4;
+}
+.inline-status.is-ok {
+  border-color: rgba(199, 162, 82, 0.5);
+  background: rgba(199, 162, 82, 0.12);
+  color: var(--gold-light);
+}
+
+.flat-list {
+  display: grid;
+}
+.flat-list-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+  padding: 12px 0;
+  border-bottom: 1px solid var(--border);
+}
+.flat-list-row:last-child {
+  border-bottom: none;
+  padding-bottom: 0;
+}
+
+.page-title {
+  font-size: clamp(1.9rem, 4vw, 2.8rem);
+  line-height: 1.05;
+  font-weight: 800;
+  text-transform: uppercase;
+  margin: 0;
+}
+
+/* Event strip (solid surface per DESIGN.md, no decorative gradient) */
 .event-strip {
-  background: linear-gradient(90deg, rgba(217, 30, 42, 0.2), rgba(199, 162, 82, 0.18));
-  border-bottom: 1px solid rgba(199, 162, 82, 0.28);
+  background: var(--surface-2);
+  border-bottom: 1px solid var(--border-strong);
 }
 
 .event-inner {
@@ -320,12 +390,12 @@ a {
 
 .eyebrow {
   display: inline-block;
-  font-size: 0.76rem;
-  font-weight: 800;
-  letter-spacing: 0.14em;
+  font-size: 0.74rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
   text-transform: uppercase;
   color: #ff6b74;
-  margin-bottom: 8px;
+  margin-bottom: 6px;
 }
 
 .eyebrow-gold { color: var(--gold-light); }
@@ -343,13 +413,10 @@ a {
 .pill-red { background: rgba(217, 30, 42, 0.18); color: #ff9ea4; border: 1px solid rgba(217, 30, 42, 0.45); }
 .pill-gold { background: rgba(199, 162, 82, 0.18); color: var(--gold-light); border: 1px solid rgba(199, 162, 82, 0.45); }
 
-/* Hero */
+/* Hero (solid surface per DESIGN.md, no unmotivated radial orbs) */
 .hero {
   padding: 72px 0 80px;
-  background:
-    radial-gradient(60% 70% at 80% 20%, rgba(217, 30, 42, 0.2), transparent 70%),
-    radial-gradient(50% 60% at 15% 80%, rgba(199, 162, 82, 0.12), transparent 70%),
-    var(--bg);
+  background: var(--bg);
 }
 
 .hero-grid {
@@ -403,9 +470,8 @@ a {
 .hero-card {
   background: var(--surface);
   border: 1px solid var(--border-strong);
-  border-radius: 20px;
+  border-radius: 16px;
   padding: 28px;
-  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.45);
 }
 
 .hero-card-top {
@@ -1181,7 +1247,12 @@ a {
   .header-actions { gap: 4px; }
   .lang-switch button { padding: 4px 7px; font-size: 0.69rem; }
   .icon-btn,
-  .menu-toggle { width: 36px; height: 36px; }
+  .menu-toggle {
+    min-width: 44px;
+    min-height: 44px;
+    width: 44px;
+    height: 44px;
+  }
   .icon-cart-btn { padding: 6px 8px; }
   .icon-cart-btn svg,
   .icon-btn svg { width: 16px; height: 16px; }
