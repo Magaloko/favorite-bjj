@@ -143,7 +143,7 @@
           </div>
         </div>
         <div class="schedule-wrap" style="margin-top:10px;">
-          <table class="schedule-table">
+          <table class="schedule-table members-responsive-table">
             <thead>
               <tr>
                 <th>Name</th>
@@ -396,16 +396,16 @@
       }
       mBody.innerHTML = members.map((m) => `
         <tr>
-          <td><strong>${esc(m.full_name)}</strong></td>
-          <td class="muted">${formatContact(m)}</td>
-          <td class="small muted">${m.created_at ? window.TBTAuth.fmtDateTime(m.created_at) : '—'}</td>
-          <td>${formatTariff(m)}</td>
-          ${isOwner ? `<td>${Number(m.open_total || 0) > 0 ? `<strong style="color:#ff6b74;">${fmtEur(m.open_total)}</strong>` : '<span class="muted">€0</span>'}${m.last_paid_at ? `<div class="small muted">Zuletzt: ${window.TBTAuth.fmtDateTime(m.last_paid_at)}</div>` : ''}</td>` : ''}
-          <td><span class="pill ${m.role === 'owner' || m.role === 'developer' ? 'pill-gold' : 'pill-red'}">${esc(m.role)}</span></td>
-          <td>${m.invite_code ? `<code style="color:var(--gold);font-weight:700;">${esc(m.invite_code)}</code>` : '<span class="muted">Eingelöst / kein Code</span>'}</td>
-          <td><strong>${m.checkin_count}</strong></td>
-          <td class="muted">${m.last_checkin_at ? window.TBTAuth.fmtDateTime(m.last_checkin_at) : '—'}</td>
-          <td style="display:flex;gap:6px;flex-wrap:wrap;">
+          <td data-label="Name"><strong>${esc(m.full_name)}</strong><span class="pill mobile-only-pill ${m.role === 'owner' || m.role === 'developer' ? 'pill-gold' : 'pill-red'}">${esc(m.role)}</span></td>
+          <td data-label="Kontakt" class="muted">${formatContact(m)}</td>
+          <td data-label="Registriert" class="small muted">${m.created_at ? window.TBTAuth.fmtDateTime(m.created_at) : '—'}</td>
+          <td data-label="Tarif">${formatTariff(m)}</td>
+          ${isOwner ? `<td data-label="Offen">${Number(m.open_total || 0) > 0 ? `<strong style="color:#ff6b74;">${fmtEur(m.open_total)}</strong>` : '<span class="muted">€0</span>'}${m.last_paid_at ? `<div class="small muted">Zuletzt: ${window.TBTAuth.fmtDateTime(m.last_paid_at)}</div>` : ''}</td>` : ''}
+          <td data-label="Rolle"><span class="pill ${m.role === 'owner' || m.role === 'developer' ? 'pill-gold' : 'pill-red'}">${esc(m.role)}</span></td>
+          <td data-label="Code">${m.invite_code ? `<code style="color:var(--gold);font-weight:700;">${esc(m.invite_code)}</code>` : '<span class="muted">—</span>'}</td>
+          <td data-label="Trainings"><strong>${m.checkin_count}</strong></td>
+          <td data-label="Check-In" class="muted">${m.last_checkin_at ? window.TBTAuth.fmtDateTime(m.last_checkin_at) : '—'}</td>
+          <td data-label="Aktion" style="display:flex;gap:6px;flex-wrap:wrap;">
             <button type="button" class="btn btn-ghost btn-sm" data-cash-id="${esc(m.id)}" data-cash-name="${esc(m.full_name)}">Bar €</button>
             ${isOwner ? `<button type="button" class="btn btn-ghost btn-sm" data-tariff-id="${esc(m.id)}" data-tariff-name="${esc(m.full_name)}">Tarif</button>` : ''}
             ${isOwner ? `<button type="button" class="btn btn-ghost btn-sm" data-regen-id="${esc(m.id)}" data-regen-name="${esc(m.full_name)}">Code</button>` : ''}
