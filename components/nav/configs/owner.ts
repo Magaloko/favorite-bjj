@@ -2,7 +2,7 @@ import {
   LayoutDashboard, CheckSquare, CalendarDays, Users, Award,
   FileText, Megaphone, BookOpen, GraduationCap,
   MonitorPlay, Building2, Settings, ClipboardList,
-  UsersRound, FileUp, Timer,
+  UsersRound, FileUp, Timer, Euro,
 } from 'lucide-react'
 import { translations, type Lang } from '@/lib/i18n'
 import gymConfig from '@/gym.config'
@@ -28,6 +28,7 @@ export function ownerNavConfig(lang: Lang): NavConfig {
       label: s.mitglieder,
       items: [
         { key: 'admin-mitglieder', label: n.mitglieder, Icon: Users,      href: '/admin/mitglieder' },
+        { key: 'admin-zahlungen',  label: 'Zahlungen',  Icon: Euro,       href: '/admin/zahlungen' },
         { key: 'admin-gruppen',    label: 'Gruppen',    Icon: UsersRound, href: '/admin/gruppen' },
         { key: 'admin-guertel',    label: n.guertel,    Icon: Award,      href: '/admin/guertel' },
       ],

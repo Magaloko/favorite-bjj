@@ -11,6 +11,9 @@ import { BotLinkCard } from '@/components/members/BotLinkCard'
 import { DataPrivacySection } from '@/components/members/DataPrivacySection'
 import { getGymSettings } from '@/lib/gym-settings'
 import { ContactLinksCard } from '@/components/members/ContactLinksCard'
+import { MembershipPaymentsCard } from '@/components/members/MembershipPaymentsCard'
+import { getMyActiveSubscription } from '@/app/actions/subscriptions'
+import { getMemberPayments } from '@/app/actions/payments'
 import type { Metadata } from 'next'
 
 export const metadata: Metadata = { title: 'Konto' }
@@ -34,10 +37,10 @@ export default async function KontoPage() {
   const isLinked = !!botUser
   const telegramUsername = botUser?.telegram_username ?? null
 
-  const [{ data: profile }, { data: documents }] = await Promise.all([
+  const [{ data: profile }, { data: documents }, activeSubscription, myPayments] = await Promise.all([
     supabase
       .from('profiles')
-      .select('full_name, phone, date_of_birth, language, telegram_handle, whatsapp')
+      .select('full_name, phone, date_of_birth, language, telegram_handle, whatsapp, created_at')
       .eq('id', user.id)
       .single(),
     supabase
@@ -45,7 +48,11 @@ export default async function KontoPage() {
       .select('type, signed_at, content_url')
       .eq('profile_id', user.id)
       .order('signed_at', { ascending: false }),
+    getMyActiveSubscription(),
+    getMemberPayments(user.id),
   ])
+
+  const gymAny = gym as unknown as Record<string, string | null | undefined>
 
   return (
     <div className="p-6 sm:p-8">
@@ -58,6 +65,25 @@ export default async function KontoPage() {
             {t.profileSection}
           </p>
           <ProfileForm profile={profile} lang={lang} />
+        </section>
+
+        {/* Membership & Payments */}
+        <section>
+          <p className="mb-4 text-xs font-bold uppercase tracking-widest text-muted-foreground">
+            Mitgliedschaft &amp; Beiträge
+          </p>
+          <MembershipPaymentsCard
+            registeredAt={(profile as unknown as { created_at?: string | null })?.created_at ?? null}
+            subscription={activeSubscription}
+            payments={myPayments}
+            bankInfo={{
+              accountHolder: gymAny.bank_account_holder ?? null,
+              iban: gymAny.bank_iban ?? null,
+              bic: gymAny.bank_bic ?? null,
+              bankName: gymAny.bank_name ?? null,
+              instructions: gymAny.payment_instructions ?? null,
+            }}
+          />
         </section>
 
         {/* Password */}

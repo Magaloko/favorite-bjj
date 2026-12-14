@@ -6,6 +6,7 @@ import { format } from 'date-fns'
 import { de } from 'date-fns/locale'
 import { checkIn } from '@/app/actions/checkin'
 import { markMissingGear } from '@/app/actions/gear'
+import { recordCashPaymentByStaff } from '@/app/actions/payments'
 import type { BookingWithAttendance } from '@/app/actions/admin'
 import { translations, type Lang } from '@/lib/i18n'
 
@@ -39,6 +40,7 @@ export function CheckInList({ sessionId, initialBookings, lang }: Props) {
     }
     return s
   })
+  const [cashMsg, setCashMsg] = useState<Record<string, string>>({})
 
   const checkedInCount = bookings.filter(b => b.checkedInAt).length
 
@@ -82,6 +84,31 @@ export function CheckInList({ sessionId, initialBookings, lang }: Props) {
 
     startTransition(async () => {
       await markMissingGear(sessionId, profileId, next)
+    })
+  }
+
+  function handleCashIntake(booking: BookingWithAttendance) {
+    const raw = window.prompt(`Barzahlung von ${booking.memberName} (€):`)
+    if (!raw) return
+    const amount = Number(raw.replace(',', '.'))
+    if (!Number.isFinite(amount) || amount <= 0) {
+      setCashMsg(prev => ({ ...prev, [booking.profile_id]: 'Ungültiger Betrag' }))
+      return
+    }
+    const now = new Date()
+    startTransition(async () => {
+      const res = await recordCashPaymentByStaff({
+        profile_id: booking.profile_id,
+        year: now.getFullYear(),
+        month: now.getMonth() + 1,
+        amount,
+      })
+      if (res.error) {
+        setCashMsg(prev => ({ ...prev, [booking.profile_id]: res.error! }))
+      } else {
+        const label = res.status === 'paid' ? `€${amount} Bar bestätigt` : `€${amount} Bar gemeldet`
+        setCashMsg(prev => ({ ...prev, [booking.profile_id]: label }))
+      }
     })
   }
 
@@ -129,20 +156,36 @@ export function CheckInList({ sessionId, initialBookings, lang }: Props) {
                   )}
                 </div>
 
-                {booking.checkedInAt ? (
-                  <span className="font-mono text-xs text-green-700 dark:text-green-400">
-                    ✓ {format(new Date(booking.checkedInAt), 'HH:mm', { locale: de })}
-                  </span>
-                ) : (
+                <div className="flex items-center gap-2">
                   <button
-                    onClick={() => handleManualCheckIn(booking)}
-                    disabled={isPending && loadingId === booking.id}
-                    className="border border-border bg-background px-3 py-1 text-xs font-bold uppercase tracking-wide text-foreground transition-colors hover:border-primary hover:text-primary disabled:opacity-50"
+                    type="button"
+                    disabled={isPending}
+                    onClick={() => handleCashIntake(booking)}
+                    title="Barzahlung entgegennehmen"
+                    className="border border-emerald-500/40 bg-emerald-500/10 px-2 py-1 text-[10px] font-bold uppercase tracking-wide text-emerald-700 hover:bg-emerald-500/20 dark:text-emerald-300 disabled:opacity-50"
                   >
-                    {isPending && loadingId === booking.id ? '...' : t.checkin.checkInBtn}
+                    Bar €
                   </button>
-                )}
+                  {booking.checkedInAt ? (
+                    <span className="font-mono text-xs text-green-700 dark:text-green-400">
+                      ✓ {format(new Date(booking.checkedInAt), 'HH:mm', { locale: de })}
+                    </span>
+                  ) : (
+                    <button
+                      onClick={() => handleManualCheckIn(booking)}
+                      disabled={isPending && loadingId === booking.id}
+                      className="border border-border bg-background px-3 py-1 text-xs font-bold uppercase tracking-wide text-foreground transition-colors hover:border-primary hover:text-primary disabled:opacity-50"
+                    >
+                      {isPending && loadingId === booking.id ? '...' : t.checkin.checkInBtn}
+                    </button>
+                  )}
+                </div>
               </div>
+              {cashMsg[booking.profile_id] && (
+                <div className="border-t border-border/50 px-4 py-1 text-[10px] font-bold text-emerald-700 dark:text-emerald-300">
+                  {cashMsg[booking.profile_id]}
+                </div>
+              )}
 
               {/* Gear flags — only shown after check-in */}
               {booking.checkedInAt && (

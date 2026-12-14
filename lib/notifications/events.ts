@@ -23,6 +23,8 @@ export type NotificationEvent =
   | { type: 'trial.confirmation'; data: { fullName: string; email: string } }
   | { type: 'monthly.report'; data: { memberName: string; memberEmail: string; month: string; trainings: number; streak: number; avgMoodLift: number | null } }
   | { type: 'birthday.wish'; data: { memberName: string; memberEmail: string; age: number } }
+  | { type: 'payment.reminder'; data: { memberName: string; memberEmail: string; amount: string; period: string; dueDate: string | null; referenceCode: string | null; iban: string | null; isOverdue: boolean } }
+  | { type: 'payment.received'; data: { memberName: string; memberEmail: string; amount: string; period: string; paidAt: string; method: string } }
 
 export interface FormattedNotification {
   emailSubject: string
@@ -573,6 +575,88 @@ export function formatEvent(event: NotificationEvent, now?: Date): FormattedNoti
           <p>du hast morgen <strong>${escapeHtml(className)}</strong> gebucht.</p>
           <p><strong>Beginn:</strong> ${escapeHtml(formatDateDE(startsAt))}${location ? `<br/><strong>Ort:</strong> ${escapeHtml(location)}` : ''}</p>
           <p>Bis bald auf der Matte!</p>
+        </div>`,
+        telegramMarkdown: buildTelegram(title, rows),
+        emailToOverride: memberEmail,
+      }
+    }
+    case 'payment.reminder': {
+      const { memberName, memberEmail, amount, period, dueDate, referenceCode, iban, isOverdue } = event.data
+      const title = isOverdue ? 'Offener Beitrag — Zahlungserinnerung' : 'Erinnerung: Mitgliedsbeitrag'
+      const rows: Array<[string, string]> = [
+        ['Betrag', amount],
+        ['Zeitraum', period],
+      ]
+      if (dueDate) rows.push(['Fällig am', dueDate])
+      if (referenceCode) rows.push(['Verwendungszweck', referenceCode])
+      if (iban) rows.push(['IBAN', iban])
+      return {
+        emailSubject: isOverdue
+          ? `Offener Beitrag: ${period} (${amount})`
+          : `Zahlungserinnerung: ${period} (${amount})`,
+        emailText: buildEmailText(
+          `Hallo ${memberName}!`,
+          [
+            isOverdue
+              ? `Für den Zeitraum ${period} ist noch ein Beitrag von ${amount} offen.`
+              : `Dein Mitgliedsbeitrag für ${period} (${amount}) wird bald fällig.`,
+            dueDate ? `Fälligkeitsdatum: ${dueDate}` : '',
+            iban ? `IBAN: ${iban}` : '',
+            referenceCode ? `Verwendungszweck: ${referenceCode}` : '',
+            'Du kannst per Überweisung / Karte oder bar beim nächsten Training bezahlen.',
+            'Falls du schon überwiesen hast, gib uns im Mitgliederbereich kurz Bescheid.',
+          ].filter(Boolean),
+          timeLine,
+        ),
+        emailHtml: `<div style="font-family:system-ui">
+          <h2 style="color:${isOverdue ? '#e63946' : '#111827'}">${escapeHtml(title)}</h2>
+          <p>Hallo ${escapeHtml(memberName)},</p>
+          <p>${isOverdue
+            ? `für den Zeitraum <strong>${escapeHtml(period)}</strong> ist noch ein Beitrag von <strong>${escapeHtml(amount)}</strong> offen.`
+            : `dein Mitgliedsbeitrag für <strong>${escapeHtml(period)}</strong> (<strong>${escapeHtml(amount)}</strong>) wird bald fällig.`}</p>
+          <p>
+            ${dueDate ? `<strong>Fällig am:</strong> ${escapeHtml(dueDate)}<br/>` : ''}
+            ${iban ? `<strong>IBAN:</strong> ${escapeHtml(iban)}<br/>` : ''}
+            ${referenceCode ? `<strong>Verwendungszweck:</strong> ${escapeHtml(referenceCode)}` : ''}
+          </p>
+          <p>Du kannst per Überweisung / Karte oder bar beim nächsten Training bezahlen.</p>
+        </div>`,
+        telegramMarkdown: buildTelegram(title, rows),
+        emailToOverride: memberEmail,
+      }
+    }
+    case 'payment.received': {
+      const { memberName, memberEmail, amount, period, paidAt, method } = event.data
+      const title = 'Zahlung erhalten — danke!'
+      const rows: Array<[string, string]> = [
+        ['Betrag', amount],
+        ['Zeitraum', period],
+        ['Zahlungsart', method],
+        ['Zeitpunkt', formatDateDE(paidAt)],
+      ]
+      return {
+        emailSubject: `Zahlungsbestätigung: ${period} (${amount})`,
+        emailText: buildEmailText(
+          `Hallo ${memberName}!`,
+          [
+            `Wir haben deine Zahlung erhalten:`,
+            `Betrag: ${amount}`,
+            `Zeitraum: ${period}`,
+            `Zahlungsart: ${method}`,
+            `Zeitpunkt: ${formatDateDE(paidAt)}`,
+            `Vielen Dank und bis bald auf der Matte!`,
+          ],
+          timeLine,
+        ),
+        emailHtml: `<div style="font-family:system-ui">
+          <h2 style="color:#16a34a">Zahlung erhalten</h2>
+          <p>Hallo ${escapeHtml(memberName)},</p>
+          <p>wir haben deine Zahlung bestätigt:</p>
+          <p><strong>Betrag:</strong> ${escapeHtml(amount)}<br/>
+             <strong>Zeitraum:</strong> ${escapeHtml(period)}<br/>
+             <strong>Zahlungsart:</strong> ${escapeHtml(method)}<br/>
+             <strong>Zeitpunkt:</strong> ${escapeHtml(formatDateDE(paidAt))}</p>
+          <p>Vielen Dank und bis bald auf der Matte!</p>
         </div>`,
         telegramMarkdown: buildTelegram(title, rows),
         emailToOverride: memberEmail,

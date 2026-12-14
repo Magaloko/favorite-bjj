@@ -2,10 +2,13 @@ import { createClient } from '@/lib/supabase/server'
 import { redirect, notFound } from 'next/navigation'
 import { requireOwnerOrRedirect } from '@/lib/auth/require-owner'
 import { getSubscriptionsForMember } from '@/app/actions/subscriptions'
+import { getMemberPayments } from '@/app/actions/payments'
 import { SubscriptionPanel } from '@/components/admin/SubscriptionPanel'
+import { MemberPaymentsPanel } from '@/components/admin/MemberPaymentsPanel'
 import { MemberInvitePanel } from '@/components/admin/MemberInvitePanel'
 import { PendingPlacementsPanel } from '@/components/admin/PendingPlacementsPanel'
 import { getPendingPlacementsForMember } from '@/app/actions/tournament-participants'
+import { formatDateTimeDE } from '@/lib/payments/types'
 import type { Metadata } from 'next'
 
 export const metadata: Metadata = { title: 'Mitglied | Admin' }
@@ -18,17 +21,19 @@ export default async function MitgliedDetailPage({ params }: { params: Promise<{
   if (!user) redirect('/login')
   await requireOwnerOrRedirect()
 
-  const [{ data: profile }, subscriptions, pendingPlacements] = await Promise.all([
+  const [{ data: profile }, subscriptions, payments, pendingPlacements] = await Promise.all([
     supabase
       .from('profiles')
       .select('id, full_name, email, phone, role, date_of_birth, created_at, invite_code')
       .eq('id', id)
       .single(),
     getSubscriptionsForMember(id),
+    getMemberPayments(id),
     getPendingPlacementsForMember(id),
   ])
 
   if (!profile) notFound()
+  const activeSub = subscriptions.find(s => s.status === 'active' || s.status === 'paused') ?? null
 
   return (
     <div className="p-6 sm:p-8">
@@ -53,11 +58,18 @@ export default async function MitgliedDetailPage({ params }: { params: Promise<{
         )}
         <span className="text-muted-foreground">Rolle</span>
         <span className="capitalize">{profile.role}</span>
-        <span className="text-muted-foreground">Mitglied seit</span>
-        <span>{new Date(profile.created_at).toLocaleDateString('de-AT')}</span>
+        <span className="text-muted-foreground">Registriert am</span>
+        <span>{formatDateTimeDE(profile.created_at)}</span>
       </div>
 
       <SubscriptionPanel profileId={id} subscriptions={subscriptions} />
+      <MemberPaymentsPanel
+        profileId={id}
+        memberName={profile.full_name ?? profile.email ?? 'Mitglied'}
+        payments={payments}
+        defaultExpected={activeSub ? Number(activeSub.price_per_month) : 0}
+        defaultMethod={activeSub?.payment_method ?? 'bar'}
+      />
       <MemberInvitePanel profileId={id} initialCode={profile.invite_code ?? null} />
       <PendingPlacementsPanel pending={pendingPlacements} />
     </div>
